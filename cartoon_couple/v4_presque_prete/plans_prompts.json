@@ -1,0 +1,164 @@
+[
+ {
+  "index": 1,
+  "t": 0.0,
+  "refs": "DUO",
+  "prompt": "Cozy bedroom in the evening: the bald man sits on the edge of the bed fully dressed, car keys in one hand, staring straight into the camera with a flat tired face. Behind him, a closed bathroom door with steam coming out from under it. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 2,
+  "t": 5.14,
+  "refs": "",
+  "prompt": "A simple round wall clock with no numbers on a bedroom wall, the hands pointing at exactly seven o'clock, warm evening light. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 3,
+  "t": 6.84,
+  "refs": "CHAMBRE",
+  "prompt": "Close-up of a closed white bathroom door in the bedroom, thick steam coming out from under and around the door, warm light behind it. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 4,
+  "t": 8.78,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man in the bedroom quickly putting on his dark shoes, one foot on the bed, fast motion lines, focused face. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 5,
+  "t": 10.66,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man standing in the bedroom fully ready, proudly holding up his car keys, big confident smile, thumbs up. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 6,
+  "t": 13.1,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man sitting on the edge of the bed, hands on his knees, waiting, looking at the closed bathroom door. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 7,
+  "t": 14.98,
+  "refs": "",
+  "prompt": "The same simple round wall clock with no numbers on a bedroom wall, the hands pointing at half past seven. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 8,
+  "t": 15.96,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman with the dark ponytail comes out of the bathroom with wet hair, wearing a soft pink hoodie and grey sweatpants, relaxed and slow, steam behind her. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 9,
+  "t": 17.16,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man jumps up from the bed with a hopeful happy face, keys in hand, ready to go. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 10,
+  "t": 18.06,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman sits down calmly on a little stool in front of a big mirror on a vanity table, relaxed, the bald man frozen standing behind her. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 11,
+  "t": 20.52,
+  "refs": "",
+  "prompt": "Close-up of a vanity table covered with a huge open bag overflowing with makeup: brushes, palettes, little bottles and jars, no brand logos, no writing. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 12,
+  "t": 22.6,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man standing in the bedroom, one finger raised, asking a question with a tired worried face. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 13,
+  "t": 23.48,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman at the mirror holding a makeup brush, not even turning around, holding up two fingers, calm face seen in the mirror reflection. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 14,
+  "t": 25.18,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man slowly sitting back down on the edge of the bed, shoulders dropped, defeated face. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 15,
+  "t": 26.56,
+  "refs": "",
+  "prompt": "The same simple round wall clock with no numbers on a bedroom wall, the hands pointing at exactly eight o'clock. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 16,
+  "t": 27.82,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman with finished makeup stands in front of the mirror holding a yellow dress on a hanger in front of her hoodie, frowning at her reflection. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 17,
+  "t": 28.92,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman throws the yellow dress onto the bed with an annoyed face, shaking her head. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 18,
+  "t": 30.34,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman holds a blue dress on a hanger in front of her at the mirror, frowning, a pile of clothes already growing on the bed behind her. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 19,
+  "t": 31.56,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man sitting on the bed almost buried under a huge pile of dresses and clothes, only his head and his flat face visible. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 20,
+  "t": 32.98,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman now wearing the yellow dress, smiling happily at herself in the mirror, turning left and right. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 21,
+  "t": 35.1,
+  "refs": "",
+  "prompt": "The same simple round wall clock with no numbers on a bedroom wall, the hands pointing at twenty past eight. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 22,
+  "t": 36.06,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman fully ready in the yellow dress with a small handbag and earrings, happy proud smile, arms open, 'I'm ready' pose. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 23,
+  "t": 37.34,
+  "refs": "DUO",
+  "prompt": "The bald man running fast toward the front door of the apartment, hand reaching for the door handle, relieved face, motion lines. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 24,
+  "t": 38.7,
+  "refs": "DUO",
+  "prompt": "At the front door, the woman in the yellow dress points at the bald man's blue t-shirt with a disgusted face, eyebrows raised; the man looks down at his t-shirt, confused. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 25,
+  "t": 42.24,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The bald man back in the bedroom changing into a nice white button-up shirt, buttoning it quickly, tired face. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 26,
+  "t": 43.9,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "The woman in the yellow dress sitting on the bed scrolling on her phone, bored, sighing, legs crossed. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 27,
+  "t": 46.52,
+  "refs": "DUO+CHAMBRE",
+  "prompt": "Close-up of the woman in the yellow dress rolling her eyes and sighing, annoyed; behind her, the bald man in his new white shirt stands frozen with his mouth open, speechless. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft warm evening light, simple clean environment, gentle shadows. No writing anywhere in the image."
+ }
+]

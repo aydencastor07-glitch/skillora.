@@ -1,0 +1,82 @@
+{
+ "code": "rfb799762",
+ "zero": "$0",
+ "slide_dur": 2.5,
+ "disclaimer": "*T&Cs apply. Select gift(s) on the promotion page with qualifying orders.",
+ "title": "HOLIDAY BAKING DAY",
+ "acc": [
+  40,
+  130,
+  80
+ ],
+ "hl": [
+  255,
+  200,
+  200
+ ],
+ "head": "hl",
+ "chip": "pill",
+ "tick": "sticker",
+ "tag": "price",
+ "trans": "up",
+ "font": "Righteous.ttf",
+ "music_seed": 5303,
+ "bpm": 100,
+ "key": 53,
+ "seq": [
+  {
+   "img": "C3/C3_1.jpg",
+   "title": true,
+   "hy": 260,
+   "ty": 1540,
+   "ts": 0.85,
+   "tick": "pill2",
+   "tag": "none"
+  },
+  {
+   "img": "C3/C3_2.jpg",
+   "item": "cookie cutter set",
+   "num": 1,
+   "hy": 1680,
+   "ty": 420,
+   "ts": 0.82,
+   "tick": "stub",
+   "tag": "circle",
+   "tag_at": [
+    870,
+    180
+   ]
+  },
+  {
+   "card": true,
+   "kind": "stack",
+   "cy": 0.46,
+   "bg": "blur"
+  },
+  {
+   "img": "C3/C3_3.jpg",
+   "item": "silicone baking mat",
+   "num": 2,
+   "hy": 220,
+   "chip": "tab",
+   "ty": 1060,
+   "ts": 0.8,
+   "tick": "band",
+   "tag": "none"
+  },
+  {
+   "img": "C3/C3_4.jpg",
+   "item": "matching aprons",
+   "num": 3,
+   "hy": 1700,
+   "ty": 1480,
+   "ts": 0.86,
+   "tick": "sticker",
+   "tag": "burst",
+   "tag_at": [
+    160,
+    -300
+   ]
+  }
+ ]
+}

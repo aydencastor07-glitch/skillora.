@@ -1,0 +1,82 @@
+{
+ "code": "rfb799762",
+ "zero": "$0",
+ "slide_dur": 2.5,
+ "disclaimer": "*T&Cs apply. Select gift(s) on the promotion page with qualifying orders.",
+ "title": "MY CAR NEEDED THIS",
+ "acc": [
+  30,
+  110,
+  200
+ ],
+ "hl": [
+  255,
+  222,
+  60
+ ],
+ "head": "box",
+ "chip": "tab",
+ "tick": "pill2",
+ "tag": "burst",
+ "trans": "flash",
+ "font": "Anton-Regular.ttf",
+ "music_seed": 5202,
+ "bpm": 112,
+ "key": 57,
+ "seq": [
+  {
+   "card": true,
+   "kind": "wide",
+   "cy": 0.42,
+   "bg": "mosaic"
+  },
+  {
+   "img": "C2/C2_1.jpg",
+   "title": true,
+   "hy": 300,
+   "ty": 1480,
+   "ts": 0.84,
+   "tick": "stub",
+   "tag": "none"
+  },
+  {
+   "img": "C2/C2_2.jpg",
+   "item": "magnetic phone mount",
+   "num": 1,
+   "hy": 1650,
+   "ty": 360,
+   "ts": 0.8,
+   "tick": "band",
+   "tag": "burst",
+   "tag_at": [
+    860,
+    240
+   ]
+  },
+  {
+   "img": "C2/C2_3.jpg",
+   "item": "seat gap organizer",
+   "num": 2,
+   "hy": 220,
+   "chip": "note",
+   "ty": 1040,
+   "ts": 0.82,
+   "tick": "sticker",
+   "tag": "none"
+  },
+  {
+   "img": "C2/C2_4.jpg",
+   "item": "cordless car vacuum",
+   "num": 3,
+   "hy": 1720,
+   "ty": 1420,
+   "ts": 0.86,
+   "tick": "pill2",
+   "tag": "price",
+   "tag_at": [
+    170,
+    -280
+   ]
+  }
+ ]
+}

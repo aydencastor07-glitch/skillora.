@@ -1,0 +1,83 @@
+{
+ "code": "rfb799762",
+ "zero": "$0",
+ "slide_dur": 2.5,
+ "disclaimer": "*T&Cs apply. Select gift(s) on the promotion page with qualifying orders.",
+ "title": "COZY WINTER AT 70",
+ "acc": [
+  176,
+  40,
+  48
+ ],
+ "hl": [
+  255,
+  214,
+  140
+ ],
+ "head": "tape",
+ "chip": "note",
+ "tick": "stub",
+ "tag": "circle",
+ "trans": "swipe",
+ "font": "PermanentMarker.ttf",
+ "music_seed": 5101,
+ "bpm": 92,
+ "key": 55,
+ "bars": false,
+ "seq": [
+  {
+   "img": "C1/C1_1.jpg",
+   "title": true,
+   "hy": 1560,
+   "ty": 330,
+   "ts": 0.85,
+   "tick": "band",
+   "tag": "none"
+  },
+  {
+   "img": "C1/C1_2.jpg",
+   "item": "heated throw blanket",
+   "num": 1,
+   "hy": 200,
+   "ty": 1500,
+   "ts": 0.82,
+   "tick": "sticker",
+   "tag": "circle",
+   "tag_at": [
+    880,
+    -320
+   ]
+  },
+  {
+   "img": "C1/C1_3.jpg",
+   "item": "glass electric kettle",
+   "num": 2,
+   "hy": 1700,
+   "chip": "pill",
+   "ty": 1000,
+   "ts": 0.8,
+   "tick": "pill2",
+   "tag": "none"
+  },
+  {
+   "img": "C1/C1_4.jpg",
+   "item": "fuzzy winter socks",
+   "num": 3,
+   "hy": 220,
+   "ty": 1560,
+   "ts": 0.86,
+   "tick": "stub",
+   "tag": "price",
+   "tag_at": [
+    180,
+    -300
+   ]
+  },
+  {
+   "card": true,
+   "kind": "receipt",
+   "cy": 0.5,
+   "bg": "polaroid"
+  }
+ ]
+}

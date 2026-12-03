@@ -18,7 +18,7 @@ CF = 'Poppins-ExtraBold.ttf'; TF = C.get('font', 'ArchivoBlack-Regular.ttf')
 HEAD, CHIP, TICK_K, TAG_K = C.get('head', 'hl'), C.get('chip', 'pill'), C.get('tick', 'stub'), C.get('tag', 'price')
 TRANS, FINAL_K, BARS = C.get('trans', 'swipe'), C.get('final', 'mosaic'), C.get('bars', True)
 TY = C.get('tick_y', 1530); HY = C.get('head_y', 380)
-CODE = C['code']; LINE2 = C.get('line2', 'for Gifts at 0€ in TEMU app')
+CODE = C['code']; Z = C.get('zero', '0€'); LINE2 = C.get('line2', 'for Gifts at ' + Z + ' in TEMU app')
 DISC = C.get('disclaimer', "*T&Cs apply. The purchase required is determined by the gift(s)' value.")
 LOGO = Image.open('/home/user/skillora./temu/temu_logo.png').convert('RGBA')
 _fc = {}
@@ -134,7 +134,7 @@ def big(kind='stack', scheme='light'):
             for x in range(40, w - 40, 28): d.line([(x, y), (x + 14, y)], fill=(120, 120, 120), width=4)
         dash(250); d.text((w / 2, 320), 'SEARCH CODE', font=F(CF, 62), fill=(90, 90, 90), anchor='mm')
         d.rounded_rectangle([36, 380, w - 36, 560], 24, fill=HL + (255,)); d.text((w / 2, 470), CODE, font=fit(CODE, CF, 150, w - 110), fill=INK, anchor='mm')
-        dash(606); d.text((w / 2, 676), 'for Gifts at 0€', font=F(CF, 70), fill=INK, anchor='mm'); d.text((w / 2, 760), 'in TEMU app', font=F(CF, 70), fill=INK, anchor='mm')
+        dash(606); d.text((w / 2, 676), 'for Gifts at ' + Z, font=F(CF, 70), fill=INK, anchor='mm'); d.text((w / 2, 760), 'in TEMU app', font=F(CF, 70), fill=INK, anchor='mm')
         rs = np.random.RandomState(7); x = 90
         while x < w - 90: bw = int(rs.choice([4, 4, 8, 12])); d.rectangle([x, 820, x + bw, 880], fill=INK); x += bw + int(rs.choice([5, 8, 12]))
         return shadowed(lay, 16, 0.5).rotate(2.5, expand=True, resample=Image.BICUBIC)
@@ -143,7 +143,7 @@ def big(kind='stack', scheme='light'):
     lay.alpha_composite(LOGO.resize((160, 160), Image.LANCZOS), (w // 2 - 80, 40))
     d.text((w / 2, 262), 'Search code', font=F(CF, 66), fill=fg, anchor='mm'); d.text((w / 2, 380), CODE, font=fit(CODE, CF, 158, w - 90), fill=fg, anchor='mm')
     d.rounded_rectangle([50, 470, w - 50, 640], 40, fill=strip + (255,))
-    d.text((w / 2, 516), 'for Gifts at 0€', font=F(CF, 66), fill=INK, anchor='mm'); d.text((w / 2, 596), 'in TEMU app', font=F(CF, 66), fill=INK, anchor='mm')
+    d.text((w / 2, 516), 'for Gifts at ' + Z, font=F(CF, 66), fill=INK, anchor='mm'); d.text((w / 2, 596), 'in TEMU app', font=F(CF, 66), fill=INK, anchor='mm')
     return shadowed(lay, 16, 0.5)
 _tk = {}
 def TICKK(kind):
@@ -157,18 +157,18 @@ def tag(TAG_K):
     if TAG_K == 'burst':
         r = 120; lay = Image.new('RGBA', (2 * r + 20, 2 * r + 20), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); c = r + 10
         d.polygon([(c + (r if j % 2 == 0 else r * 0.8) * math.cos(j * math.pi / 14), c + (r if j % 2 == 0 else r * 0.8) * math.sin(j * math.pi / 14)) for j in range(28)], fill=ACC + (255,))
-        d.text((c, c - 14), '0€', font=F(CF, 96), fill=WH, anchor='mm'); d.text((c, c + 52), 'GIFTS', font=F(CF, 34), fill=WH, anchor='mm')
+        d.text((c, c - 14), Z, font=F(CF, 96), fill=WH, anchor='mm'); d.text((c, c + 52), 'GIFTS', font=F(CF, 34), fill=WH, anchor='mm')
         return shadowed(lay, 8, 0.4, (0, 6))
     if TAG_K == 'circle':
         r = 115; lay = Image.new('RGBA', (2 * r + 10, 2 * r + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); c = r + 5
         d.ellipse([5, 5, 2 * r + 5, 2 * r + 5], fill=WH + (255,), outline=ACC + (255,), width=14)
-        d.text((c, c - 14), '0€', font=F(CF, 100), fill=ACC, anchor='mm'); d.text((c, c + 54), 'GIFTS', font=F(CF, 34), fill=INK, anchor='mm')
+        d.text((c, c - 14), Z, font=F(CF, 100), fill=ACC, anchor='mm'); d.text((c, c + 54), 'GIFTS', font=F(CF, 34), fill=INK, anchor='mm')
         return shadowed(lay, 8, 0.4, (0, 6))
     w, h = 210, 250; lay = Image.new('RGBA', (w, h + 90), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.line([(w / 2, 0), (w / 2, 92)], fill=(40, 40, 40, 255), width=4)
     d.polygon([(w / 2, 80), (w, 140), (w, 90 + h), (0, 90 + h), (0, 140)], fill=HL + (255,))
     d.rounded_rectangle([0, 130, w - 1, 90 + h - 1], 22, fill=HL + (255,)); d.ellipse([w / 2 - 14, 104, w / 2 + 14, 132], fill=(0, 0, 0, 0))
-    d.text((w / 2, 225), '0€', font=F(CF, 104), fill=INK, anchor='mm'); d.text((w / 2, 300), 'GIFTS', font=F(CF, 40), fill=INK, anchor='mm')
+    d.text((w / 2, 225), Z, font=F(CF, 104), fill=INK, anchor='mm'); d.text((w / 2, 300), 'GIFTS', font=F(CF, 40), fill=INK, anchor='mm')
     return shadowed(lay, 8, 0.4, (4, 8))
 _tg = {}
 def TAGK(kind):

@@ -1,12 +1,15 @@
 # Vidéos Temu « animaux » (copie du style ref_animaux) : une photo d'animal plein écran + cartes de texte façon TikTok.
+# Optionnel dans le config : offers {clé: [[lignes], code, sous-ligne?]}, how [...], disc [...] (autres langues / comptes).
 # usage : animaux.py videos.json <clé> out.mp4 [PREVIEW=t1,t2]
 # Chaque vidéo : img, dur, focus [x,y] (0-1), zoom, font, code_font, styles [[fond, texte]...], entry (pop|slide|drop),
 #   disc_y (hauteur de l'avertissement permanent), cards [{k: intro|offre, off, y, st, how, al, d}]
 import json, sys, os, math, subprocess, wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-import imageio_ffmpeg
-FF = imageio_ffmpeg.get_ffmpeg_exe()
+try:
+    import imageio_ffmpeg; FF = imageio_ffmpeg.get_ffmpeg_exe()
+except ImportError:
+    FF = 'ffmpeg'
 ALL = json.load(open(sys.argv[1])); C = ALL[sys.argv[2]]; OUT = sys.argv[3]
 W, H, FPS = 1080, 1920, 30
 FD = '/home/user/skillora./temu/fonts/'; SFX = '/home/user/skillora./motion/sfx/'
@@ -20,6 +23,8 @@ OFF = {  # offres et codes donnés par Temu (compte affilié)
 }
 HOW = ["1. Téléchargez l'appli Temu", "2. Ouvrez l'application", "3. Tapez le code dans", "la barre de recherche"]
 DISC = ["Réservé aux utilisateurs de l'application France.", "Accédez à l'application Temu et recherchez", "le code dans la barre de recherche."]
+if 'offers' in C: OFF = C['offers']
+HOW = C.get('how', HOW); DISC = C.get('disc', DISC)
 _fc = {}
 def F(name, sz):
     k = (name, int(sz))

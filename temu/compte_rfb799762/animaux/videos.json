@@ -1,0 +1,350 @@
+{
+ "v1_tigre": {
+  "img": "/home/user/skillora./temu/compte_rfb799762/animaux/img/tigre.jpg",
+  "focus": [
+   0.5,
+   0.42
+  ],
+  "zoom": 0.11,
+  "pan": [
+   0,
+   0.01
+  ],
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 100,
+  "csz": 74,
+  "code_lbl": "Code:",
+  "styles": [
+   [
+    "#ffffff",
+    "#111111"
+   ],
+   [
+    "#fb7701",
+    "#ffffff"
+   ],
+   [
+    "#111111",
+    "#ffd84a"
+   ],
+   [
+    "#ffd84a",
+    "#111111"
+   ]
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 41,
+  "bpm": 116,
+  "key": 57,
+  "disc_y": 0.105,
+  "intro": [
+   "Temu deals",
+   "you can't miss"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.7,
+    "st": 0,
+    "d": 2.2
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.3,
+    "st": 1,
+    "d": 2.6
+   },
+   {
+    "k": "offre",
+    "off": "100",
+    "y": 0.72,
+    "st": 2,
+    "al": "l",
+    "d": 2.6
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.62,
+    "st": 3,
+    "how": true,
+    "d": 3.6
+   },
+   {
+    "k": "offre",
+    "off": "100",
+    "y": 0.3,
+    "st": 1,
+    "al": "r",
+    "logo": true,
+    "d": 2.8
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Gifts at $0"
+    ],
+    "rfb799762",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb452123"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "For all Temu app users.",
+   "Open the Temu app and search",
+   "the code in the search bar."
+  ]
+ },
+ "v2_ours": {
+  "img": "/home/user/skillora./temu/compte_rfb799762/animaux/img/ours.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 0.1,
+  "pan": [
+   0.01,
+   0
+  ],
+  "font": "ArchivoBlack-Regular.ttf",
+  "code_font": "ArchivoBlack-Regular.ttf",
+  "tsz": 74,
+  "csz": 64,
+  "code_lbl": "CODE",
+  "styles": [
+   [
+    "#0d2b4d",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#0d2b4d"
+   ],
+   [
+    "#e8283b",
+    "#ffffff"
+   ],
+   [
+    "#9fe3ff",
+    "#0d2b4d"
+   ]
+  ],
+  "how_style": [
+   "#ffd84a",
+   "#111111"
+  ],
+  "entry": "slide",
+  "sfx": "swish",
+  "seed": 42,
+  "bpm": 100,
+  "key": 53,
+  "disc_y": 0.74,
+  "intro": [
+   "Free stuff",
+   "on Temu?"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "off": "100",
+    "y": 0.26,
+    "st": 2,
+    "logo": true,
+    "d": 2.7
+   },
+   {
+    "k": "intro",
+    "y": 0.5,
+    "st": 0,
+    "al": "l",
+    "d": 2.1
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.28,
+    "st": 0,
+    "how": true,
+    "d": 3.8
+   },
+   {
+    "k": "offre",
+    "off": "100",
+    "y": 0.56,
+    "st": 3,
+    "al": "r",
+    "d": 2.5
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.3,
+    "st": 1,
+    "d": 2.7
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Gifts at $0"
+    ],
+    "rfb799762",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb452123"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "For all Temu app users.",
+   "Open the Temu app and search",
+   "the code in the search bar."
+  ]
+ },
+ "v3_chevaux": {
+  "img": "/home/user/skillora./temu/compte_rfb799762/animaux/img/chevaux.jpg",
+  "focus": [
+   0.5,
+   0.55
+  ],
+  "zoom": 0.09,
+  "pan": [
+   -0.02,
+   0
+  ],
+  "font": "BebasNeue-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 112,
+  "csz": 72,
+  "code_lbl": "Code",
+  "styles": [
+   [
+    "#1d3a1f",
+    "#c6ff4d"
+   ],
+   [
+    "#ffffff",
+    "#e2541b"
+   ],
+   [
+    "#ffb3cf",
+    "#111111"
+   ],
+   [
+    "#111111",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#c6ff4d",
+   "#1d3a1f"
+  ],
+  "entry": "drop",
+  "sfx": "tap",
+  "seed": 43,
+  "bpm": 124,
+  "key": 60,
+  "disc_y": 0.105,
+  "intro": [
+   "Run, don't walk:",
+   "Temu codes"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.26,
+    "st": 1,
+    "d": 2.0
+   },
+   {
+    "k": "offre",
+    "off": "100",
+    "y": 0.7,
+    "st": 0,
+    "how": true,
+    "d": 3.6
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.3,
+    "st": 2,
+    "al": "l",
+    "d": 2.5
+   },
+   {
+    "k": "offre",
+    "off": "100",
+    "y": 0.78,
+    "st": 3,
+    "d": 2.4
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.66,
+    "st": 1,
+    "al": "r",
+    "logo": true,
+    "d": 2.9
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Gifts at $0"
+    ],
+    "rfb799762",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb452123"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "For all Temu app users.",
+   "Open the Temu app and search",
+   "the code in the search bar."
+  ]
+ }
+}

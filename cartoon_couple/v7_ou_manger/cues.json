@@ -9,7 +9,12 @@ null
 "i asked",
 "02.jpg",
 null,
-null
+[
+230,
+260,
+432,
+768
+]
 ],
 [
 "i don't care",
@@ -21,7 +26,12 @@ null
 "okay pizza",
 "04.jpg",
 null,
-null
+[
+230,
+260,
+432,
+768
+]
 ],
 [
 "had it",
@@ -33,7 +43,12 @@ null
 "burgers",
 "06.jpg",
 null,
-null
+[
+230,
+260,
+432,
+768
+]
 ],
 [
 "too heavy",
@@ -51,13 +66,23 @@ null
 "not in the mood",
 "09.jpg",
 null,
-null
+[
+0,
+270,
+432,
+768
+]
 ],
 [
 "tacos",
 "10.jpg",
 null,
-null
+[
+230,
+260,
+432,
+768
+]
 ],
 [
 "ew",
@@ -69,7 +94,12 @@ null
 "okay you pick",
 "13.jpg",
 null,
-null
+[
+110,
+260,
+500,
+896
+]
 ],
 [
 "no you pick",
@@ -93,7 +123,12 @@ null
 "she says",
 "16.jpg",
 null,
-null
+[
+0,
+270,
+432,
+768
+]
 ],
 [
 "the food arrives",
@@ -105,7 +140,12 @@ null
 "i look away",
 "18.jpg",
 null,
-null
+[
+110,
+260,
+500,
+896
+]
 ],
 [
 "half my fries",
@@ -141,6 +181,11 @@ null
 "one for me",
 "24.jpg",
 null,
-null
+[
+110,
+260,
+500,
+896
+]
 ]
 ]

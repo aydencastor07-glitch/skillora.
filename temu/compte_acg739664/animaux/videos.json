@@ -1,0 +1,433 @@
+{
+ "v1_guepard": {
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "200": [
+    [
+     "Lot de coupons",
+     "de 200€"
+    ],
+    "acg810673"
+   ],
+   "40": [
+    [
+     "40% de réduction"
+    ],
+    "acg810673"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "acg876403"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Accédez à l'application Temu et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/guepard.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "zoom": 0.1,
+  "pan": [
+   0.01,
+   0
+  ],
+  "font": "ArchivoBlack-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 78,
+  "csz": 70,
+  "code_lbl": "Code :",
+  "styles": [
+   [
+    "#111111",
+    "#ffffff"
+   ],
+   [
+    "#ffd84a",
+    "#111111"
+   ],
+   [
+    "#fb7701",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#fb7701"
+   ]
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "entry": "drop",
+  "sfx": "pop",
+  "seed": 51,
+  "bpm": 108,
+  "key": 56,
+  "disc_y": 0.72,
+  "intro": [
+   "Les codes Temu",
+   "du moment"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.25,
+    "st": 1,
+    "d": 2.1
+   },
+   {
+    "k": "offre",
+    "y": 0.3,
+    "st": 0,
+    "d": 2.6,
+    "off": "100",
+    "al": "l",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "y": 0.27,
+    "st": 2,
+    "d": 3.5,
+    "off": "0",
+    "how": true
+   },
+   {
+    "k": "offre",
+    "y": 0.55,
+    "st": 3,
+    "d": 2.2,
+    "off": "40",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.3,
+    "st": 1,
+    "d": 2.4,
+    "off": "200"
+   },
+   {
+    "k": "offre",
+    "y": 0.5,
+    "st": 0,
+    "d": 2.3,
+    "off": "prix"
+   }
+  ]
+ },
+ "v2_gorille": {
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "200": [
+    [
+     "Lot de coupons",
+     "de 200€"
+    ],
+    "acg810673"
+   ],
+   "40": [
+    [
+     "40% de réduction"
+    ],
+    "acg810673"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "acg876403"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Accédez à l'application Temu et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/gorille.jpg",
+  "focus": [
+   0.5,
+   0.48
+  ],
+  "zoom": 0.12,
+  "pan": [
+   0,
+   -0.01
+  ],
+  "font": "Anton-Regular.ttf",
+  "code_font": "ArchivoBlack-Regular.ttf",
+  "tsz": 104,
+  "csz": 64,
+  "code_lbl": "CODE",
+  "styles": [
+   [
+    "#c6ff4d",
+    "#13233f"
+   ],
+   [
+    "#13233f",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#e8283b"
+   ],
+   [
+    "#ff9ec1",
+    "#13233f"
+   ]
+  ],
+  "how_style": [
+   "#13233f",
+   "#ffffff"
+  ],
+  "entry": "pop",
+  "sfx": "tap",
+  "seed": 52,
+  "bpm": 96,
+  "key": 50,
+  "disc_y": 0.105,
+  "intro": [
+   "Offres Temu",
+   "à ne pas rater"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "y": 0.7,
+    "st": 0,
+    "d": 2.6,
+    "off": "0",
+    "logo": true
+   },
+   {
+    "k": "intro",
+    "y": 0.32,
+    "st": 1,
+    "d": 2.0,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.74,
+    "st": 2,
+    "d": 2.4,
+    "off": "200",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.33,
+    "st": 3,
+    "d": 2.2,
+    "off": "prix"
+   },
+   {
+    "k": "offre",
+    "y": 0.68,
+    "st": 1,
+    "d": 3.5,
+    "off": "100",
+    "how": true
+   },
+   {
+    "k": "offre",
+    "y": 0.32,
+    "st": 0,
+    "d": 2.4,
+    "off": "40",
+    "al": "l"
+   }
+  ]
+ },
+ "v3_panda": {
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "200": [
+    [
+     "Lot de coupons",
+     "de 200€"
+    ],
+    "acg810673"
+   ],
+   "40": [
+    [
+     "40% de réduction"
+    ],
+    "acg810673"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "acg876403"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Accédez à l'application Temu et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/panda.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 0.1,
+  "pan": [
+   -0.01,
+   0.01
+  ],
+  "font": "Poppins-ExtraBold.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 80,
+  "csz": 72,
+  "code_lbl": "Code",
+  "styles": [
+   [
+    "#ffffff",
+    "#c2410c"
+   ],
+   [
+    "#c2410c",
+    "#ffffff"
+   ],
+   [
+    "#fff3c4",
+    "#3b1d0a"
+   ],
+   [
+    "#2b1a12",
+    "#ffd84a"
+   ]
+  ],
+  "how_style": [
+   "#fff3c4",
+   "#3b1d0a"
+  ],
+  "entry": "slide",
+  "sfx": "swish",
+  "seed": 53,
+  "bpm": 118,
+  "key": 59,
+  "disc_y": 0.105,
+  "intro": [
+   "Temu : les offres",
+   "de la semaine"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.66,
+    "st": 0,
+    "d": 2.2,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.32,
+    "st": 1,
+    "d": 2.2,
+    "off": "prix"
+   },
+   {
+    "k": "offre",
+    "y": 0.72,
+    "st": 2,
+    "d": 2.3,
+    "off": "40",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.3,
+    "st": 3,
+    "d": 2.4,
+    "off": "100"
+   },
+   {
+    "k": "offre",
+    "y": 0.7,
+    "st": 1,
+    "d": 3.4,
+    "off": "200",
+    "al": "l",
+    "how": true
+   },
+   {
+    "k": "offre",
+    "y": 0.34,
+    "st": 0,
+    "d": 2.7,
+    "off": "0",
+    "logo": true
+   }
+  ]
+ }
+}

@@ -1,0 +1,112 @@
+[
+ {
+  "index": 1,
+  "refs": "DUO",
+  "prompt": "(déjà généré) Salon, elle au PC sourire inquiétant, lui derrière."
+ },
+ {
+  "index": 2,
+  "refs": "DUO+SALON",
+  "prompt": "Birthday scene in the same living room: the bald man proudly presents a big gift box with a purple ribbon next to the new gaming PC on the desk, the girlfriend claps her hands, very excited, small party confetti in the air. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 3,
+  "refs": "DUO+SALON",
+  "prompt": "Over-the-shoulder view from behind the girlfriend sitting at the PC: on the big monitor, a colorful isometric life-simulation game showing a small cute house with a garden. The bald man stands behind her, looking at the screen with curiosity. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 4,
+  "refs": "",
+  "prompt": "A small cute two-room house with a red roof removed so we see inside, a living room with a blue sofa, a kitchen, a bathroom, a little swimming pool and a garden around it. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 5,
+  "refs": "",
+  "prompt": "Inside a small closed room of the game house with four walls and no door at all, a tiny game character man in a red t-shirt and grey pants stands in the middle looking confused at the walls. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 6,
+  "refs": "DUO+SALON",
+  "prompt": "Close-up of the bald man in the living room leaning toward the monitor, eyebrows raised, small open mouth, worried and confused face, one hand pointing at the screen. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 7,
+  "refs": "DUO+SALON",
+  "prompt": "Close-up of the girlfriend at her PC, slowly turning her head toward the camera, calm creepy smile, half-closed eyes, completely relaxed. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 8,
+  "refs": "",
+  "prompt": "Close view inside the game kitchen: the tiny man in a red t-shirt stands next to a white fridge, a thought bubble above his head showing an empty plate with a fork and knife, he holds his belly, hungry. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 9,
+  "refs": "",
+  "prompt": "Same game kitchen seen from above: the fridge is gone, only an empty clean spot on the floor where it was, the tiny man in a red t-shirt stares at the empty spot, shoulders down, sad. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 10,
+  "refs": "",
+  "prompt": "Zoomed-in game view: the tiny man in a red t-shirt stands in the room with a small yellow puddle on the floor under his feet, very embarrassed face, cheeks red, looking down. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 11,
+  "refs": "DUO+SALON",
+  "prompt": "The girlfriend at the PC laughing hysterically, head thrown back, eyes closed, one hand slapping the desk; behind her the bald man stares into the camera with a horrified pale face. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 12,
+  "refs": "",
+  "prompt": "A rectangular blue swimming pool in the game garden, a metal pool ladder on one side, a tiny game character man swimming happily in the middle of the water. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 13,
+  "refs": "",
+  "prompt": "Same game swimming pool seen from above, the ladder is gone, the tiny man in the water looks tired and panicked, little splashes around him. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 14,
+  "refs": "",
+  "prompt": "Next to the same game swimming pool, a small cartoon grim reaper figure in a long black hooded robe holding a scythe stands on the grass, calm, the pool water now empty of people. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 15,
+  "refs": "DUO+SALON",
+  "prompt": "The girlfriend at the PC happily waving at the monitor with a big friendly smile, like greeting an old friend; the bald man behind her has his mouth wide open in shock. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 16,
+  "refs": "DUO",
+  "prompt": "Video game character creator screen: on a round grey pedestal in the middle, a game character that looks exactly like the bald man from the reference (bald head, blue t-shirt, black pants) standing in a neutral pose, a soft blue gradient background, simple round empty buttons on both sides with only simple icons. Low-poly 3D cartoon render, same style as the reference image, bright saturated colors. No writing anywhere in the image."
+ },
+ {
+  "index": 17,
+  "refs": "DUO+SALON",
+  "prompt": "Close-up of the bald man leaning very close to the monitor, pointing at his own chest with one finger, eyebrows raised high, surprised face. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 18,
+  "refs": "DUO+SALON",
+  "prompt": "The girlfriend at the PC turns toward the bald man with a sweet loving smile, one hand on her heart, eyes soft. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 19,
+  "refs": "DUO+SALON",
+  "prompt": "Close-up of the bald man with a touched shy smile, slightly blushing cheeks, hand on the back of his neck. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ },
+ {
+  "index": 20,
+  "refs": "DUO",
+  "prompt": "Game view from above: a tiny game character that looks like the bald man from the reference (bald head, blue t-shirt, black pants) alone in a very small empty room with four walls and no door, no furniture at all, looking up at the camera with a worried face. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 21,
+  "refs": "",
+  "prompt": "Game view from above: a huge luxurious game mansion with a big pool, palm trees and a garden, a tiny woman character with long brown hair relaxing on a lounge chair by the pool; next to it, a tiny closed box-like room. The whole image is a full-screen view of a cute isometric life-simulation video game seen from above, toy-like low-poly 3D style, green grass, small round trees, bright saturated colors, no interface, no logos. No writing anywhere in the image."
+ },
+ {
+  "index": 22,
+  "refs": "DUO",
+  "prompt": "Bedroom at night, dark blue moonlight: the girlfriend sleeps peacefully in bed, the bald man lies next to her stiff as a board, one eye wide open staring at the camera, the other eye closed, blanket pulled up to his chin. Low-poly 3D cartoon render, same characters and style as the reference images: faceted flat-shaded surfaces with visible soft polygon facets, matte clay look, bright saturated colors, soft even daylight, simple clean environment, gentle shadows. No writing anywhere in the image."
+ }
+]

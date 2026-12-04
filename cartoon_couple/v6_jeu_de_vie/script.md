@@ -11,3 +11,6 @@ Jobs : 01 f68e64ba · 02 88f6b7d2 · 03 e87f1abe · 04 6f981b60 · 05 93e94c0d �
 1. voix_partie1.mp3 + voix_partie2.mp3 → voix_complete.flac (concat), STT ElevenLabs → mots_horodates.json.
 2. `python3 prep_plans.py .` (cues.json → plans.json, phrases repérées dans l'ordre).
 3. `FONT=…/InterDisplay-Black.otf python3 compose_cartoon.py .` dans la sandbox (outil servi sur /laws/x/cartoon/).
+
+## Rendu (4 déc.)
+Vidéo finale (45,2 s, -14,6 LUFS, 25 plans) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/0f4d23cd-cbee-472f-b70c-2d38c5e1e5c4.mp4

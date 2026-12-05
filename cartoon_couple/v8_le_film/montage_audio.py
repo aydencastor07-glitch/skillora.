@@ -41,10 +41,10 @@ def man_run(i0, i1):
         m = man[i]; s = m['start']; e = m['end']
         if i > i0:
             g = s - man[i - 1]['end']
-            if g > 0: sil(min(g, MAXG) / TEMPO)
+            if g > 0: sil(min(g, MAXG))
         seg = H[int(s * SR):int(e * SR)].copy()
         if 'fuck' in m['text'].lower(): seg *= 1.8
-        seg = tempo(seg); dur = len(seg) / SR
+        dur = len(seg) / SR
         words.append({'text': m['text'], 'start': round(t, 3), 'end': round(t + dur, 3), 'type': 'word'})
         out.append(seg); globals()['t'] = t + dur
 pig = find(['pig']); animal = find(['animal'])
@@ -62,6 +62,8 @@ def mix(s, at, g):
     a = int(at * SR); L = min(len(s), len(y) - a); y[a:a + L] += s[:L] * g
 mix(SFX[21], snore_at - 0.15, 0.55); mix(SFX[22], beast_at - 0.1, 0.6)
 y = np.clip(y, -1, 1)
+y = tempo(y)
+for w in words: w['start'] = round(w['start'] / TEMPO, 3); w['end'] = round(w['end'] / TEMPO, 3)
 w = wave.open(d + '/voix_complete.wav', 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((y * 32767).astype('<i2').tobytes()); w.close()
 json.dump({'words': words}, open(d + '/mots_horodates.json', 'w'))

@@ -9,10 +9,12 @@ def load(f):
     return np.frombuffer(raw, '<i2').astype(np.float32) / 32768
 H = load(d + '/voix_brute.flac')
 W = {k: load(f'{d}/w/w{k}.mp3') for k in (1, 2, 3)}
+_c = lambda a, b: W[1][int(a * SR):int(b * SR)]
+W[1] = np.concatenate([_c(0, .6), _c(1.05, 2.5), _c(3.15, 5.1)])
 SFX = {k: load(f'{d}/w/s{k}.mp3') for k in (21, 22)}
 man = [m for m in json.load(open(d + '/stt_brute.json'))['words'] if m['type'] == 'word']
 # répliques de la copine (texte + repères whisper dans chaque clip)
-WW = {1: [("Wait,", 0.0, .5), ("who's", 1.1, 2.06), ("that", 2.06, 2.24), ("guy?", 2.24, 2.44), ("Why", 3.22, 3.98), ("is", 3.98, 4.2), ("everyone", 4.2, 4.42), ("crying?", 4.42, 5.0)],
+WW = {1: [("Wait,", 0.0, .5), ("who's", .65, 1.61), ("that", 1.61, 1.79), ("guy?", 1.79, 1.99), ("Why", 2.12, 2.88), ("is", 2.88, 3.1), ("everyone", 3.1, 3.32), ("crying?", 3.32, 3.9)],
       2: [("Let's", .68, .98), ("watch", .98, 1.16), ("it", 1.16, 1.36), ("again", 1.36, 1.54), ("tomorrow.", 1.54, 1.94)],
       3: [("You", 0.0, .26), ("watched", .26, .54), ("it", .54, .84), ("without", .84, 1.18), ("me?", 1.18, 1.88)]}
 # mots de l'homme remplacés par la copine : « Wait … tomorrow. » et « You watched it without me? »
@@ -23,7 +25,7 @@ def find(seq, start=0):
     raise SystemExit('introuvable ' + str(seq))
 a1 = find(['wait']); a2 = find(['tomorrow'], a1)
 b1 = find(['you', 'watched'], a2); b2 = find(['me'], b1)
-TEMPO = 1.08; GAP = 0.22; MAXG = 0.34
+TEMPO = 1.15; GAP = 0.22; MAXG = 0.34
 out = []; words = []; t = 0.0
 def put(x, ws=(), gain=1.0, rate=1.0):
     global t
@@ -41,17 +43,17 @@ def man_run(i0, i1):
         m = man[i]; s = m['start']; e = m['end']
         if i > i0:
             g = s - man[i - 1]['end']
-            if g > 0: sil(min(g, MAXG) / TEMPO)
+            if g > 0: sil(min(g, MAXG))
         seg = H[int(s * SR):int(e * SR)].copy()
         if 'fuck' in m['text'].lower(): seg *= 1.8
-        seg = tempo(seg); dur = len(seg) / SR
+        dur = len(seg) / SR
         words.append({'text': m['text'], 'start': round(t, 3), 'end': round(t + dur, 3), 'type': 'word'})
         out.append(seg); globals()['t'] = t + dur
 pig = find(['pig']); animal = find(['animal'])
 sil(0.08)
 man_run(0, pig); snore_at = t; sil(0.7)                    # ronflement cochon par-dessus
 man_run(pig + 1, a1 - 1); sil(GAP)
-put(W[1][:int(5.1 * SR)], WW[1]); sil(0.15)
+put(W[1], WW[1]); sil(0.15)
 put(W[2][int(0.0 * SR):], WW[2]); sil(GAP)
 man_run(a2 + 1, animal); beast_at = t; sil(0.9)            # ronflement bête
 man_run(animal + 1, b1 - 1); sil(GAP)
@@ -62,6 +64,8 @@ def mix(s, at, g):
     a = int(at * SR); L = min(len(s), len(y) - a); y[a:a + L] += s[:L] * g
 mix(SFX[21], snore_at - 0.15, 0.55); mix(SFX[22], beast_at - 0.1, 0.6)
 y = np.clip(y, -1, 1)
+y = tempo(y)
+for w in words: w['start'] = round(w['start'] / TEMPO, 3); w['end'] = round(w['end'] / TEMPO, 3)
 w = wave.open(d + '/voix_complete.wav', 'w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((y * 32767).astype('<i2').tobytes()); w.close()
 json.dump({'words': words}, open(d + '/mots_horodates.json', 'w'))

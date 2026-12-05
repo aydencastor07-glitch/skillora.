@@ -27,19 +27,34 @@ null
 "she shows",
 "05.jpg",
 null,
-null
+[
+120,
+300,
+528,
+946
+]
 ],
 [
 "then the voice",
 "06.jpg",
 null,
-null
+[
+60,
+330,
+432,
+768
+]
 ],
 [
 "then what happened",
 "07.jpg",
 null,
-null
+[
+120,
+300,
+528,
+946
+]
 ],
 [
 "megan has",
@@ -68,7 +83,12 @@ null
 "you ask why",
 "10.jpg",
 null,
-null
+[
+330,
+300,
+432,
+768
+]
 ],
 [
 "we're not",
@@ -80,7 +100,12 @@ null
 "perfect",
 "12.jpg",
 null,
-null
+[
+330,
+300,
+432,
+768
+]
 ],
 [
 "two days later",
@@ -92,13 +117,23 @@ null
 "you say",
 "14.jpg",
 null,
-null
+[
+330,
+300,
+432,
+768
+]
 ],
 [
 "she turns around",
 "15.jpg",
 "punch",
-null
+[
+60,
+330,
+432,
+768
+]
 ],
 [
 "you were there",
@@ -110,7 +145,12 @@ null
 "i was upset",
 "17.jpg",
 null,
-null
+[
+60,
+330,
+432,
+768
+]
 ],
 [
 "right so were you",
@@ -133,7 +173,12 @@ null
 "she's going through",
 "18.jpg",
 null,
-null
+[
+60,
+330,
+432,
+768
+]
 ],
 [
 "last you heard",
@@ -145,7 +190,12 @@ null
 "we talked",
 "19.jpg",
 null,
-null
+[
+60,
+330,
+432,
+768
+]
 ],
 [
 "and somehow",

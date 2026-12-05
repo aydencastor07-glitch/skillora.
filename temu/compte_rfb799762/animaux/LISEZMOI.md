@@ -7,3 +7,6 @@ Rendus (3 déc.) :
 - V1 tigre (15 s) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/582bbf71-77df-48bc-adf6-e0746d0c31b3.mp4
 - V2 ours polaire (15 s) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/cd0373a4-b978-4951-b83c-a02457a504e9.mp4
 - V3 chevaux (15 s) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/253828e2-4bd8-4434-8476-656ef6f25837.mp4
+- V4 léopard des neiges (15 s, 5 déc., avertissement en haut) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/9468eae7-ce92-49a1-8611-71b4d63bf479.mp4
+- V5 manchots (15 s, 5 déc., avertissement en haut) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/d052e627-cb71-4ace-9a6d-75983dbe6676.mp4
+Note : sur TikTok l'avertissement en bas (disc_y 0.74) passe sous la description → le mettre en haut (0.115).

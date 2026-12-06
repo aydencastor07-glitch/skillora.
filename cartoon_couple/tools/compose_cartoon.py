@@ -125,6 +125,16 @@ def image_a(t):
         z = 1.18 - 0.12 * min(1, u * 3)
         r = random.Random(int(t * FPS))
         dx, dy = (r.uniform(-14, 14), r.uniform(-14, 14)) if u < 0.35 else (0, 0)
+    elif os.environ.get('MOTION') == 'varie':   # mouvements variés mais doux : zoom avant/arrière, glissement gauche/droite, montée
+        e = u * u * (3 - 2 * u)                    # départ et arrivée en douceur
+        mode = p.get('move', ['in', 'right', 'out', 'left', 'up'][i % 5])
+        A = 0.045 * src.width                      # amplitude du glissement (≈ 4,5 % de l'image)
+        dx = dy = 0
+        if mode == 'in':    z = 1.03 + 0.09 * e
+        elif mode == 'out': z = 1.12 - 0.09 * e
+        elif mode == 'right': z = 1.12; dx = -A + 2 * A * e
+        elif mode == 'left':  z = 1.12; dx = A - 2 * A * e
+        else:                 z = 1.10; dy = 0.04 * src.height * (1 - 2 * e)
     else:                                # zoom lent, une fois avant / une fois arrière
         z = 1.0 + 0.07 * (u if i % 2 == 0 else 1 - u)
         dx = dy = 0

@@ -41,5 +41,10 @@
 - Musique : si l'utilisateur envoie un son, l'utiliser (le prolonger en boucle calée sur le temps si trop court) et suivre son rythme.
 - Toujours bien montrer le personnage quand la voix parle de lui (pas de plan où on devrait le voir mais où il est caché).
 
+## Vidéos cartoon homme/femme (compte couple)
+- NE JAMAIS ajouter de musique ou de son de fond sans que l'utilisateur le demande.
+- Ne jamais couper la voix mot par mot (fins de mots coupées) : si trop longue, accélérer en bloc ou demander.
+- Le script commence par « Your girlfriend… ».
+
 ## Vidéos ZetaStory (Roblox)
 - La musique de fond doit bien s'entendre (retour : « on n'entend presque pas »). Ne jamais baisser la musique avec un simple volume fixe : `roblox_zetastory/tools/compose_zeta.py` règle la musique à un niveau fixe (`MUS_LUFS`, -21 LUFS par défaut, voix ≈ -14). Avant de livrer, vérifier le niveau de la musique dans la vidéo finale.

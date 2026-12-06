@@ -8,3 +8,5 @@ Images générées par l'utilisateur. Sous-titres style viral (STYLE=viral, Mont
 Vidéo finale (56,5 s, -14,7 LUFS) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/c113bc9b-f91f-44b3-a906-aacdf9303d32.mp4
 (Le 1er envoi 1e4fc685… est incomplet : image 05 manquante, ne pas utiliser.)
 VERSION SANS MUSIQUE (demande de l'utilisateur : ne jamais ajouter de musique sans qu'il la demande) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/e93586f4-90d7-414a-97f0-82d690ab073d.mp4
+V2 À REPOSTER (6 déc.) : 6 nouvelles images (01, 05, 08, 13, 15, 20 ; anciennes dans images_v1/), mouvements doux (MOTION=varie), sous-titres viraux, SANS musique (56,5 s, -14,6 LUFS) :
+https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/3941921c-0e80-4953-911e-3ba4b3de9d6e.mp4

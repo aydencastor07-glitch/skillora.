@@ -7,3 +7,4 @@ Voix clonée → p1.txt + p2.txt (< 500 car.). Montage : NE PAS couper la voix m
 Images générées par l'utilisateur. Sous-titres style viral (STYLE=viral, Montserrat ExtraBold), musique de fond (popbeat, -24 LUFS), voix non coupée.
 Vidéo finale (56,5 s, -14,7 LUFS) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/c113bc9b-f91f-44b3-a906-aacdf9303d32.mp4
 (Le 1er envoi 1e4fc685… est incomplet : image 05 manquante, ne pas utiliser.)
+VERSION SANS MUSIQUE (demande de l'utilisateur : ne jamais ajouter de musique sans qu'il la demande) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/e93586f4-90d7-414a-97f0-82d690ab073d.mp4

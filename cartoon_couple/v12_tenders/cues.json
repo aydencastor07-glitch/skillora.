@@ -1,0 +1,20 @@
+[
+["your girlfriend says", "01.jpg", null, null],
+["you got chicken tenders", "02.jpg", null, null],
+["apparently", "06.jpg", null, [336, 380, 432, 768]],
+["she's getting steak", "04.jpg", null, null],
+["can you order", "05.jpg", null, null],
+["it's embarrassing", "14.jpg", null, null],
+["you look around", "07.jpg", null, null],
+["a guy in flip-flops", "07.jpg", null, [336, 380, 432, 768]],
+["the waiter's name", "08.jpg", null, null],
+["the food arrives", "09.jpg", null, null],
+["your tenders look", "10.jpg", null, null],
+["she looks at your plate", "11.jpg", null, null],
+["can i try one", "11.jpg", null, [40, 420, 432, 768]],
+["she takes a tender", "12.jpg", null, null],
+["you reach for another", "10.jpg", null, [168, 608, 432, 768]],
+["she stops you", "12.jpg", null, [100, 420, 432, 768]],
+["you pull the plate back", "13.jpg", null, null],
+["careful", "13.jpg", null, [336, 380, 432, 768]]
+]

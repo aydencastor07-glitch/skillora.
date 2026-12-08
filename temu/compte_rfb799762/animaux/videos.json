@@ -708,5 +708,290 @@
     "how": true
    }
   ]
+ },
+ "v6_chat": {
+  "offers": {
+   "0": [
+    [
+     "Gifts at $0"
+    ],
+    "rfb799762",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb452123"
+   ],
+   "200": [
+    [
+     "$200 Coupon",
+     "Bundle"
+    ],
+    "rfa973871"
+   ],
+   "40": [
+    [
+     "40% Off"
+    ],
+    "rfa973871"
+   ],
+   "prix": [
+    [
+     "Affordable Prices"
+    ],
+    "rfa957698"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "For all Temu app users.",
+   "Open the Temu app and search",
+   "the code in the search bar."
+  ],
+  "img": "/home/user/skillora./temu/compte_rfb799762/animaux/img/chat.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "font": "Poppins-ExtraBold.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 80,
+  "csz": 70,
+  "code_lbl": "Code:",
+  "styles": [
+   [
+    "#ffffff",
+    "#111111"
+   ],
+   [
+    "#fb7701",
+    "#ffffff"
+   ],
+   [
+    "#ffe4ec",
+    "#7a1f3d"
+   ],
+   [
+    "#111111",
+    "#ffd84a"
+   ]
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 81,
+  "bpm": 104,
+  "key": 55,
+  "disc_y": 0.115,
+  "intro": [
+   "Me and my cat",
+   "found Temu codes"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.72,
+    "st": 0,
+    "d": 2.1
+   },
+   {
+    "k": "offre",
+    "y": 0.68,
+    "st": 1,
+    "d": 2.4,
+    "off": "0"
+   },
+   {
+    "k": "offre",
+    "y": 0.74,
+    "st": 2,
+    "d": 2.4,
+    "off": "100",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.7,
+    "st": 3,
+    "d": 2.2,
+    "off": "40",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.72,
+    "st": 0,
+    "d": 2.4,
+    "off": "200",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "y": 0.68,
+    "st": 1,
+    "d": 3.5,
+    "off": "prix",
+    "how": true
+   }
+  ]
+ },
+ "v7_chien": {
+  "offers": {
+   "0": [
+    [
+     "Gifts at $0"
+    ],
+    "rfb799762",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb452123"
+   ],
+   "200": [
+    [
+     "$200 Coupon",
+     "Bundle"
+    ],
+    "rfa973871"
+   ],
+   "40": [
+    [
+     "40% Off"
+    ],
+    "rfa973871"
+   ],
+   "prix": [
+    [
+     "Affordable Prices"
+    ],
+    "rfa957698"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "For all Temu app users.",
+   "Open the Temu app and search",
+   "the code in the search bar."
+  ],
+  "img": "/home/user/skillora./temu/compte_rfb799762/animaux/img/chien.jpg",
+  "focus": [
+   0.5,
+   0.55
+  ],
+  "zoom": 0.09,
+  "pan": [
+   0.01,
+   0
+  ],
+  "font": "ArchivoBlack-Regular.ttf",
+  "code_font": "ArchivoBlack-Regular.ttf",
+  "tsz": 74,
+  "csz": 62,
+  "code_lbl": "CODE",
+  "styles": [
+   [
+    "#2b2f36",
+    "#ffffff"
+   ],
+   [
+    "#ffd84a",
+    "#2b2f36"
+   ],
+   [
+    "#ffffff",
+    "#2b2f36"
+   ],
+   [
+    "#9fe3ff",
+    "#13233f"
+   ]
+  ],
+  "how_style": [
+   "#ffd84a",
+   "#111111"
+  ],
+  "entry": "slide",
+  "sfx": "swish",
+  "seed": 82,
+  "bpm": 98,
+  "key": 52,
+  "disc_y": 0.115,
+  "intro": [
+   "Lazy Sunday",
+   "Temu codes"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "y": 0.78,
+    "st": 1,
+    "d": 2.6,
+    "off": "100",
+    "logo": true
+   },
+   {
+    "k": "intro",
+    "y": 0.8,
+    "st": 0,
+    "d": 2.0,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.76,
+    "st": 2,
+    "d": 2.4,
+    "off": "0",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.8,
+    "st": 3,
+    "d": 2.2,
+    "off": "prix"
+   },
+   {
+    "k": "offre",
+    "y": 0.78,
+    "st": 0,
+    "d": 2.3,
+    "off": "40",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.74,
+    "st": 1,
+    "d": 3.5,
+    "off": "200",
+    "how": true
+   }
+  ]
  }
 }

@@ -16,7 +16,7 @@ The girlfriend sitting very straight, ordering elegantly with one finger on her 
 ```
 **05**
 ```
-Close-up of the red ketchup bottle standing alone in the middle of the wooden table, warm lamp light, the booth blurred softly behind. Same characters, same outfits (man: bald, teal t-shirt, dark jeans; girlfriend: long brown hair down, mustard-yellow blouse, black jeans) and same restaurant as the reference image: a casual family restaurant, red leather booths, a wooden table with a red ketchup bottle and glasses of water, warm hanging lamps, a TV on the wall showing a football game. Low-poly 3D cartoon render: faceted flat-shaded surfaces, matte clay look, bright saturated colors, simple clean environment, gentle shadows. No writing anywhere in the image.
+Close-up of the red ketchup bottle standing alone in the middle of the wooden table, warm lamp light, the empty red booth behind. Same characters, same outfits (man: bald, teal t-shirt, dark jeans; girlfriend: long brown hair down, mustard-yellow blouse, black jeans) and same restaurant as the reference image: a casual family restaurant, red leather booths, a wooden table with a red ketchup bottle and glasses of water, warm hanging lamps, a TV on the wall showing a football game. Low-poly 3D cartoon render: faceted flat-shaded surfaces, matte clay look, bright saturated colors, simple clean environment, gentle shadows. No writing anywhere in the image.
 ```
 **06**
 ```

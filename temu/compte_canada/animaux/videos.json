@@ -653,5 +653,529 @@
    "Open the Temu app and search",
    "the code in the search bar. T&Cs apply."
   ]
+ },
+ "v6_papi": {
+  "img": "/home/user/skillora./temu/compte_canada/animaux/img/papi_labrador.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 96,
+  "csz": 68,
+  "code_lbl": "Code:",
+  "styles": [
+   [
+    "#8b1e1e",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#8b1e1e"
+   ],
+   [
+    "#ffd84a",
+    "#111111"
+   ],
+   [
+    "#111111",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "entry": "drop",
+  "sfx": "tap",
+  "seed": 66,
+  "bpm": 96,
+  "key": 53,
+  "disc_y": 0.105,
+  "intro": [
+   "Grandpa found",
+   "these Temu codes"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "y": 0.52,
+    "st": 1,
+    "d": 2.6,
+    "off": "100",
+    "logo": true
+   },
+   {
+    "k": "intro",
+    "y": 0.53,
+    "st": 0,
+    "d": 2.1,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.52,
+    "st": 2,
+    "d": 2.5,
+    "off": "0",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.52,
+    "st": 3,
+    "d": 2.5,
+    "off": "200"
+   },
+   {
+    "k": "offre",
+    "y": 0.5,
+    "st": 0,
+    "d": 3.6,
+    "off": "40",
+    "how": true
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "CA$0 Gifts"
+    ],
+    "rfb787821",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "CA$100 Coupon",
+     "Bundle"
+    ],
+    "alz480265",
+    "limited to 1 per user"
+   ],
+   "40": [
+    [
+     "40% Off"
+    ],
+    "rfb674008",
+    "+ free returns within 90 days"
+   ],
+   "200": [
+    [
+     "CA$200 Coupon",
+     "Bundle"
+    ],
+    "rfb674008"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "Only for Temu app users in Canada.",
+   "Open the Temu app and search",
+   "the code in the search bar. T&Cs apply."
+  ]
+ },
+ "v7_couple": {
+  "img": "/home/user/skillora./temu/compte_canada/animaux/img/couple_chat.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "font": "BebasNeue-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 112,
+  "csz": 70,
+  "code_lbl": "CODE",
+  "styles": [
+   [
+    "#2e4b3a",
+    "#ffffff"
+   ],
+   [
+    "#f5e6c8",
+    "#2e4b3a"
+   ],
+   [
+    "#ffffff",
+    "#d52b1e"
+   ],
+   [
+    "#d52b1e",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#f5e6c8",
+   "#2e4b3a"
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 67,
+  "bpm": 104,
+  "key": 57,
+  "disc_y": 0.105,
+  "intro": [
+   "Snow day deals",
+   "for Canada"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.44,
+    "st": 0,
+    "d": 2.0
+   },
+   {
+    "k": "offre",
+    "y": 0.77,
+    "st": 1,
+    "d": 2.5,
+    "off": "0",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.44,
+    "st": 2,
+    "d": 2.6,
+    "off": "200",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.76,
+    "st": 3,
+    "d": 3.6,
+    "off": "100",
+    "how": true
+   },
+   {
+    "k": "offre",
+    "y": 0.44,
+    "st": 1,
+    "d": 2.5,
+    "off": "40",
+    "logo": true
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "CA$0 Gifts"
+    ],
+    "rfb787821",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "CA$100 Coupon",
+     "Bundle"
+    ],
+    "alz480265",
+    "limited to 1 per user"
+   ],
+   "40": [
+    [
+     "40% Off"
+    ],
+    "rfb674008",
+    "+ free returns within 90 days"
+   ],
+   "200": [
+    [
+     "CA$200 Coupon",
+     "Bundle"
+    ],
+    "rfb674008"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "Only for Temu app users in Canada.",
+   "Open the Temu app and search",
+   "the code in the search bar. T&Cs apply."
+  ]
+ },
+ "v8_husky": {
+  "img": "/home/user/skillora./temu/compte_canada/animaux/img/husky.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "font": "Righteous.ttf",
+  "code_font": "ArchivoBlack-Regular.ttf",
+  "tsz": 84,
+  "csz": 64,
+  "code_lbl": "Code :",
+  "styles": [
+   [
+    "#13233f",
+    "#ffffff"
+   ],
+   [
+    "#9fe3ff",
+    "#13233f"
+   ],
+   [
+    "#ffffff",
+    "#13233f"
+   ],
+   [
+    "#fb7701",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#ffd84a",
+   "#111111"
+  ],
+  "entry": "slide",
+  "sfx": "swish",
+  "seed": 68,
+  "bpm": 112,
+  "key": 55,
+  "disc_y": 0.105,
+  "intro": [
+   "Don't scroll",
+   "past this"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "y": 0.23,
+    "st": 3,
+    "d": 2.6,
+    "off": "40",
+    "logo": true
+   },
+   {
+    "k": "intro",
+    "y": 0.8,
+    "st": 0,
+    "d": 2.0,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.24,
+    "st": 1,
+    "d": 2.5,
+    "off": "100",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.8,
+    "st": 2,
+    "d": 2.5,
+    "off": "0"
+   },
+   {
+    "k": "offre",
+    "y": 0.3,
+    "st": 0,
+    "d": 3.6,
+    "off": "200",
+    "how": true
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "CA$0 Gifts"
+    ],
+    "rfb787821",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "CA$100 Coupon",
+     "Bundle"
+    ],
+    "alz480265",
+    "limited to 1 per user"
+   ],
+   "40": [
+    [
+     "40% Off"
+    ],
+    "rfb674008",
+    "+ free returns within 90 days"
+   ],
+   "200": [
+    [
+     "CA$200 Coupon",
+     "Bundle"
+    ],
+    "rfb674008"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "Only for Temu app users in Canada.",
+   "Open the Temu app and search",
+   "the code in the search bar. T&Cs apply."
+  ]
+ },
+ "v9_chiot": {
+  "img": "/home/user/skillora./temu/compte_canada/animaux/img/maman_chiot.jpg",
+  "focus": [
+   0.5,
+   0.45
+  ],
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "font": "Bangers-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 108,
+  "csz": 62,
+  "code_lbl": "CODE:",
+  "styles": [
+   [
+    "#ff9ec1",
+    "#111111"
+   ],
+   [
+    "#111111",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#1d4fa0"
+   ],
+   [
+    "#1d4fa0",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#111111",
+   "#ffffff"
+  ],
+  "entry": "pop",
+  "sfx": "ding",
+  "seed": 69,
+  "bpm": 118,
+  "key": 60,
+  "disc_y": 0.105,
+  "intro": [
+   "New puppy?",
+   "New Temu codes"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "y": 0.5,
+    "st": 2,
+    "d": 2.5,
+    "off": "0",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.5,
+    "st": 1,
+    "d": 2.6,
+    "off": "200",
+    "logo": true
+   },
+   {
+    "k": "intro",
+    "y": 0.5,
+    "st": 0,
+    "d": 2.0,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.49,
+    "st": 3,
+    "d": 3.6,
+    "off": "40",
+    "how": true
+   },
+   {
+    "k": "offre",
+    "y": 0.5,
+    "st": 0,
+    "d": 2.5,
+    "off": "100"
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "CA$0 Gifts"
+    ],
+    "rfb787821",
+    "with qualifying orders"
+   ],
+   "100": [
+    [
+     "CA$100 Coupon",
+     "Bundle"
+    ],
+    "alz480265",
+    "limited to 1 per user"
+   ],
+   "40": [
+    [
+     "40% Off"
+    ],
+    "rfb674008",
+    "+ free returns within 90 days"
+   ],
+   "200": [
+    [
+     "CA$200 Coupon",
+     "Bundle"
+    ],
+    "rfb674008"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "Only for Temu app users in Canada.",
+   "Open the Temu app and search",
+   "the code in the search bar. T&Cs apply."
+  ]
  }
 }

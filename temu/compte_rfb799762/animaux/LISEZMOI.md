@@ -10,3 +10,7 @@ Rendus (3 déc.) :
 - V4 léopard des neiges (15 s, 5 déc., avertissement en haut) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/9468eae7-ce92-49a1-8611-71b4d63bf479.mp4
 - V5 manchots (15 s, 5 déc., avertissement en haut) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/d052e627-cb71-4ace-9a6d-75983dbe6676.mp4
 Note : sur TikTok l'avertissement en bas (disc_y 0.74) passe sous la description → le mettre en haut (0.115).
+
+Remplacements des 2 vidéos refusées (8 déc.) :
+- V6 chat (femme + chat) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/2942db58-fadd-4494-bc76-728e846dd40d.mp4
+- V7 chien (cartes en haut, tête du chien visible) : https://d2ol7oe51mr4n9.cloudfront.net/user_39MSSSD01xwgIELb5AoUmQYOE1q/c98148a5-8647-46ef-ade1-5b9fde5b3e5b.mp4

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ITALKING</title>
+<meta name="theme-color" content="#1f5eff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bleu:#1f5eff;--fond:#f3f5fb;--carte:#fff;--txt:#14182b;--gris:#6b7280;--vert:#16a34a;--rouge:#dc2626;--orange:#ea8a00;--jaune:#ffd84a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--txt)}
+header{background:var(--bleu);color:#fff;padding:14px 16px calc(14px);position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:8px 11px;font-size:15px}
+.stats{display:flex;gap:8px;font-size:13px}
+.stats span{background:rgba(255,255,255,.18);padding:5px 9px;border-radius:20px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.carte{background:var(--carte);border-radius:18px;padding:16px;box-shadow:0 2px 10px rgba(20,24,43,.06);margin-bottom:12px}
+.lecon{display:flex;align-items:center;gap:12px;cursor:pointer}
+.lecon .em{font-size:30px}
+.lecon .t{flex:1}
+.lecon b{display:block;font-size:17px}
+.lecon small{color:var(--gris)}
+.barre{height:7px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin-top:6px}
+.barre i{display:block;height:100%;background:var(--vert)}
+.mode{display:flex;background:#e7ebf7;border-radius:12px;padding:4px;margin-bottom:12px}
+.mode button{flex:1;border:0;background:none;padding:10px;border-radius:9px;font-size:15px;font-weight:600;color:var(--gris)}
+.mode button.on{background:#fff;color:var(--bleu);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.fr{color:var(--gris);font-size:16px;margin-bottom:8px}
+.en{font-size:25px;font-weight:700;line-height:1.35}
+.en.cache{filter:blur(9px);user-select:none}
+.en .m{cursor:pointer;border-radius:6px;padding:0 2px}
+.en .ok{color:var(--vert)}.en .ko{color:var(--rouge);text-decoration:underline wavy}.en .manq{color:var(--orange);text-decoration:underline dotted}
+.rangee{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:#e7ebf7;color:var(--txt);flex:1;min-width:110px}
+.btn.bleu{background:var(--bleu);color:#fff}
+.micro{display:block;margin:18px auto 6px;width:96px;height:96px;border-radius:50%;border:0;background:var(--bleu);color:#fff;font-size:42px;box-shadow:0 6px 18px rgba(31,94,255,.35)}
+.micro.ecoute{background:var(--rouge);animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 22px rgba(220,38,38,0)}}
+.aide{text-align:center;color:var(--gris);font-size:14px}
+.entendu{margin-top:12px;font-size:16px;color:var(--gris)}
+.entendu b{color:var(--txt)}
+.verdict{margin-top:12px;padding:14px;border-radius:14px;font-size:16px;line-height:1.5}
+.verdict.bien{background:#e8f8ee}.verdict.moyen{background:#fff4e0}.verdict.mal{background:#fdeaea}
+.verdict .score{font-size:30px;font-weight:800}
+.verdict li{margin:4px 0}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.nav button{border:0;background:none;font-size:16px;color:var(--bleu);font-weight:700;padding:10px}
+.cache-btn{background:none;border:0;color:var(--bleu);font-weight:600;font-size:14px;padding:6px 0}
+textarea,input{width:100%;font-size:16px;padding:12px;border-radius:12px;border:1px solid #d1d5db;margin-top:8px;font-family:inherit}
+.reglage{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef0f5}
+.alerte{background:#fff4e0;border-radius:14px;padding:12px;font-size:14px;margin-bottom:12px;display:none}
+.points{display:flex;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.points i{width:9px;height:9px;border-radius:50%;background:#d1d5db}
+.points i.v{background:var(--vert)}.points i.o{background:var(--orange)}.points i.c{outline:2px solid var(--bleu);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <button id="retour" style="display:none">←</button>
+  <h1 id="titre">🎙️ ITALKING</h1>
+  <div class="stats"><span id="serie">🔥 0</span><span id="maitrise">⭐ 0</span></div>
+</header>
+<main id="app"></main>
+
+<script src="lecons.js"></script>
+<script>
+// ---------------- état et stockage ----------------
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pa_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('pa_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let scores = store.get('scores', {});              // "lecon:index" -> meilleur score
+let reglages = store.get('reglages', { mode: 'repeter', vitesse: 0.95, auto: true });
+let mesPhrases = store.get('mes', []);
+function toutesLecons() {
+  return mesPhrases.length ? [...LECONS, { id: 'mes', titre: 'Mes phrases', emoji: '✍️', niveau: 'Perso', phrases: mesPhrases }] : LECONS;
+}
+function majStats() {
+  const auj = new Date().toISOString().slice(0, 10);
+  const jours = store.get('jours', []);
+  let serie = 0; const d = new Date();
+  for (;;) { const k = d.toISOString().slice(0, 10); if (jours.includes(k)) { serie++; d.setDate(d.getDate() - 1); } else if (k === auj) { d.setDate(d.getDate() - 1); } else break; }
+  $('#serie').textContent = '🔥 ' + serie;
+  $('#maitrise').textContent = '⭐ ' + Object.values(scores).filter(s => s >= 90).length;
+}
+function marquerJour() { const auj = new Date().toISOString().slice(0, 10); const j = store.get('jours', []); if (!j.includes(auj)) { j.push(auj); store.set('jours', j.slice(-400)); } }
+
+// ---------------- voix (lecture) ----------------
+let voixEN = null;
+function choisirVoix() {
+  const v = speechSynthesis.getVoices();
+  voixEN = v.find(x => /en[-_]US/i.test(x.lang) && /Google|Samantha|Natural/i.test(x.name)) || v.find(x => /en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null;
+}
+if ('speechSynthesis' in window) { choisirVoix(); speechSynthesis.onvoiceschanged = choisirVoix; }
+function dire(txt, lent) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-US'; if (voixEN) u.voice = voixEN;
+  u.rate = lent ? 0.6 : reglages.vitesse; speechSynthesis.speak(u);
+}
+
+// ---------------- comparaison de phrases ----------------
+const CONTR = { "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are', "he's": 'he is', "she's": 'she is', "it's": 'it is', "that's": 'that is', "what's": 'what is', "there's": 'there is', "where's": 'where is', "who's": 'who is', "let's": 'let us', "i'll": 'i will', "you'll": 'you will', "we'll": 'we will', "it'll": 'it will', "i've": 'i have', "you've": 'you have', "we've": 'we have', "i'd": 'i would', "you'd": 'you would', "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "can't": 'can not', "cannot": 'can not', "won't": 'will not', "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not', "couldn't": 'could not', "wouldn't": 'would not', "shouldn't": 'should not', "haven't": 'have not', "hasn't": 'has not', 'ok': 'okay', 'mr': 'mister', 'mrs': 'missus' };
+const U = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const D = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function nombre(n) {
+  if (n < 20) return U[n];
+  if (n < 100) return D[Math.floor(n / 10)] + (n % 10 ? ' ' + U[n % 10] : '');
+  if (n < 1000) return U[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + nombre(n % 100) : '');
+  if (n < 1e6) return nombre(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + nombre(n % 1000) : '');
+  return String(n);
+}
+function mots(txt) {
+  let t = txt.toLowerCase().replace(/[’‘`]/g, "'").replace(/(\d),(\d{3})/g, '$1$2');
+  t = t.replace(/\d+/g, m => ' ' + nombre(+m) + ' ').replace(/-/g, ' ');
+  const out = [];
+  for (let w of t.split(/\s+/)) {
+    w = w.replace(/^[^a-z']+|[^a-z']+$/g, ''); if (!w) continue;
+    const r = CONTR[w] || w; out.push(...r.split(' '));
+  }
+  return out;
+}
+// mots affichés (avec ponctuation) -> liste de groupes, chaque groupe = mots normalisés correspondants
+function motsAffiches(txt) {
+  return txt.split(/\s+/).filter(Boolean).map(w => ({ brut: w, norm: mots(w) }));
+}
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[n];
+}
+const proche = (a, b) => a === b || (a.length > 3 && lev(a, b) / Math.max(a.length, b.length) <= 0.2);
+// alignement mot à mot (distance d'édition) : renvoie ops [{t:'ok'|'sub'|'manq'|'plus', a, b}]
+function aligner(T, S) {
+  const m = T.length, n = S.length, C = [];
+  for (let i = 0; i <= m; i++) { C[i] = []; for (let j = 0; j <= n; j++) C[i][j] = i === 0 ? j : j === 0 ? i : 0; }
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    C[i][j] = Math.min(C[i - 1][j] + 1, C[i][j - 1] + 1, C[i - 1][j - 1] + (proche(T[i - 1], S[j - 1]) ? 0 : 1));
+  const ops = []; let i = m, j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && C[i][j] === C[i - 1][j - 1] + (proche(T[i - 1], S[j - 1]) ? 0 : 1)) { ops.unshift({ t: proche(T[i - 1], S[j - 1]) ? 'ok' : 'sub', a: T[i - 1], b: S[j - 1] }); i--; j--; }
+    else if (i > 0 && C[i][j] === C[i - 1][j] + 1) { ops.unshift({ t: 'manq', a: T[i - 1] }); i--; }
+    else { ops.unshift({ t: 'plus', b: S[j - 1] }); j--; }
+  }
+  return ops;
+}
+function evaluer(cible, dit) {
+  const T = mots(cible), S = mots(dit); const ops = aligner(T, S);
+  const ok = ops.filter(o => o.t === 'ok').length; const extra = ops.filter(o => o.t === 'plus').length;
+  const score = Math.max(0, Math.round(100 * (ok - 0.5 * extra) / Math.max(1, T.length)));
+  return { ops, score };
+}
+
+// ---------------- reconnaissance vocale ----------------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, enEcoute = false;
+function ecouter(onFin, onLive) {
+  if (!SR) { alert("La reconnaissance vocale n'est pas disponible sur ce navigateur. Utilise Google Chrome sur Android."); return; }
+  if (enEcoute) { rec && rec.stop(); return; }
+  speechSynthesis && speechSynthesis.cancel();
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  let finaux = [];
+  rec.onresult = e => {
+    const r = e.results[e.results.length - 1];
+    if (r.isFinal) finaux = Array.from(r).map(a => a.transcript); else onLive(r[0].transcript);
+  };
+  rec.onerror = e => { if (e.error === 'not-allowed') alert("Autorise le micro pour ce site (icône 🔒 à gauche de l'adresse)."); };
+  rec.onend = () => { enEcoute = false; majMicro(); onFin(finaux); };
+  enEcoute = true; majMicro(); rec.start();
+}
+function majMicro() { const b = $('#micro'); if (b) { b.classList.toggle('ecoute', enEcoute); b.textContent = enEcoute ? '■' : '🎤'; $('#aideMicro').textContent = enEcoute ? 'Je t\'écoute… parle maintenant' : 'Appuie et dis la phrase en anglais'; } }
+
+// ---------------- écrans ----------------
+function accueil() {
+  $('#retour').style.display = 'none'; $('#titre').textContent = '🎙️ ITALKING';
+  let h = `<div class="alerte" id="alerteSR">⚠️ Ce navigateur ne permet pas la reconnaissance vocale. Ouvre ce site dans <b>Google Chrome</b> sur ton téléphone Android.</div>`;
+  h += `<div class="carte"><b>Comment ça marche ?</b><div class="fr" style="margin-top:6px">1. Choisis une leçon. 2. Écoute la phrase 🔊. 3. Appuie sur 🎤 et répète. L'appli te dit ce qui est juste ✅ et ce qu'il faut corriger ❌.</div></div>`;
+  toutesLecons().forEach((L, k) => {
+    const n = L.phrases.length, faits = L.phrases.filter((_, i) => (scores[L.id + ':' + i] || 0) >= 90).length;
+    h += `<div class="carte lecon" data-k="${k}"><div class="em">${L.emoji}</div><div class="t"><b>${L.titre}</b><small>${L.niveau} · ${faits}/${n} maîtrisées</small><div class="barre"><i style="width:${100 * faits / n}%"></i></div></div><div>›</div></div>`;
+  });
+  h += `<div class="rangee"><button class="btn" id="bMes">✍️ Ajouter mes phrases</button><button class="btn" id="bReg">⚙️ Réglages</button></div>`;
+  $('#app').innerHTML = h;
+  if (!SR) $('#alerteSR').style.display = 'block';
+  document.querySelectorAll('.lecon').forEach(e => e.onclick = () => lecon(+e.dataset.k, premiereNonFaite(toutesLecons()[+e.dataset.k])));
+  $('#bMes').onclick = ecranMes; $('#bReg').onclick = ecranReglages;
+  majStats(); window.scrollTo(0, 0);
+}
+function premiereNonFaite(L) { const i = L.phrases.findIndex((_, i) => (scores[L.id + ':' + i] || 0) < 90); return i < 0 ? 0 : i; }
+
+function lecon(k, i) {
+  const L = toutesLecons()[k], P = L.phrases[i], cle = L.id + ':' + i;
+  $('#retour').style.display = 'block'; $('#retour').onclick = accueil; $('#titre').textContent = L.emoji + ' ' + L.titre;
+  const trad = reglages.mode === 'traduire';
+  let pts = L.phrases.map((_, j) => { const s = scores[L.id + ':' + j] || 0; return `<i class="${s >= 90 ? 'v' : s > 0 ? 'o' : ''} ${j === i ? 'c' : ''}"></i>`; }).join('');
+  $('#app').innerHTML = `
+  <div class="mode"><button id="mR" class="${trad ? '' : 'on'}">🔁 Répéter</button><button id="mT" class="${trad ? 'on' : ''}">🇫🇷→🇬🇧 Traduire</button></div>
+  <div class="carte">
+    <div class="fr">${trad ? 'Dis en anglais :' : ''} ${P[1] || ''}</div>
+    <div class="en ${trad ? 'cache' : ''}" id="en">${motsAffiches(P[0]).map((w, j) => `<span class="m" data-j="${j}">${w.brut}</span>`).join(' ')}</div>
+    ${trad ? '<button class="cache-btn" id="voir">👀 Voir la réponse</button>' : ''}
+    <div class="rangee"><button class="btn bleu" id="ecout">🔊 Écouter</button><button class="btn" id="lent">🐢 Lentement</button></div>
+    <button class="micro" id="micro">🎤</button><div class="aide" id="aideMicro">Appuie et dis la phrase en anglais</div>
+    <div class="entendu" id="entendu"></div>
+    <div id="verdict"></div>
+  </div>
+  <div class="points">${pts}</div>
+  <div class="nav"><button id="prec" ${i === 0 ? 'style="visibility:hidden"' : ''}>‹ Précédente</button><span style="color:var(--gris)">${i + 1}/${L.phrases.length}</span><button id="suiv">${i + 1 < L.phrases.length ? 'Suivante ›' : 'Terminer ✓'}</button></div>`;
+  $('#mR').onclick = () => { reglages.mode = 'repeter'; store.set('reglages', reglages); lecon(k, i); };
+  $('#mT').onclick = () => { reglages.mode = 'traduire'; store.set('reglages', reglages); lecon(k, i); };
+  if ($('#voir')) $('#voir').onclick = () => $('#en').classList.remove('cache');
+  $('#ecout').onclick = () => dire(P[0]); $('#lent').onclick = () => dire(P[0], true);
+  $('#prec').onclick = () => lecon(k, i - 1);
+  $('#suiv').onclick = () => i + 1 < L.phrases.length ? lecon(k, i + 1) : accueil();
+  document.querySelectorAll('#en .m').forEach(s => s.onclick = () => dire(s.textContent.replace(/[^A-Za-z' -]/g, ''), true));
+  if (!trad) setTimeout(() => dire(P[0]), 350);
+  $('#micro').onclick = () => ecouter(alts => {
+    if (!alts.length) { $('#entendu').innerHTML = "Je n'ai rien entendu. Réessaie en parlant un peu plus fort 🙂"; return; }
+    let best = null; for (const a of alts) { const r = evaluer(P[0], a); if (!best || r.score > best.r.score) best = { a, r }; }
+    afficherResultat(P, best.a, best.r, cle);
+  }, live => { $('#entendu').innerHTML = 'J\'entends : <b>' + live + '</b>'; });
+  window.scrollTo(0, 0);
+}
+
+function afficherResultat(P, dit, r, cle) {
+  marquerJour();
+  if (r.score > (scores[cle] || 0)) { scores[cle] = r.score; store.set('scores', scores); }
+  majStats();
+  $('#en').classList.remove('cache');
+  $('#entendu').innerHTML = 'J\'ai entendu : <b>« ' + dit + ' »</b>';
+  // couleur des mots de la phrase cible
+  const groupes = motsAffiches(P[0]); const etat = []; let g = 0, dans = 0;
+  for (const o of r.ops) { if (o.t === 'plus') continue; etat.push(o.t); }
+  let idx = 0; groupes.forEach((w, j) => {
+    const n = w.norm.length || 1; const st = etat.slice(idx, idx + n); idx += n;
+    const c = st.every(x => x === 'ok') ? 'ok' : st.some(x => x === 'manq') && !st.some(x => x === 'sub') ? 'manq' : 'ko';
+    const el = document.querySelector(`#en .m[data-j="${j}"]`); if (el) el.className = 'm ' + c;
+  });
+  // explications en français
+  const li = [];
+  for (const o of r.ops) {
+    if (o.t === 'sub') li.push(`<li>Tu as dit « <b>${o.b}</b> », il faut dire « <b>${o.a}</b> » <button class="cache-btn" onclick="dire('${o.a.replace(/'/g, "\\'")}',true)">🔊</button>`);
+    if (o.t === 'manq') li.push(`<li>Tu as oublié « <b>${o.a}</b> » <button class="cache-btn" onclick="dire('${o.a.replace(/'/g, "\\'")}',true)">🔊</button>`);
+    if (o.t === 'plus') li.push(`<li>Mot en trop : « ${o.b} »`);
+  }
+  const cls = r.score >= 90 ? 'bien' : r.score >= 60 ? 'moyen' : 'mal';
+  const msg = r.score === 100 ? 'Parfait ! 🎉' : r.score >= 90 ? 'Très bien ! 👏' : r.score >= 60 ? 'Presque ! Ce n\'est pas tout à fait comme ça.' : 'Pas comme ça. Écoute et réessaie 💪';
+  $('#verdict').innerHTML = `<div class="verdict ${cls}"><div class="score">${r.score}%</div><div>${msg}</div>
+    ${li.length ? '<ul>' + li.slice(0, 6).join('') + '</ul>' : ''}
+    ${r.score < 100 ? `<div style="margin-top:8px">✅ La bonne phrase : <b>${P[0]}</b></div><div class="rangee"><button class="btn bleu" onclick="dire(${JSON.stringify(P[0]).replace(/"/g, '&quot;')})">🔊 Écouter la bonne phrase</button><button class="btn" onclick="$('#micro').click()">🎤 Réessayer</button></div>` : ''}
+  </div>`;
+  if (r.score < 90 && reglages.auto) setTimeout(() => dire(P[0]), 600);
+  if (r.score >= 90 && navigator.vibrate) navigator.vibrate(60);
+}
+
+function ecranMes() {
+  $('#retour').style.display = 'block'; $('#retour').onclick = accueil; $('#titre').textContent = '✍️ Mes phrases';
+  $('#app').innerHTML = `<div class="carte"><b>Ajoute une phrase à travailler</b>
+    <input id="pEn" placeholder="Phrase en anglais (ex : I would like a coffee)"><input id="pFr" placeholder="Traduction en français (facultatif)">
+    <div class="rangee"><button class="btn bleu" id="ajout">Ajouter</button></div></div>
+    <div class="carte" id="liste"></div>`;
+  const liste = () => { $('#liste').innerHTML = mesPhrases.length ? mesPhrases.map((p, i) => `<div class="reglage"><span>${p[0]}<br><small style="color:var(--gris)">${p[1] || ''}</small></span><button class="cache-btn" data-i="${i}">🗑️</button></div>`).join('') : '<span style="color:var(--gris)">Aucune phrase pour l\'instant.</span>';
+    document.querySelectorAll('#liste [data-i]').forEach(b => b.onclick = () => { mesPhrases.splice(+b.dataset.i, 1); store.set('mes', mesPhrases); liste(); }); };
+  $('#ajout').onclick = () => { const en = $('#pEn').value.trim(); if (!en) return; mesPhrases.push([en, $('#pFr').value.trim()]); store.set('mes', mesPhrases); $('#pEn').value = $('#pFr').value = ''; liste(); };
+  liste();
+}
+function ecranReglages() {
+  $('#retour').style.display = 'block'; $('#retour').onclick = accueil; $('#titre').textContent = '⚙️ Réglages';
+  $('#app').innerHTML = `<div class="carte">
+    <div class="reglage"><span>Vitesse de la voix</span><select id="vit"><option value="0.75">Lente</option><option value="0.95">Normale</option><option value="1.1">Rapide</option></select></div>
+    <div class="reglage"><span>Répéter la bonne phrase après une erreur</span><input type="checkbox" id="auto" style="width:auto"></div>
+    <div class="reglage"><span>Tester la voix</span><button class="btn" style="flex:0" onclick="dire('Hello! Let\\'s practice English together.')">🔊</button></div>
+    <div class="reglage"><span>Effacer ma progression</span><button class="btn" style="flex:0" id="raz">🗑️</button></div></div>
+    <div class="carte fr">📲 Pour l'installer comme une appli : dans Chrome, menu ⋮ → « Ajouter à l'écran d'accueil ».</div>`;
+  $('#vit').value = String(reglages.vitesse); $('#auto').checked = reglages.auto;
+  $('#vit').onchange = e => { reglages.vitesse = +e.target.value; store.set('reglages', reglages); };
+  $('#auto').onchange = e => { reglages.auto = e.target.checked; store.set('reglages', reglages); };
+  $('#raz').onclick = () => { if (confirm('Effacer toute ta progression ?')) { scores = {}; store.set('scores', {}); store.set('jours', []); majStats(); } };
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+accueil();
+</script>
+</body>
+</html>

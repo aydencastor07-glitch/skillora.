@@ -429,5 +429,257 @@
     "logo": true
    }
   ]
+ },
+ "v4_loup": {
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/loup.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 90,
+  "csz": 64,
+  "code_lbl": "Code :",
+  "styles": [
+   [
+    "#1f3b2c",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#1f3b2c"
+   ],
+   [
+    "#f2c14e",
+    "#1b1b1b"
+   ],
+   [
+    "#c2410c",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#ffffff",
+   "#1f3b2c"
+  ],
+  "entry": "drop",
+  "sfx": "tap",
+  "seed": 81,
+  "bpm": 96,
+  "key": 52,
+  "intro": [
+   "Les codes Temu",
+   "à ne pas rater"
+  ],
+  "cards": [
+   {
+    "k": "offre",
+    "y": 0.36,
+    "st": 3,
+    "d": 2.5,
+    "off": "0",
+    "logo": true
+   },
+   {
+    "k": "intro",
+    "y": 0.4,
+    "st": 0,
+    "d": 2.0,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.36,
+    "st": 1,
+    "d": 2.5,
+    "off": "100",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.4,
+    "st": 2,
+    "d": 2.4,
+    "off": "100b"
+   },
+   {
+    "k": "offre",
+    "y": 0.36,
+    "st": 0,
+    "d": 3.6,
+    "off": "100",
+    "how": true
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "100b": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "acg810673"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Accédez à l'application Temu et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "disc_y": 0.105,
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "logo_h": 110
+ },
+ "v5_cabri": {
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/cabri.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "font": "BebasNeue-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 96,
+  "csz": 58,
+  "code_lbl": "CODE",
+  "styles": [
+   [
+    "#2f6fd6",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#2f6fd6"
+   ],
+   [
+    "#ffd84a",
+    "#1b1b1b"
+   ],
+   [
+    "#e0457b",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#ffd84a",
+   "#1b1b1b"
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 82,
+  "bpm": 112,
+  "key": 57,
+  "intro": [
+   "Petit cabri,",
+   "gros bons plans"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.3,
+    "st": 0,
+    "d": 2.0,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.84,
+    "st": 2,
+    "d": 2.5,
+    "off": "0",
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "y": 0.3,
+    "st": 1,
+    "d": 2.5,
+    "off": "100",
+    "al": "r",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "y": 0.84,
+    "st": 3,
+    "d": 2.4,
+    "off": "100b"
+   },
+   {
+    "k": "offre",
+    "y": 0.8,
+    "st": 0,
+    "d": 3.6,
+    "off": "0",
+    "al": "l",
+    "how": true
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "100b": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "acg810673"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Accédez à l'application Temu et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "disc_y": 0.105,
+  "zoom": 0.08,
+  "pan": [
+   0,
+   0.01
+  ],
+  "logo_h": 110
  }
 }

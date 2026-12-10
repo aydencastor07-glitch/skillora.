@@ -58,6 +58,40 @@ P[26] = dict(cam=wide(6.4), cam2=wide(5.8), her=her(face=HAPPY), herTo=her(**SLE
 P[27] = dict(cam=dict(x=0.1, y=1.6, z=3.6, tx=0.1, ty=1.45, tz=-0.5, fov=30), her=her(**SLEEP), him=him(face=dict(brow=-0.2, browY=0.04, mouth='line')), blanket=BL_BOTH)
 P[28] = dict(cam=cu(MX, 1.2), cam2=cu(MX, 0.72), her=her(**SLEEP), him=him(face=SCARED), blanket=BL_BOTH)
 
+# ---------- animations (bouche qui parle, gestes, mouvements) ----------
+A = {
+ 0: dict(herAnim='snuggle', himAnim='snuggle'),
+ 1: dict(herAnim='snuggle'),
+ 2: dict(herAnim='angry,tremble'),
+ 3: dict(talk=['him', 0.0], himAnim='gesture'),
+ 4: dict(talk=['her', rel(4, 2)], herAnim='angry'),
+ 5: dict(herAnim='shake', himAnim='nod'),
+ 6: dict(otherAnim='sway', himAnim='sway'),
+ 7: dict(talk=['him', rel(7, 2)], himAnim='gesture'),
+ 8: dict(talk=['her', rel(8, 2)], herAnim='nod'),
+ 9: dict(talk=['him', 0.0], himAnim='gesture,shake'),
+ 10: dict(himAnim='shrug'),
+ 11: dict(herAnim='shrug'),
+ 12: dict(otherAnim='sway'),
+ 13: dict(talk=['him', 0.0], himAnim='sad'),
+ 14: dict(talk=['her', 0.0], herAnim='angry,gestureL'),
+ 15: dict(himAnim='shake,tremble'),
+ 16: dict(herAnim='hop', himAnim='nod'),
+ 17: dict(himAnim='sad'),
+ 18: dict(talk=['him', 0.0], himAnim='gesture,nod'),
+ 19: dict(talk=['her', rel(19, 2)], herAnim='angry,gestureL'),
+ 20: dict(talk=['him', rel(20, 3)], himAnim='gesture,nod'),
+ 21: dict(herAnim='nod'),
+ 22: dict(herAnim='hop', himAnim='relief'),
+ 23: dict(herAnim='snuggle', himAnim='nod'),
+ 24: dict(),
+ 25: dict(himAnim='relief'),
+ 26: dict(herAnim='snuggle', himAnim='relief'),
+ 27: dict(himAnim='tremble'),
+ 28: dict(himAnim='tremble'),
+}
+for i, a in A.items(): P[i].update(a)
+
 shots = []
 for i in range(len(S)):
     p = copy.deepcopy(P[i]); p['t'] = round(start[i], 3); shots.append(p)

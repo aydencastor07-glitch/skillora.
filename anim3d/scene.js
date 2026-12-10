@@ -119,7 +119,9 @@ function setFace(ch, e) {
   const closed = e.eyes === 'closed';
   u.eyes.forEach(x => { x.visible = !closed; x.scale.y = e.eyes === 'half' ? 0.6 : 1.25; });
   u.lids.forEach(x => x.visible = closed);
-  u.mO.visible = e.mouth === 'o'; u.mL.visible = u.mR.visible = e.mouth !== 'o';
+  const talking = (e.open || 0) > 0.12;
+  u.mO.visible = e.mouth === 'o' || talking; u.mL.visible = u.mR.visible = !u.mO.visible;
+  u.mO.scale.set(talking ? 1.25 : 1, talking ? 0.5 + 1.6 * e.open : 1, 1);
   const a = { line: 0, smile: -0.35, frown: 0.35, smirk: -0.2 }[e.mouth] || 0;
   u.mL.rotation.z = a; u.mR.rotation.z = -a;
   u.mL.position.y = u.mR.position.y = 0;

@@ -175,11 +175,12 @@
   "cards": [
    {
     "k": "offre",
-    "y": 0.26,
+    "y": 0.8,
     "st": 3,
     "d": 2.5,
     "off": "0",
-    "logo": true
+    "logo": true,
+    "al": "l"
    },
    {
     "k": "intro",
@@ -206,11 +207,12 @@
    },
    {
     "k": "offre",
-    "y": 0.24,
+    "y": 0.8,
     "st": 0,
     "d": 3.6,
     "off": "30",
-    "how": true
+    "how": true,
+    "al": "l"
    }
   ],
   "offers": {

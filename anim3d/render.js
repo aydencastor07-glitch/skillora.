@@ -17,7 +17,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto('file://' + hp); await p.waitForFunction('window.go && window.ready');
   if (process.env.PREVIEW) {
-    for (const ts of process.env.PREVIEW.split(',')) { const d = await p.evaluate(t => window.frame(t, true), +ts); fs.writeFileSync(path.join(dir, `prev_${ts}.jpg`), Buffer.from(d, 'base64')); }
+    for (const ts of process.env.PREVIEW.split(',')) { const d = await p.evaluate(([t, s]) => window.frame(t, s), [+ts, !process.env.NOSUBS]); fs.writeFileSync(path.join(dir, `prev_${ts}.jpg`), Buffer.from(d, 'base64')); }
     await b.close(); return;
   }
   const n = Math.ceil(fin * fps); const out = path.join(dir, 'video_muette.mp4');

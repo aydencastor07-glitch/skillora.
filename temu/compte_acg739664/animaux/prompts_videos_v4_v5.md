@@ -1,0 +1,9 @@
+# Compte France acg739664 – 2 nouvelles vidéos (10 déc.)
+Codes (capture) : 100€ afa254243 · 100€ acg810673 (avant : 200€) · 0€ acg739664.
+L'avertissement doit rester visible toute la vidéo (règle EEE) → bloc en haut, permanent.
+
+## V4 – jeune homme + cabri
+A realistic vertical smartphone video, filmed handheld by a friend. A young man in his early 20s with short curly dark hair, a faded grey t-shirt, old jeans and plain dusty sneakers with no logos crouches in a dry dirt yard behind a simple house and laughs while a small brown and white baby goat jumps around him and nibbles at his sleeve. He gently scratches the goat's head, the goat hops on its back legs. A wooden fence, a plastic water bucket, a few chickens and some laundry on a line in the background. The man and the goat stay in the lower two thirds of the frame, the upper part shows the house wall and sky. Bright natural daylight, real colors, slight hand shake, natural movements, ordinary everyday scene, everything in focus, no blur, no bokeh. Natural outdoor sound only: the goat bleating, chickens, the man laughing, no music, no talking to the camera. No text, no brand logos.
+
+## V5 – loup dans la forêt
+A realistic vertical smartphone video filmed from a distance through the trees: a grey wolf walks slowly through a quiet pine forest in late autumn, stops, sniffs the ground, lifts its head and looks around calmly, then keeps walking. Dry leaves, moss and fallen branches on the ground, thin morning mist between the trunks. The wolf stays in the lower half of the frame, the tall trees fill the upper part. Soft natural overcast light, real colors, slight hand shake like a real wildlife phone video, everything in focus, no blur, no bokeh, no cinematic look. Natural forest sound only: wind, birds, leaves cracking under its paws, no music. No text, no logos, no people.

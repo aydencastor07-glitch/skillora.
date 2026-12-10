@@ -1,0 +1,173 @@
+// Scène 3D « couple sur le canapé » (style simple : sphères, cylindres, couleurs plates)
+// API : window.setup(opts) puis window.draw(state) -> rend une image.
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const C = (h) => new THREE.Color(h);
+const mat = (h) => new THREE.MeshStandardMaterial({ color: C(h), roughness: 0.95, metalness: 0 });
+const BLACK = mat('#1c1c1c');
+
+scene.add(new THREE.HemisphereLight(0xfff4ea, 0x8a7a80, 1.55));
+const sun = new THREE.DirectionalLight(0xffffff, 1.35);
+sun.position.set(2.5, 6, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6;
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -3, near: 1, far: 30 });
+sun.shadow.bias = -0.0008;
+scene.add(sun);
+
+function box(w, h, d, m, x = 0, y = 0, z = 0, r = 0) {
+  const g = r > 0 ? roundedBox(w, h, d, r) : new THREE.BoxGeometry(w, h, d);
+  const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o;
+}
+function roundedBox(w, h, d, r) {
+  const s = new THREE.Shape(); const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.6, bevelSegments: 5, curveSegments: 8 });
+  g.translate(0, 0, -(d - 2 * r) / 2); return g;
+}
+function cyl(rt, rb, h, m, seg = 32) { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m); o.castShadow = o.receiveShadow = true; return o; }
+function sph(r, m, seg = 48) { const o = new THREE.Mesh(new THREE.SphereGeometry(r, seg, seg / 2 | 0), m); o.castShadow = o.receiveShadow = true; return o; }
+
+// ---------- décor ----------
+const room = new THREE.Group(); scene.add(room);
+const wall = box(14, 8, 0.1, mat('#d99878'), 0, 3, -1.6); room.add(wall);
+const floor = box(14, 0.1, 10, mat('#7c6a77'), 0, -0.05, 2); room.add(floor);
+function frame(w, h, inner, x, y) {
+  const g = new THREE.Group();
+  g.add(box(w, h, 0.06, mat('#efe6d6'), 0, 0, 0));
+  g.add(box(w * 0.8, h * 0.84, 0.07, mat(inner), 0, 0, 0.01));
+  g.position.set(x, y, -1.52); return g;
+}
+room.add(frame(1.25, 1.55, '#3f7f88', -0.95, 3.25));
+room.add(frame(0.85, 0.85, '#e8c341', 0.6, 2.75));
+// canapé : dossier crème, coussins jaunes
+const couch = new THREE.Group(); room.add(couch);
+couch.add(box(3.6, 1.15, 0.35, mat('#ece4d3'), 0, 0.9, -1.15, 0.12));
+couch.add(box(3.6, 0.45, 1.1, mat('#ece4d3'), 0, 0.22, -0.6, 0.08));
+couch.add(box(3.3, 0.32, 0.95, mat('#e8c446'), 0, 0.58, -0.52, 0.12));
+couch.add(box(0.35, 0.8, 1.1, mat('#ece4d3'), -1.95, 0.45, -0.6, 0.12));
+couch.add(box(0.35, 0.8, 1.1, mat('#ece4d3'), 1.95, 0.45, -0.6, 0.12));
+// table basse + tasse
+const table = new THREE.Group(); room.add(table);
+table.add(box(2.4, 0.1, 0.8, mat('#6e4a3b'), 0, 0.5, 0.75, 0.03));
+for (const [x, z] of [[-1.05, 0.45], [1.05, 0.45], [-1.05, 1.05], [1.05, 1.05]]) table.add(box(0.1, 0.5, 0.1, mat('#5b3c30'), x, 0.25, z));
+const mug = cyl(0.11, 0.11, 0.22, mat('#f3f1ec')); mug.position.set(-0.6, 0.66, 0.75); table.add(mug);
+// couverture (pliée)
+const blanket = box(0.9, 0.12, 0.7, mat('#f2c94c'), 0, 0.8, -0.45, 0.05); room.add(blanket);
+
+// ---------- personnages ----------
+function makeChar(o) {
+  const g = new THREE.Group();
+  const skin = mat(o.skin), top = mat(o.top);
+  const body = new THREE.Group(); g.add(body);
+  const torso = cyl(0.36, 0.38, 0.75, top); torso.position.y = 0.95; body.add(torso);
+  const collar = cyl(0.2, 0.24, 0.12, top); collar.position.y = 1.36; body.add(collar);
+  if (o.strings) for (const x of [-0.06, 0.06]) { const s = box(0.025, 0.2, 0.02, mat('#f4efe6'), x, 1.15, 0.37); body.add(s); }
+  const legs = new THREE.Group(); body.add(legs);
+  for (const x of [-0.15, 0.15]) {
+    const th = cyl(0.13, 0.13, 0.55, mat(o.pants)); th.rotation.x = Math.PI / 2; th.position.set(x, 0.66, 0.25); legs.add(th);
+    const sh = cyl(0.12, 0.12, 0.5, mat(o.pants)); sh.position.set(x, 0.4, 0.52); legs.add(sh);
+    legs.add(box(0.22, 0.12, 0.3, mat(o.shoes || '#f2f2f2'), x, 0.12, 0.58, 0.04));
+  }
+  // bras (pivot à l'épaule)
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(s * 0.43, 1.25, 0); body.add(piv);
+    const a = cyl(0.1, 0.1, 0.62, top); a.position.y = -0.3; piv.add(a);
+    const hnd = sph(0.1, skin); hnd.position.y = -0.64; piv.add(hnd);
+    piv.rotation.z = s * 0.12; arms.push(piv);
+  }
+  // tête (pivot au cou)
+  const neck = new THREE.Group(); neck.position.y = 1.4; body.add(neck);
+  const head = new THREE.Group(); head.position.y = 0.42; neck.add(head);
+  head.add(sph(0.44, skin));
+  const hairM = mat(o.hair);
+  // casque de cheveux : demi-sphère arrière + dessus
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.47, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.52), hairM);
+  cap.rotation.x = -0.55; cap.castShadow = true; head.add(cap);
+  if (o.long) { const back = new THREE.Mesh(new THREE.SphereGeometry(0.47, 40, 20), hairM); back.scale.set(1.0, 1.25, 0.6); back.position.set(0, -0.2, -0.2); head.add(back); }
+  if (o.bun) { const b = sph(0.17, hairM); b.position.set(0, 0.47, -0.12); head.add(b); }
+  if (o.fringe) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.465, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.3), hairM); f.rotation.x = 0.25; head.add(f); }
+  // visage
+  const face = new THREE.Group(); head.add(face);
+  const eyes = [], brows = [], lids = [];
+  for (const s of [-1, 1]) {
+    const e = sph(0.055, BLACK, 24); e.scale.set(1, 1.25, 0.5); e.position.set(s * 0.15, 0.03, 0.42); face.add(e); eyes.push(e);
+    const l = box(0.12, 0.022, 0.02, BLACK, s * 0.15, 0.02, 0.435); l.visible = false; face.add(l); lids.push(l);
+    const b = box(0.15, 0.035, 0.03, BLACK, s * 0.15, 0.17, 0.41); face.add(b); brows.push(b);
+  }
+  const mouth = new THREE.Group(); mouth.position.set(0, -0.16, 0.425); face.add(mouth);
+  const mL = box(0.09, 0.022, 0.02, BLACK, -0.04, 0, 0), mR = box(0.09, 0.022, 0.02, BLACK, 0.04, 0, 0); mouth.add(mL, mR);
+  const mO = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.014, 8, 24), BLACK); mO.visible = false; mouth.add(mO);
+  const faceless = !!o.faceless; face.visible = !faceless;
+  g.userData = { body, legs, arms, neck, head, eyes, brows, lids, mL, mR, mO, face };
+  return g;
+}
+// expressions : brow (angle +colère / -triste), browY, mouth: line|smile|frown|o|smirk, eyes: open|closed|half
+function setFace(ch, e) {
+  const u = ch.userData; e = Object.assign({ brow: 0, browY: 0, mouth: 'line', eyes: 'open' }, e);
+  u.brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z = s * e.brow; b.position.y = 0.17 + e.browY - (e.brow > 0 ? 0.015 : 0); });
+  const closed = e.eyes === 'closed';
+  u.eyes.forEach(x => { x.visible = !closed; x.scale.y = e.eyes === 'half' ? 0.6 : 1.25; });
+  u.lids.forEach(x => x.visible = closed);
+  u.mO.visible = e.mouth === 'o'; u.mL.visible = u.mR.visible = e.mouth !== 'o';
+  const a = { line: 0, smile: -0.35, frown: 0.35, smirk: -0.2 }[e.mouth] || 0;
+  u.mL.rotation.z = a; u.mR.rotation.z = -a;
+  u.mL.position.y = u.mR.position.y = 0;
+  if (e.mouth === 'smirk') { u.mL.rotation.z = 0; u.mR.rotation.z = 0.3; }
+}
+const her = makeChar({ skin: '#f0c7ae', hair: '#5a3b2b', top: '#d8407e', pants: '#3a3550', long: true, bun: true });
+const him = makeChar({ skin: '#e3ad86', hair: '#5f4030', top: '#6fae7f', pants: '#4b4b55', strings: true, fringe: true });
+const other = makeChar({ skin: '#f3cfb7', hair: '#ecd27a', top: '#6fa6df', pants: '#33406a', long: true, bun: true, faceless: true });
+scene.add(her, him, other);
+
+const lerp = (a, b, t) => a + (b - a) * t;
+function place(ch, p) {
+  p = Object.assign({ x: 0, y: 0, z: 0, ry: 0, tilt: 0, nod: 0, turn: 0, lean: 0, armL: 0.12, armR: 0.12, armLx: 0, armRx: 0, sit: true, show: true }, p);
+  ch.visible = p.show; ch.position.set(p.x, p.y, p.z); ch.rotation.y = p.ry;
+  const u = ch.userData;
+  u.body.rotation.z = p.lean;
+  u.neck.rotation.set(p.nod, p.turn, p.tilt);
+  u.arms[0].rotation.z = -p.armL; u.arms[1].rotation.z = p.armR;
+  u.arms[0].rotation.x = p.armLx; u.arms[1].rotation.x = p.armRx;
+  // assis : jambes pliées ; debout : jambes droites
+  u.legs.visible = !p.sit;
+  u.legs.children.forEach((m, i) => {
+    const k = i % 3; const x = (i < 3 ? -0.15 : 0.15);
+    if (p.sit) {
+      if (k === 0) { m.rotation.x = Math.PI / 2; m.position.set(x, 0.66, 0.25); }
+      if (k === 1) { m.position.set(x, 0.4, 0.52); }
+      if (k === 2) { m.position.set(x, 0.12, 0.58); }
+    } else {
+      if (k === 0) { m.rotation.x = 0; m.position.set(x, 0.4, 0); }
+      if (k === 1) { m.position.set(x, 0.0, 0); }
+      if (k === 2) { m.position.set(x, -0.3, 0.05); }
+    }
+  });
+}
+
+const BG = { room: '#d99878', dream: '#8e6aa8' };
+window.draw = function (s) {
+  // s: {cam:{x,y,z,tx,ty,tz,fov}, her:{...pose, face}, him:{...}, other:{...}, dream:bool, blanket:{x,y,z,show,ry,draped}}
+  const dream = !!s.dream;
+  room.visible = !dream; scene.background = C(dream ? BG.dream : BG.room);
+  place(her, s.her || {}); setFace(her, (s.her || {}).face || {});
+  place(him, s.him || {}); setFace(him, (s.him || {}).face || {});
+  place(other, Object.assign({ show: false }, s.other || {}));
+  const b = Object.assign({ x: 0, y: 0.8, z: -0.45, ry: 0, show: true, sx: 1, sy: 1, sz: 1 }, s.blanket || {});
+  blanket.visible = b.show && !dream; blanket.position.set(b.x, b.y, b.z); blanket.rotation.y = b.ry; blanket.scale.set(b.sx, b.sy, b.sz);
+  const c = s.cam; camera.fov = c.fov || 30; camera.updateProjectionMatrix();
+  camera.position.set(c.x, c.y, c.z); camera.lookAt(c.tx, c.ty, c.tz);
+  renderer.render(scene, camera);
+  return true;
+};
+window.ready = true;

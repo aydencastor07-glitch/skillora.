@@ -8,7 +8,7 @@ function lerpObj(a, b, t) { const o = {}; for (const k in a) o[k] = (typeof a[k]
 function blink(t, seed) { const p = 3.1 + seed * 0.7; const ph = (t + seed * 1.3) % p; return ph < 0.12; }
 
 // ---------- animations des personnages ----------
-const SEED = { her: 0.3, him: 1.7, other: 2.9 };
+const SEED = { her: 0.3, him: 1.7, other: 2.9, friend: 4.1 };
 function inWord(t) { for (const w of window.FILM.words) { if (t >= w.start && t < w.end) return w; if (w.start > t) break; } return null; }
 function animate(p, who, t, tl, sh) {
   const sd = SEED[who]; const n = (k) => Math.sin(t * k + sd * 3.1);
@@ -33,6 +33,8 @@ function animate(p, who, t, tl, sh) {
     if (an === 'relief') { const k = Math.min(1, tl / 0.8); p.y += 0.05 * Math.sin(k * Math.PI); p.nod += 0.12 * k; }
     if (an === 'sad') { p.nod += 0.15 * Math.min(1, tl / 0.8); }
     if (an === 'snuggle') { p.tilt += 0.05 * Math.sin(tl * 1.6); }
+    if (an === 'define') { const k = 0.5 - 0.5 * Math.cos(tl * Math.PI * 2 * 1.3); p.armL = 0.2 + 0.9 * k; p.armR = 0.2 + 0.9 * k; p.armLx = -1.25; p.armRx = -1.25; p.y += 0.01 * k; }
+    if (an === 'look') { p.nod += 0.22; }
   }
 }
 
@@ -45,7 +47,7 @@ window.frameState = function (t) {
   const c1 = sh.cam, c2 = sh.cam2 || Object.assign({}, c1, { z: L(c1.z, c1.tz, 0.07), y: c1.y });
   const cam = lerpObj(c1, c2, ease(u));
   const st = { cam, dream: !!sh.dream };
-  for (const who of ['her', 'him', 'other']) {
+  for (const who of ['her', 'him', 'other', 'friend']) {
     let p = sh[who]; if (!p) continue;
     // animations à l'intérieur du plan : who+'To' = état final, entre aT et bT secondes après le début du plan
     if (sh[who + 'To']) { const a = sh.aT || 0, b = sh.bT || 1; const k = ease(((t - t0) - a) / (b - a)); p = lerpObj(Object.assign({}, p, { face: null }), Object.assign({}, sh[who + 'To'], { face: null }), k); p.face = k < 0.5 ? (sh[who].face || {}) : (sh[who + 'To'].face || sh[who].face || {}); }
@@ -61,6 +63,10 @@ window.frameState = function (t) {
   let bl = sh.blanket || { show: false };
   if (sh.blanketTo) { const a = sh.aT || 0, b = sh.bT || 1; bl = lerpObj(bl, sh.blanketTo, ease(((t - t0) - a) / (b - a))); }
   st.blanket = bl;
+  if (sh.screen) {
+    st.screen = Object.assign({}, sh.screen, { tl: t - t0, dur: t1 - t0 });
+    if (sh.screen.zoom) { const [z0, z1] = sh.screen.zoom; st.screen.z = L(z0, z1, ease(u)); }
+  }
   return st;
 };
 

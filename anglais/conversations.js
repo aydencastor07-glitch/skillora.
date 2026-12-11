@@ -1,12 +1,12 @@
 // Conversations guidées : le coach (ai) parle, tu réponds (you). « ___ » = ta propre réponse (1 à 4 mots libres).
 window.CONVOS = [
   { id: 'moi', titre: 'Me présenter', icon: '◉', turns: [
-    { ai: "Hi! What's your name?", fr: 'Salut ! Comment tu t’appelles ?', you: 'My name is ___.', yfr: 'Je m’appelle …' },
-    { ai: 'Nice to meet you. Where are you from?', fr: 'Enchanté. Tu viens d’où ?', you: 'I am from ___.', yfr: 'Je viens de …' },
-    { ai: 'Where do you live now?', fr: 'Tu habites où maintenant ?', you: 'I live in ___.', yfr: 'J’habite à …' },
-    { ai: 'What do you do for a living?', fr: 'Tu fais quoi dans la vie ?', you: 'I work as a ___.', yfr: 'Je travaille comme …' },
+    { ai: "Hi! What's your name?", fr: 'Salut ! Comment tu t’appelles ?', you: 'My name is {name}.', yfr: 'Je m’appelle …' },
+    { ai: 'Nice to meet you. Where are you from?', fr: 'Enchanté. Tu viens d’où ?', you: 'I am from {country}.', yfr: 'Je viens de …' },
+    { ai: 'Where do you live now?', fr: 'Tu habites où maintenant ?', you: 'I live in {city}.', yfr: 'J’habite à …' },
+    { ai: 'What do you do for a living?', fr: 'Tu fais quoi dans la vie ?', you: 'I work as a {job}.', yfr: 'Je travaille comme …' },
     { ai: 'Why do you want to learn English?', fr: 'Pourquoi tu veux apprendre l’anglais ?', you: 'I want to speak English with confidence.', yfr: 'Je veux parler anglais avec assurance.' },
-    { ai: 'What do you like to do in your free time?', fr: 'Tu aimes faire quoi pendant ton temps libre ?', you: 'In my free time I like to ___.', yfr: 'Pendant mon temps libre, j’aime …' },
+    { ai: 'What do you like to do in your free time?', fr: 'Tu aimes faire quoi pendant ton temps libre ?', you: 'In my free time I like to {hobby}.', yfr: 'Pendant mon temps libre, j’aime …' },
   ]},
   { id: 'journee', titre: 'Ma journée', icon: '◐', turns: [
     { ai: 'What time do you wake up?', fr: 'Tu te réveilles à quelle heure ?', you: 'I usually wake up at ___.', yfr: 'Je me réveille d’habitude à …' },
@@ -41,7 +41,7 @@ window.CONVOS = [
   { id: 'projets', titre: 'Mes projets', icon: '△', turns: [
     { ai: 'What is your main goal this year?', fr: 'Ton objectif principal cette année ?', you: 'My main goal this year is to speak English fluently.', yfr: 'Mon objectif principal cette année est de parler anglais couramment.' },
     { ai: 'How are you going to do it?', fr: 'Tu vas faire comment ?', you: 'I am going to practice every single day.', yfr: 'Je vais pratiquer tous les jours.' },
-    { ai: 'Where would you like to travel?', fr: 'Tu aimerais voyager où ?', you: 'I would like to travel to ___.', yfr: 'J’aimerais voyager à …' },
+    { ai: 'Where would you like to travel?', fr: 'Tu aimerais voyager où ?', you: 'I would like to travel to {travel}.', yfr: 'J’aimerais voyager à …' },
     { ai: 'What is your dream job?', fr: 'C’est quoi le travail de tes rêves ?', you: 'My dream is to have my own business.', yfr: 'Mon rêve est d’avoir ma propre entreprise.' },
     { ai: 'Great. I believe in you.', fr: 'Super. Je crois en toi.', you: 'Thank you, I will not give up.', yfr: 'Merci, je n’abandonnerai pas.' },
   ]},

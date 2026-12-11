@@ -96,6 +96,19 @@ function makeChar(o) {
   cap.rotation.x = -0.55; cap.castShadow = true; head.add(cap);
   if (o.long) { const back = new THREE.Mesh(new THREE.SphereGeometry(0.47, 40, 20), hairM); back.scale.set(1.0, 1.25, 0.6); back.position.set(0, -0.2, -0.2); head.add(back); }
   if (o.bun) { const b = sph(0.17, hairM); b.position.set(0, 0.47, -0.12); head.add(b); }
+  if (o.cut === 'fade') {
+    // coupe homme : côtés très courts (dégradé) + volume coiffé sur le dessus, un peu relevé devant
+    cap.visible = false;
+    const side = new THREE.Mesh(new THREE.SphereGeometry(0.452, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(o.hairSide || o.hair));
+    side.rotation.x = -0.62; side.castShadow = true; head.add(side);
+    const top = sph(0.36, hairM); top.scale.set(1.02, 0.42, 1.0); top.position.set(0, 0.33, 0.02); top.rotation.x = -0.25; head.add(top);
+    const quiff = sph(0.2, hairM); quiff.scale.set(1.5, 0.75, 0.9); quiff.position.set(0.02, 0.39, 0.22); quiff.rotation.z = -0.15; head.add(quiff);
+  }
+  if (o.beard) {
+    const bd = new THREE.Mesh(new THREE.SphereGeometry(0.449, 48, 24, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.63, Math.PI * 0.27), mat(o.beard));
+    head.add(bd);
+  }
+  if (o.stripe) { const st = cyl(0.372, 0.375, 0.07, mat(o.stripe)); st.position.y = 1.06; body.add(st); }
   if (o.fringe) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.465, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.3), hairM); f.rotation.x = 0.25; head.add(f); }
   // visage
   const face = new THREE.Group(); head.add(face);
@@ -105,7 +118,7 @@ function makeChar(o) {
     const l = box(0.12, 0.022, 0.02, BLACK, s * 0.15, 0.02, 0.435); l.visible = false; face.add(l); lids.push(l);
     const b = box(0.15, 0.035, 0.03, BLACK, s * 0.15, 0.17, 0.41); face.add(b); brows.push(b);
   }
-  const mouth = new THREE.Group(); mouth.position.set(0, -0.16, 0.425); face.add(mouth);
+  const mouth = new THREE.Group(); mouth.position.set(0, -0.16, o.beard ? 0.452 : 0.425); face.add(mouth);
   const mL = box(0.09, 0.022, 0.02, BLACK, -0.04, 0, 0), mR = box(0.09, 0.022, 0.02, BLACK, 0.04, 0, 0); mouth.add(mL, mR);
   const mO = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.014, 8, 24), BLACK); mO.visible = false; mouth.add(mO);
   const faceless = !!o.faceless; face.visible = !faceless;
@@ -128,7 +141,11 @@ function setFace(ch, e) {
   if (e.mouth === 'smirk') { u.mL.rotation.z = 0; u.mR.rotation.z = 0.3; }
 }
 const her = makeChar({ skin: '#f0c7ae', hair: '#5a3b2b', top: '#d8407e', pants: '#3a3550', long: true, bun: true });
-const him = makeChar({ skin: '#e3ad86', hair: '#5f4030', top: '#6fae7f', pants: '#4b4b55', strings: true, fringe: true });
+const HIM_STYLES = {
+  v1: { skin: '#e3ad86', hair: '#5f4030', top: '#6fae7f', pants: '#4b4b55', strings: true, fringe: true },
+  v2: { skin: '#e3ad86', hair: '#2b211c', hairSide: '#3a2d26', top: '#2f3d63', stripe: '#e9e4da', pants: '#9aa0a8', cut: 'fade', beard: '#6b5040' },
+};
+const him = makeChar(HIM_STYLES[window.HIM_STYLE || 'v1']);
 const other = makeChar({ skin: '#f3cfb7', hair: '#ecd27a', top: '#6fa6df', pants: '#33406a', long: true, bun: true, faceless: true });
 scene.add(her, him, other);
 

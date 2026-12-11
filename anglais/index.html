@@ -135,7 +135,8 @@ function lev(a, b) {
   for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
   return p[n];
 }
-const proche = (a, b) => a === b || (a.length > 3 && lev(a, b) / Math.max(a.length, b.length) <= 0.2);
+// mode strict : un mot n'est juste que s'il est exactement le bon (aucune tolérance)
+const proche = (a, b) => a === b;
 // alignement mot à mot (distance d'édition) : renvoie ops [{t:'ok'|'sub'|'manq'|'plus', a, b}]
 function aligner(T, S) {
   const m = T.length, n = S.length, C = [];
@@ -164,11 +165,11 @@ function ecouter(onFin, onLive) {
   if (!SR) { alert("La reconnaissance vocale n'est pas disponible sur ce navigateur. Utilise Google Chrome sur Android."); return; }
   if (enEcoute) { rec && rec.stop(); return; }
   speechSynthesis && speechSynthesis.cancel();
-  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
   let finaux = [];
   rec.onresult = e => {
     const r = e.results[e.results.length - 1];
-    if (r.isFinal) finaux = Array.from(r).map(a => a.transcript); else onLive(r[0].transcript);
+    if (r.isFinal) finaux = [{ txt: r[0].transcript, conf: r[0].confidence || 0 }]; else onLive(r[0].transcript);
   };
   rec.onerror = e => { if (e.error === 'not-allowed') alert("Autorise le micro pour ce site (icône 🔒 à gauche de l'adresse)."); };
   rec.onend = () => { enEcoute = false; majMicro(); onFin(finaux); };
@@ -180,7 +181,7 @@ function majMicro() { const b = $('#micro'); if (b) { b.classList.toggle('ecoute
 function accueil() {
   $('#retour').style.display = 'none'; $('#titre').textContent = '🎙️ ITALKING';
   let h = `<div class="alerte" id="alerteSR">⚠️ Ce navigateur ne permet pas la reconnaissance vocale. Ouvre ce site dans <b>Google Chrome</b> sur ton téléphone Android.</div>`;
-  h += `<div class="carte"><b>Comment ça marche ?</b><div class="fr" style="margin-top:6px">1. Choisis une leçon. 2. Écoute la phrase 🔊. 3. Appuie sur 🎤 et répète. L'appli te dit ce qui est juste ✅ et ce qu'il faut corriger ❌.</div></div>`;
+  h += `<div class="carte"><b>Comment ça marche ?</b><div class="fr" style="margin-top:6px">1. Choisis une leçon. 2. Écoute la phrase 🔊. 3. Appuie sur 🎤 et répète. L'appli écrit exactement ce qu'elle a entendu : mot juste = vert ✅, mot faux = rouge ❌. Aucune tolérance : il faut dire le bon mot.</div></div>`;
   toutesLecons().forEach((L, k) => {
     const n = L.phrases.length, faits = L.phrases.filter((_, i) => (scores[L.id + ':' + i] || 0) >= 90).length;
     h += `<div class="carte lecon" data-k="${k}"><div class="em">${L.emoji}</div><div class="t"><b>${L.titre}</b><small>${L.niveau} · ${faits}/${n} maîtrisées</small><div class="barre"><i style="width:${100 * faits / n}%"></i></div></div><div>›</div></div>`;
@@ -222,8 +223,10 @@ function lecon(k, i) {
   if (!trad) setTimeout(() => dire(P[0]), 350);
   $('#micro').onclick = () => ecouter(alts => {
     if (!alts.length) { $('#entendu').innerHTML = "Je n'ai rien entendu. Réessaie en parlant un peu plus fort 🙂"; return; }
-    let best = null; for (const a of alts) { const r = evaluer(P[0], a); if (!best || r.score > best.r.score) best = { a, r }; }
-    afficherResultat(P, best.a, best.r, cle);
+    // on garde UNIQUEMENT ce que le téléphone a vraiment entendu (pas de « meilleure alternative » qui cache les fautes)
+    const a = alts[0]; const r = evaluer(P[0], a.txt);
+    if (a.conf > 0 && a.conf < 0.85) { r.clarte = Math.round(a.conf * 100); r.score = Math.round(r.score * Math.max(0.4, a.conf / 0.85)); }
+    afficherResultat(P, a.txt, r, cle);
   }, live => { $('#entendu').innerHTML = 'J\'entends : <b>' + live + '</b>'; });
   window.scrollTo(0, 0);
 }
@@ -233,7 +236,10 @@ function afficherResultat(P, dit, r, cle) {
   if (r.score > (scores[cle] || 0)) { scores[cle] = r.score; store.set('scores', scores); }
   majStats();
   $('#en').classList.remove('cache');
-  $('#entendu').innerHTML = 'J\'ai entendu : <b>« ' + dit + ' »</b>';
+  // ce que j'ai entendu, mot par mot : en rouge les mots qui ne sont pas dans la phrase attendue
+  const okSet = new Set(r.ops.filter(o => o.t === 'ok').map(o => o.b));
+  const vu = dit.split(/\s+/).filter(Boolean).map(w => { const n = mots(w); const bon = n.length && n.every(x => okSet.has(x)); return `<span style="color:${bon ? 'var(--vert)' : 'var(--rouge)'};font-weight:700">${w}</span>`; }).join(' ');
+  $('#entendu').innerHTML = 'J\'ai entendu exactement : « ' + vu + ' »' + (r.clarte ? `<div style="margin-top:6px">🔎 Prononciation pas assez claire (${r.clarte}%) : le téléphone a hésité, articule mieux.</div>` : '');
   // couleur des mots de la phrase cible
   const groupes = motsAffiches(P[0]); const etat = []; let g = 0, dans = 0;
   for (const o of r.ops) { if (o.t === 'plus') continue; etat.push(o.t); }

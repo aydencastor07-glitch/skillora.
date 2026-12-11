@@ -42,7 +42,8 @@ main{max-width:560px;margin:0 auto;padding:0 18px 40px;position:relative}
 h3{font-family:Orbitron;font-size:13px;letter-spacing:3px;color:var(--c);margin:22px 2px 6px}
 .coach{text-align:center;margin-top:8px;min-height:62px}
 .coach .en{font-size:19px;font-weight:600}
-.coach .fr{color:var(--dim);font-size:14px;margin-top:4px}
+.coach .fr{color:#bfe9ff;font-size:17px;margin-top:8px;font-weight:500}
+.coach .fr:before,.yfr:before{content:'FR';font-family:Orbitron;font-size:10px;letter-spacing:1px;color:var(--bg);background:var(--c);border-radius:5px;padding:2px 5px;margin-right:8px;vertical-align:2px}
 .cible{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 8px;margin:20px 0 8px;min-height:60px}
 .w{font-size:24px;font-weight:800;padding:4px 10px;border-radius:10px;border:1px solid transparent;color:rgba(232,246,255,.35);transition:all .2s}
 .w.cur{color:var(--t);border-color:var(--line);box-shadow:0 0 16px rgba(62,232,255,.25)}
@@ -50,7 +51,11 @@ h3{font-family:Orbitron;font-size:13px;letter-spacing:3px;color:var(--c);margin:
 .w.ko{color:var(--ko);border-color:var(--ko);box-shadow:0 0 18px rgba(255,77,109,.4);animation:shake .35s}
 .w.free{border:1px dashed var(--line);color:var(--dim);font-weight:600}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.yfr{text-align:center;color:var(--dim);font-size:14px}
+.yfr{text-align:center;color:#bfe9ff;font-size:17px;font-weight:500;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:6px auto 0;max-width:440px}
+.w{cursor:pointer}.w.perso{border:1px dashed rgba(52,245,164,.5)}
+.lab{display:block;margin-top:16px;color:var(--c);font-family:Orbitron;font-size:11px;letter-spacing:2px}
+.ex{color:var(--dim);font-size:13px;margin-top:4px}
+.ligne{display:flex;gap:8px;align-items:center}.ligne input{flex:1}
 .oui{text-align:center;margin-top:16px;font-size:15px;color:var(--dim);min-height:22px}
 .oui b{color:var(--t)}
 .fix{margin:16px auto 0;max-width:440px;border:1px solid var(--ko);background:rgba(255,77,109,.08);border-radius:16px;padding:14px 16px;text-align:center;display:none}
@@ -164,25 +169,37 @@ function verifier(H, fini) {
   if (fini) return { i, j, err: { type: 'incomplet', attendu: T[i] === '*' ? '…' : T[i] } };
   return { i, j, attente: true, libres };
 }
+let pend = null, rienTimer = null;
 function demarrer() {
   if (!SR) { const a = $('#alerte'); if (a) a.style.display = 'block'; else alert('Ouvre ce site dans Google Chrome pour que je puisse t’entendre.'); return; }
   if (ecoute) return;
-  speechSynthesis.cancel();
+  speechSynthesis.cancel(); clearTimeout(pend);
+  let deja = '', courant = '';                 // deja = ce qui a été dit avant une coupure de Chrome
   rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
   rec.onresult = e => {
     if (!ecoute) return;
-    let txt = ''; for (let k = 0; k < e.results.length; k++) txt += e.results[k][0].transcript + ' ';
+    clearTimeout(pend); clearTimeout(rienTimer);
+    courant = ''; for (let k = 0; k < e.results.length; k++) courant += e.results[k][0].transcript + ' ';
+    const txt = (deja + ' ' + courant).trim();
     const fini = e.results[e.results.length - 1].isFinal;
-    pulse(0.5); $('#oui').innerHTML = '<b>' + txt.trim() + '</b>';
+    pulse(0.5); etat('ecoute', 'je t’écoute'); $('#oui').innerHTML = '<b>' + txt + '</b>';
     const r = verifier(mots(txt), fini); marquer(r.i);
-    if (r.err) { arreter(); corriger(r); }
-    else if (r.fini) { arreter(); reussi(r); }
+    const T = S.T;
+    if (r.err && (r.err.type === 'incomplet' || r.err.type === 'manque_libre')) {
+      // simple pause : on attend 2,5 s de silence avant de dire que la phrase est incomplète
+      pend = setTimeout(() => { if (ecoute) { arreter(); corriger(r); } }, 2500);
+    } else if (r.err) { arreter(); corriger(r); }
+    else if (r.fini && T[T.length - 1] === '*') {
+      // réponse libre en fin de phrase : on laisse finir (ex. « New York ») puis on valide
+      pend = setTimeout(() => { if (ecoute) { arreter(); reussi(r); } }, fini ? 900 : 1800);
+    } else if (r.fini) { arreter(); reussi(r); }
   };
   rec.onerror = e => { if (e.error === 'not-allowed') alert('Autorise le micro pour ce site.'); };
-  rec.onend = () => { if (ecoute) { try { rec.start(); } catch (e) {} } };
+  rec.onend = () => { if (ecoute) { deja = (deja + ' ' + courant).trim(); courant = ''; try { rec.start(); } catch (e) {} } };
   ecoute = true; rec.start(); etat('ecoute', 'je t’écoute'); majBtn();
+  clearTimeout(rienTimer); rienTimer = setTimeout(() => { if (ecoute && !$('#oui').textContent) etat('idle', 'je n’entends rien · parle plus fort'); }, 7000);
 }
-function arreter() { ecoute = false; try { rec && rec.abort(); } catch (e) {} majBtn(); }
+function arreter() { ecoute = false; clearTimeout(rienTimer); try { rec && rec.abort(); } catch (e) {} majBtn(); }
 function majBtn() { const b = $('#mic'); if (b) { b.classList.toggle('rec', ecoute); b.textContent = ecoute ? '■' : '🎤'; } }
 
 // ================= ÉCRANS =================
@@ -207,7 +224,7 @@ function accueil() {
 function barre(n, tot) { return `<div class="prog"><i style="width:${100 * Math.min(n, tot) / tot}%"></i></div>`; }
 function listeConvos() {
   ecran(`<h3>LIVE COACH</h3><div class="liste">${CONVOS.map((c, k) => `<button class="row" data-k="${k}"><span class="i">${c.icon}</span><span style="flex:1"><b>${c.titre}</b><small>${c.turns.length} échanges</small>${barre(prog['c_' + c.id] || 0, c.turns.length)}</span>›</button>`).join('')}</div>`, true);
-  document.querySelectorAll('.row').forEach(b => b.onclick = () => { const c = CONVOS[+b.dataset.k]; seance('c_' + c.id, c.turns); });
+  document.querySelectorAll('.row').forEach(b => b.onclick = () => { const c = CONVOS[+b.dataset.k]; const besoin = c.turns.some(t => /\{\w+\}/.test(t.you)); if (besoin && !PROFIL.name) profil(() => seance('c_' + c.id, c.turns)); else seance('c_' + c.id, c.turns); });
 }
 function listeLecons() {
   ecran(`<h3>LEÇONS</h3><div class="liste">${LECONS.map((L, k) => `<button class="row" data-k="${k}"><span class="i">${L.emoji}</span><span style="flex:1"><b>${L.titre}</b><small>${L.niveau} · ${L.phrases.length} phrases</small>${barre(prog['l_' + L.id] || 0, L.phrases.length)}</span>›</button>`).join('')}</div>`, true);
@@ -225,11 +242,13 @@ function ecranMes() {
 function reglages() {
   quitter(); etat('idle', 'réglages');
   ecran(`<h3>RÉGLAGES</h3>
+  <div class="reg"><span>Mon profil (prénom, pays…)</span><button class="ico" id="pf">✎</button></div>
   <div class="reg"><span>Voix du coach</span><select id="vit"><option value="0.8">Lente</option><option value="0.95">Normale</option><option value="1.1">Rapide</option></select></div>
   <div class="reg"><span>Traduction en français</span><input type="checkbox" id="fr" style="width:auto;margin:0"></div>
   <div class="reg"><span>Tester la voix</span><button class="ico" id="tv">▶</button></div>
   <div class="reg"><span>Effacer ma progression</span><button class="ico" id="raz">✕</button></div>
   <p style="color:var(--dim);margin-top:16px;font-size:14px">Pour l’installer : menu ⋮ de Chrome → « Ajouter à l’écran d’accueil ».</p>`, true);
+  $('#pf').onclick = () => profil(reglages);
   $('#vit').value = String(R.vitesse); $('#fr').checked = R.fr;
   $('#vit').onchange = e => { R.vitesse = +e.target.value; store.set('reglages', R); };
   $('#fr').onchange = e => { R.fr = e.target.checked; store.set('reglages', R); };
@@ -237,19 +256,37 @@ function reglages() {
   $('#raz').onclick = () => { if (confirm('Effacer toute ta progression ?')) { prog = {}; store.set('prog', {}); store.set('jours', []); majStreak(); } };
 }
 $('#set').onclick = reglages;
+function profil(apres) {
+  quitter(); etat('idle', 'profil');
+  ecran(`<h3>MON PROFIL</h3><p style="color:var(--dim);font-size:14px;margin-top:4px">Le coach s’en sert pour te faire parler de TA vie. Appuie sur ▶ pour entendre la prononciation en anglais.</p>
+  ${CHAMPS.map(([k, l, ex]) => `<label class="lab">${l}</label><div class="ligne"><input id="p_${k}" value="${(PROFIL[k] || '').replace(/"/g, '')}"><button class="ico" data-k="${k}">▶</button></div><div class="ex">${ex}</div>`).join('')}
+  <button class="btn" id="okp">ENREGISTRER</button>`, true);
+  document.querySelectorAll('.ligne .ico').forEach(b => b.onclick = () => { stopSeance = false; const v = $('#p_' + b.dataset.k).value.trim(); if (v) dire(v, true); });
+  $('#okp').onclick = () => { CHAMPS.forEach(([k]) => { PROFIL[k] = $('#p_' + k).value.trim(); }); store.set('profil', PROFIL); (apres || accueil)(); };
+}
 
 // ================= SÉANCE =================
 let etapes = [], idx = 0, idSeance = '', stats = { ok: 0, err: 0 };
 function seance(id, liste) { quitter(); idSeance = id; etapes = liste; const p = prog[id] || 0; idx = p >= liste.length ? 0 : p; stats = { ok: 0, err: 0 }; stopSeance = false; etape(); }
-function motsAffiches(txt) { return txt.split(/\s+/).filter(Boolean).map(w => ({ brut: w, libre: /^___/.test(w), n: mots(w) })); }
-const modele = E => E.you.replace(/___/g, 'something');
+let PROFIL = store.get('profil', {});
+const CHAMPS = [['name', 'Ton prénom', 'ex : Kevin'], ['country', 'Ton pays (en anglais)', 'ex : Haiti, France, Canada'], ['city', 'Ta ville', 'ex : Paris, Montreal'], ['job', 'Ton métier (en anglais)', 'ex : driver, cook, student'], ['hobby', 'Ce que tu aimes faire (en anglais)', 'ex : play football, watch movies'], ['travel', 'Où tu veux voyager', 'ex : New York, London']];
+// « {country} » -> valeur du profil (souple à l'écoute : les noms propres sont mal reconnus) ; sinon « ___ » (réponse libre)
+function decoupe(you) {
+  return you.split(/\s+/).filter(Boolean).map(w => {
+    const m = w.match(/^\{(\w+)\}(.*)$/);
+    if (m) { const v = PROFIL[m[1]]; return v ? { brut: v + m[2], libre: true, perso: true, val: v, n: ['*'] } : { brut: '___' + m[2], libre: true, n: ['*'] }; }
+    return { brut: w, libre: /^___/.test(w), n: /^___/.test(w) ? ['*'] : mots(w) };
+  });
+}
+function motsAffiches(txt) { return decoupe(txt); }
+const modele = E => decoupe(E.you).map(w => w.libre && !w.perso ? 'something' + w.brut.slice(3) : w.brut).join(' ');
 async function etape() {
   if (stopSeance) return;
   if (idx >= etapes.length) return finSeance();
-  const E = etapes[idx]; S = { E, T: mots(E.you), aff: motsAffiches(E.you), erreurs: 0 };
+  const E = etapes[idx]; const aff = decoupe(E.you); S = { E, T: aff.flatMap(w => w.n), aff, erreurs: 0 };
   ecran(`<div class="coach">${E.ai ? `<div class="en">“${E.ai}”</div>${R.fr && E.fr ? `<div class="fr">${E.fr}</div>` : ''}` : ''}</div>
-  <div class="cible" id="cible">${S.aff.map((w, k) => `<span class="w ${w.libre ? 'free' : ''}" data-k="${k}">${w.libre ? 'ta réponse' + w.brut.slice(3) : w.brut}</span>`).join('')}</div>
-  ${R.fr && E.yfr ? `<div class="yfr">${E.yfr}</div>` : ''}
+  <div class="cible" id="cible">${S.aff.map((w, k) => `<span class="w ${w.perso ? 'perso' : w.libre ? 'free' : ''}" data-k="${k}">${w.libre && !w.perso ? 'ta réponse' + w.brut.slice(3) : w.brut}</span>`).join('')}</div>
+  ${R.fr && E.yfr ? `<div class="yfr">${(() => { const p = S.aff.find(w => w.perso); return p ? E.yfr.replace('…', p.val) : E.yfr; })()}</div>` : ''}
   <div class="oui" id="oui"></div>
   <div class="fix" id="fix"><div class="l1" id="fixT"></div></div>
   <div class="bar"><button class="rond" id="rep">↻</button><button class="rond main" id="mic">🎤</button><button class="rond" id="next">⏭</button></div>
@@ -257,6 +294,7 @@ async function etape() {
   $('#mic').onclick = () => ecoute ? arreter() : demarrer();
   $('#rep').onclick = async () => { arreter(); await direSuite(...(E.ai ? [E.ai] : []), modele(E)); if (S.E === E) demarrer(); };
   $('#next').onclick = () => { arreter(); speechSynthesis.cancel(); idx++; etape(); };
+  document.querySelectorAll('.w').forEach(el => el.onclick = () => { const w = S.aff[+el.dataset.k]; if (!w.libre || w.perso) dire(w.brut.replace(/[^A-Za-z' -]/g, ''), true); });
   marquer(0);
   await direSuite(E.ai || modele(E));
   if (!stopSeance && S.E === E) demarrer();

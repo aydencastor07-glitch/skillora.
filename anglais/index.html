@@ -150,7 +150,13 @@ requestAnimationFrame(boucle);
 
 // ================= VOIX DU COACH =================
 let voix = null;
-function choisirVoix() { const v = speechSynthesis.getVoices(); const us = R.voix !== 'bm_george'; voix = (us ? v.find(x => /en-US/i.test(x.lang) && /male|Guy|Davis|Andrew/i.test(x.name) && !/female/i.test(x.name)) : v.find(x => /en-GB/i.test(x.lang) && /male|Daniel|George/i.test(x.name) && !/female/i.test(x.name))) || v.find(x => (us ? /en-US/i : /en-GB/i).test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
+function voixAnglaises() { return ('speechSynthesis' in window ? speechSynthesis.getVoices() : []).filter(x => /^en[-_]/i.test(x.lang)); }
+// voix du téléphone (pour les phrases inventées par l'IA) : celle choisie dans les réglages, sinon une voix « en ligne » (bien plus naturelle que les voix hors ligne)
+function choisirVoix() {
+  const v = voixAnglaises(); const us = R.voix !== 'bm_george'; const re = us ? /en[-_]US/i : /en[-_]GB/i;
+  const nat = x => !x.localService || /natural|neural|online|enhanced|premium|wavenet/i.test(x.name);
+  voix = (R.voixTel && v.find(x => x.voiceURI === R.voixTel)) || v.find(x => re.test(x.lang) && nat(x) && /male|guy|andrew|davis|daniel|george|ryan/i.test(x.name) && !/female/i.test(x.name)) || v.find(x => re.test(x.lang) && nat(x)) || v.find(x => re.test(x.lang)) || v[0] || null;
+}
 if ('speechSynthesis' in window) { choisirVoix(); speechSynthesis.onvoiceschanged = choisirVoix; }
 // ---- voix naturelle : fichiers audio préparés à l'avance (Kokoro), sinon voix du téléphone
 let NAT = null, audioEnCours = null;
@@ -298,12 +304,16 @@ function reglages() {
   ecran(`<h3>RÉGLAGES</h3>
   <div class="reg"><span>Mon profil (prénom, pays…)</span><button class="ico" id="pf">✎</button></div>
   <div class="reg"><span>Voix</span><select id="vx"><option value="am_michael">Michael (US)</option><option value="bm_george">George (UK)</option><option value="telephone">Voix du téléphone</option></select></div>
+  <div class="reg"><span>Voix des réponses IA</span><select id="vt" style="max-width:52%"></select></div>
   <div class="reg"><span>Vitesse</span><select id="vit"><option value="0.8">Lente</option><option value="0.95">Normale</option><option value="1.1">Rapide</option></select></div>
   <div class="reg"><span>Traduction en français</span><input type="checkbox" id="fr" style="width:auto;margin:0"></div>
   <div class="reg"><span>Tester la voix</span><button class="ico" id="tv">▶</button></div>
   <div class="reg"><span>Effacer ma progression</span><button class="ico" id="raz">✕</button></div>
   <p style="color:var(--dim);margin-top:16px;font-size:14px">Pour l’installer : menu ⋮ de Chrome → « Ajouter à l’écran d’accueil ».</p>`, true);
   $('#pf').onclick = () => profil(reglages);
+  const vt = $('#vt'); const lv = voixAnglaises();
+  vt.innerHTML = '<option value="">Automatique</option>' + lv.map(x => `<option value="${x.voiceURI.replace(/"/g, '')}">${x.name.replace(/</g, '')}${!x.localService ? ' (en ligne)' : ''}</option>`).join('');
+  vt.value = R.voixTel || ''; vt.onchange = e => { R.voixTel = e.target.value; store.set('reglages', R); choisirVoix(); stopSeance = false; dire('Hi! I am your coach. How was your day?'); };
   $('#vx').value = R.voix; $('#vx').onchange = e => { R.voix = e.target.value; store.set('reglages', R); chargerVoix(); choisirVoix(); };
   $('#vit').value = String(R.vitesse); $('#fr').checked = R.fr;
   $('#vit').onchange = e => { R.vitesse = +e.target.value; store.set('reglages', R); };
@@ -451,6 +461,7 @@ async function tourIA(userText) {
     const msg = e && (e.erreur === 'cle_manquante' || e.erreur === 'cle_invalide') ? 'Le coach IA n’est pas encore activé : la clé Anthropic manque dans Vercel.' : e && e.erreur === 'requete' ? 'Le coach IA ne répond pas (crédit épuisé ?).' : 'Problème de connexion. Réessaie.';
     $('#iaEn').textContent = ''; $('#oui').innerHTML = msg; texteEtat = 'hors ligne'; return;
   }
+  texteEtat = 'coach ia';
   if (stopSeance || !$('#iaEn')) return;
   if (userText) IA.hist.push({ role: 'user', content: userText });
   IA.hist.push({ role: 'assistant', content: j.reply }); IA.dernier = j;

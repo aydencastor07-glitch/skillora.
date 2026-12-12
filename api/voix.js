@@ -8,6 +8,7 @@ const ORIGINES = /^https:\/\/(www\.)?skillora\.me$|^http:\/\/localhost(:\d+)?$/;
 const CLE = () => process.env.GOOGLE_TTS_API_KEY || process.env.GOOGLE_CLOUD_API_KEY || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || '';
 const VOIX_CLOUD = process.env.ITALKING_VOIX_CLOUD || 'en-US-Chirp3-HD-Charon';
 const VOIX_GEMINI = process.env.ITALKING_VOIX_GEMINI || 'Charon';
+let cloudKO = false;
 const MODELES_GEMINI = (process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts,gemini-2.5-flash-tts').split(',');
 
 async function cloudTTS(cle, text) {
@@ -58,9 +59,9 @@ module.exports = async (req, res) => {
   const text = String(b.text || '').replace(/\s+/g, ' ').trim().slice(0, 400);
   if (!text) return res.status(400).json({ erreur: 'texte vide' });
   const essais = [];
-  for (const f of [cloudTTS, geminiTTS]) {
+  for (const f of (cloudKO ? [geminiTTS] : [cloudTTS, geminiTTS])) {
     try { const a = await f(cle, text); res.setHeader('Content-Type', a.type); res.setHeader('Cache-Control', 'public, max-age=86400'); return res.status(200).send(a.data); }
-    catch (e) { essais.push(e.message); }
+    catch (e) { essais.push(e.message); if (f === cloudTTS && /cloud 40[0-9]/.test(e.message)) cloudKO = true; }   // clé sans Cloud TTS : on ne réessaie plus
   }
   return res.status(502).json({ erreur: 'tts', essais });
 };

@@ -11,10 +11,10 @@ const VOIX_GEMINI = process.env.ITALKING_VOIX_GEMINI || 'Charon';
 let cloudKO = false;
 const MODELES_GEMINI = (process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts,gemini-2.5-flash-tts').split(',');
 
-async function cloudTTS(cle, text) {
+async function cloudTTS(cle, text, mot) {
   const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': cle },
-    body: JSON.stringify({ input: { text }, voice: { languageCode: 'en-US', name: VOIX_CLOUD }, audioConfig: { audioEncoding: 'MP3' } }),
+    body: JSON.stringify({ input: { text }, voice: { languageCode: 'en-US', name: VOIX_CLOUD }, audioConfig: { audioEncoding: 'MP3', speakingRate: mot ? 0.8 : 1 } }),
   });
   if (!r.ok) throw new Error('cloud ' + r.status);
   const j = await r.json(); if (!j.audioContent) throw new Error('cloud vide');
@@ -27,13 +27,13 @@ function wav(pcm, rate) {          // PCM 16 bits mono -> WAV
   h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]);
 }
-async function geminiTTS(cle, text) {
+async function geminiTTS(cle, text, mot) {
   let derniere;
   for (const m of MODELES_GEMINI) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m.trim()}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': cle },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Say this in a warm, clear, friendly American English voice, at a calm pace: ${text}` }] }],
+        contents: [{ parts: [{ text: mot ? `You are an English teacher. Pronounce this English word once, slowly and very clearly, with standard American pronunciation, and say nothing else: ${text}` : `Say this in a warm, clear, friendly American English voice, at a calm pace: ${text}` }] }],
         generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOIX_GEMINI } } } },
       }),
     });
@@ -51,16 +51,26 @@ async function geminiTTS(cle, text) {
 module.exports = async (req, res) => {
   const origine = req.headers.origin || '';
   if (origine && ORIGINES.test(origine)) { res.setHeader('Access-Control-Allow-Origin', origine); res.setHeader('Vary', 'Origin'); }
-  if (req.method === 'OPTIONS') { res.setHeader('Access-Control-Allow-Methods', 'POST'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); return res.status(204).end(); }
-  if (req.method !== 'POST') return res.status(405).json({ erreur: 'POST seulement' });
+  if (req.method === 'OPTIONS') { res.setHeader('Access-Control-Allow-Methods', 'GET, POST'); res.setHeader('Access-Control-Allow-Headers', 'content-type'); return res.status(204).end(); }
   if (origine && !ORIGINES.test(origine)) return res.status(403).json({ erreur: 'origine refusée' });
   const cle = CLE(); if (!cle) return res.status(503).json({ erreur: 'cle_manquante' });
-  const b = await lireCorps(req);
-  const text = String(b.text || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+  // GET ?mot=xxx : un seul mot prononcé lentement et clairement (gardé en cache par Vercel -> généré une seule fois)
+  let text, mot = false;
+  if (req.method === 'GET') {
+    const u = new URL(req.url, 'http://x'); mot = true;
+    text = String(u.searchParams.get('mot') || '').toLowerCase().replace(/[^a-z' -]/g, '').trim().slice(0, 40);
+  } else if (req.method === 'POST') {
+    const b = await lireCorps(req);
+    text = String(b.text || '').replace(/\s+/g, ' ').trim().slice(0, 400);
+  } else return res.status(405).json({ erreur: 'GET ou POST' });
   if (!text) return res.status(400).json({ erreur: 'texte vide' });
   const essais = [];
   for (const f of (cloudKO ? [geminiTTS] : [cloudTTS, geminiTTS])) {
-    try { const a = await f(cle, text); res.setHeader('Content-Type', a.type); res.setHeader('Cache-Control', 'public, max-age=86400'); return res.status(200).send(a.data); }
+    try {
+      const a = await f(cle, text, mot); res.setHeader('Content-Type', a.type);
+      res.setHeader('Cache-Control', mot ? 'public, max-age=31536000, s-maxage=31536000, immutable' : 'public, max-age=86400');
+      return res.status(200).send(a.data);
+    }
     catch (e) { essais.push(e.message); if (f === cloudTTS && /cloud 40[0-9]/.test(e.message)) cloudKO = true; }   // clé sans Cloud TTS : on ne réessaie plus
   }
   return res.status(502).json({ erreur: 'tts', essais });

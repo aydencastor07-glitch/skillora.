@@ -183,17 +183,116 @@ function place(ch, p) {
   });
 }
 
+// ---------- V3 : beau gosse, potes avec sodas, foule de clones, sol neutre, socle ----------
+const solVide = box(60, 0.1, 60, mat('#e9efe9'), 0, -0.05, 0); solVide.visible = false; scene.add(solVide);
+const socle = cyl(0.8, 0.85, 0.12, mat('#f6f6f3'), 64); socle.position.y = 0.06; socle.visible = false; scene.add(socle);
+function tenir(ch, col) {
+  const c = cyl(0.09, 0.07, 0.26, mat(col)); c.position.set(0, -0.72, 0.12); ch.userData.arms[1].add(c);
+  const l = cyl(0.093, 0.093, 0.07, mat('#ffffff')); l.position.set(0, -0.7, 0.12); ch.userData.arms[1].add(l);
+}
+const beau = makeChar({ skin: '#d7a07a', hair: '#1e1714', hairSide: '#2a201b', top: '#f4f4f4', pants: '#3b4252', cut: 'fade' });
+beau.userData.head.add(box(0.52, 0.2, 0.34, mat('#d7a07a'), 0, -0.29, 0.1, 0.07));   // mâchoire carrée
+scene.add(beau);
+const potes = [
+  makeChar({ skin: '#f1c7a8', hair: '#c46a2b', top: '#e8dcc4', pants: '#556070', fringe: true }),
+  makeChar({ skin: '#a8714f', hair: '#1b1410', top: '#5b8fd6', pants: '#3a3f4a', fringe: true }),
+  makeChar({ skin: '#f3d0b4', hair: '#8a6a4a', top: '#9aa3ad', pants: '#4a4a52', fringe: true }),
+];
+potes.forEach(p => { tenir(p, '#d94141'); scene.add(p); });
+let foule = null;
+function creerFoule() {
+  foule = new THREE.Group(); scene.add(foule);
+  const modele = makeChar(HIM_STYLES[window.HIM_STYLE || 'v1']); place(modele, { sit: false }); setFace(modele, { mouth: 'smile' });
+  modele.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  for (let r = 0; r < 12; r++) for (let c = -7; c <= 7; c++) {
+    const x = c * 1.1 + (r % 2) * 0.55, z = 5 - r * 1.0;
+    if (Math.hypot(x, z) < 1.35) continue;                 // place au centre pour elle
+    const k = modele.clone(true); k.position.set(x + Math.sin(r * 7 + c) * 0.08, 0.35, z); k.rotation.y = Math.atan2(-x, -z) * 0.75;
+    k.userData = { ph: r * 1.7 + c * 0.9 }; foule.add(k);
+  }
+}
+window.foulePositions = function () {       // positions écran des bulles « Abendessen? » au-dessus des têtes
+  if (!foule || !foule.visible) return [];
+  const v = new THREE.Vector3(), out = [];
+  foule.children.forEach((k, i) => {
+    v.set(k.position.x, k.position.y + 2.72, k.position.z); const d = v.distanceTo(camera.position); v.project(camera);
+    if (v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1) out.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, d, i });
+  });
+  return out.sort((a, b) => b.d - a.d);
+};
+
+
+// ---------- V4 : porte d'entrée, lumière du porche (fenêtre), interrupteur, clés, horloge 3:00, bol de céréales, châle ----------
+const decorV4 = new THREE.Group(); decorV4.visible = false; room.add(decorV4);
+const DX = 2.85;                                                      // centre de la porte
+decorV4.add(box(1.2, 2.95, 0.08, mat('#f1e8d8'), DX, 1.47, -1.53));   // chambranle
+const nuitDehors = box(0.98, 2.75, 0.02, new THREE.MeshBasicMaterial({ color: 0x0f1630 }), DX, 1.38, -1.48); decorV4.add(nuitDehors);
+const charniere = new THREE.Group(); charniere.position.set(DX - 0.49, 0, -1.45); decorV4.add(charniere);
+const porte = box(0.98, 2.75, 0.07, mat('#7b4b34'), 0.49, 1.38, 0); charniere.add(porte);
+const poignee = sph(0.05, mat('#d9b44a')); poignee.position.set(0.86, 1.05, 0.07); charniere.add(poignee);
+for (const y of [0.65, 1.95]) charniere.add(box(0.7, 0.85, 0.02, mat('#6c4130'), 0.49, y, 0.045));
+// fenêtre étroite à droite de la porte = lumière du porche (orange allumée, bleu nuit éteinte)
+decorV4.add(box(0.62, 1.55, 0.08, mat('#f1e8d8'), DX + 1.3, 1.45, -1.53));
+const vitreMat = new THREE.MeshBasicMaterial({ color: 0xf7b24a });
+const vitre = box(0.48, 1.4, 0.02, vitreMat, DX + 1.3, 1.45, -1.48); decorV4.add(vitre);
+const lueur = new THREE.PointLight(0xffa640, 0, 4.5, 1.6); lueur.position.set(DX + 1.3, 1.6, -0.9); decorV4.add(lueur);
+// interrupteur
+decorV4.add(box(0.14, 0.22, 0.03, mat('#f7f4ee'), DX + 0.72, 1.3, -1.53));
+const bouton = box(0.05, 0.09, 0.04, mat('#d9d3c8'), DX + 0.72, 1.3, -1.5); decorV4.add(bouton);
+// crochet + clés
+decorV4.add(box(0.36, 0.06, 0.05, mat('#6e4a3b'), DX - 0.85, 1.72, -1.52));
+const cles = new THREE.Group(); scene.add(cles); cles.visible = false; cles.scale.setScalar(1.7);
+{ const or = mat('#e2c04f'); const an = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 20), or); cles.add(an);
+  const k1 = box(0.035, 0.16, 0.015, or, -0.02, -0.11, 0, 0.005); k1.rotation.z = 0.25; cles.add(k1);
+  const k2 = box(0.035, 0.14, 0.015, mat('#c9ccd2'), 0.03, -0.1, 0, 0.005); k2.rotation.z = -0.3; cles.add(k2); }
+// horloge (3:00)
+const horloge = new THREE.Group(); horloge.position.set(-2.55, 2.95, -1.5); decorV4.add(horloge);
+{ const f = cyl(0.36, 0.36, 0.06, mat('#fbfaf6'), 48); f.rotation.x = Math.PI / 2; horloge.add(f);
+  const r = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.035, 10, 48), mat('#2b2b2b')); horloge.add(r);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const m = box(0.025, i % 3 ? 0.04 : 0.08, 0.01, BLACK, Math.sin(a) * 0.29, Math.cos(a) * 0.29, 0.035); m.rotation.z = -a; horloge.add(m); }
+  horloge.add(box(0.025, 0.26, 0.012, BLACK, 0, 0.12, 0.045));                 // minutes -> 12
+  const hh = box(0.2, 0.035, 0.012, BLACK, 0.09, 0, 0.05); horloge.add(hh);      // heures -> 3
+  { const ax = cyl(0.03, 0.03, 0.02, BLACK); ax.rotation.x = Math.PI / 2; ax.position.z = 0.05; horloge.add(ax); } }
+// bol de céréales
+const bol = new THREE.Group(); scene.add(bol); bol.visible = false;
+{ const b = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat('#5d8fd8')); b.material.side = THREE.DoubleSide; b.castShadow = true; bol.add(b);
+  const lait = cyl(0.175, 0.175, 0.01, mat('#f6f1e6')); lait.position.y = -0.03; bol.add(lait);
+  for (let i = 0; i < 9; i++) { const c = sph(0.035, mat('#e8a93c'), 12); c.position.set(Math.cos(i * 2.4) * 0.11 * (i % 3 ? 1 : 0.4), -0.01, Math.sin(i * 2.4) * 0.11 * (i % 3 ? 1 : 0.4)); bol.add(c); }
+  const cu = box(0.03, 0.3, 0.015, mat('#cfd3d8'), 0.08, 0.08, 0, 0.007); cu.rotation.z = -0.5; bol.add(cu); }
+// châle (la couverture jaune autour d'elle)
+const chale = new THREE.Group(); her.userData.body.add(chale); chale.visible = false;
+{ const m = mat('#f2c94c'); const c = cyl(0.44, 0.52, 0.62, m); c.position.y = 0.93; chale.add(c);
+  const col = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.07, 12, 32), m); col.rotation.x = Math.PI / 2; col.position.y = 1.25; chale.add(col);
+  const pan = box(0.9, 0.12, 0.75, m, 0, 0.72, 0.28, 0.05); chale.add(pan); }
+function drawV4(s) {
+  const on = !!s.v4 && !s.vide && !s.dream; decorV4.visible = on;
+  if (!on) { cles.visible = false; bol.visible = false; chale.visible = false; lueur.intensity = 0; return; }
+  const l = s.licht ?? 1; vitreMat.color.set(C('#1d2846').lerp(C('#f7b24a'), l)); lueur.intensity = 2.2 * l;
+  bouton.rotation.x = l > 0.5 ? -0.3 : 0.3;
+  charniere.rotation.y = (s.porte || 0) * 1.5;
+  const k = Object.assign({ x: DX - 0.85, y: 1.6, z: -1.46, show: true }, s.cles || {}); cles.visible = k.show; cles.position.set(k.x, k.y, k.z);
+  const b = Object.assign({ x: 0.5, y: 0.95, z: -0.05, show: true }, s.bol || {}); bol.visible = b.show; bol.position.set(b.x, b.y, b.z);
+  chale.visible = !!(s.her && s.her.chale);
+}
 const BG = { room: '#d99878', dream: '#8e6aa8' };
 window.draw = function (s) {
   // s: {cam:{x,y,z,tx,ty,tz,fov}, her:{...pose, face}, him:{...}, other:{...}, dream:bool, blanket:{x,y,z,show,ry,draped}}
   const dream = !!s.dream;
-  room.visible = !dream; scene.background = C(dream ? BG.dream : BG.room);
+  const vide = s.vide || null;
+  room.visible = !dream && !vide; scene.background = C(vide ? vide.bg : dream ? BG.dream : BG.room);
+  solVide.visible = !!vide; if (vide) solVide.material.color.set(vide.sol || '#e9efe9');
+  socle.visible = !!s.socle;
+  if (s.foule && !foule) creerFoule();
+  if (foule) { foule.visible = !!s.foule; if (s.foule) foule.children.forEach(k => { k.position.y = 0.35 + 0.025 * Math.abs(Math.sin((s.t || 0) * 3 + k.userData.ph)); }); }
+  place(beau, Object.assign({ show: false }, s.beau || {})); setFace(beau, (s.beau || {}).face || {});
+  potes.forEach((p, i) => { const q = s['p' + i]; place(p, Object.assign({ show: false }, q || {})); setFace(p, (q || {}).face || {}); });
   place(her, s.her || {}); setFace(her, (s.her || {}).face || {});
   place(him, s.him || {}); setFace(him, (s.him || {}).face || {});
   place(other, Object.assign({ show: false }, s.other || {}));
   place(friend, Object.assign({ show: false }, s.friend || {})); setFace(friend, (s.friend || {}).face || {});
   const b = Object.assign({ x: 0, y: 0.8, z: -0.45, ry: 0, show: true, sx: 1, sy: 1, sz: 1 }, s.blanket || {});
   blanket.visible = b.show && !dream; blanket.position.set(b.x, b.y, b.z); blanket.rotation.y = b.ry; blanket.scale.set(b.sx, b.sy, b.sz);
+  drawV4(s);
   const c = s.cam; camera.fov = c.fov || 30; camera.updateProjectionMatrix();
   camera.position.set(c.x, c.y, c.z); camera.lookAt(c.tx, c.ty, c.tz);
   renderer.render(scene, camera);
@@ -201,7 +300,7 @@ window.draw = function (s) {
 };
 // position à l'écran (pixels 1080x1920) du centre de la tête d'un personnage, pour le flou / zoom de la photo
 window.headScreen = function (who) {
-  const ch = { her, him, friend, other }[who]; const v = new THREE.Vector3();
+  const ch = { her, him, friend, other, beau }[who]; const v = new THREE.Vector3();
   ch.userData.head.getWorldPosition(v); v.project(camera);
   return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
 };

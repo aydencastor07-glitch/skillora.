@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const pc=document.createElement('canvas');pc.width=1080;pc.height=1920;const px=pc.getContext('2d');
   window.frame=function(t,subs){const st=window.frameState(t);const gl=document.querySelector('canvas');
   if(st.screen){window.draw(Object.assign({cam:st.cam},st.screen.photo||{}));px.drawImage(gl,0,0);const hp=window.headScreen('him');window.drawScreen(cx,st.screen,pc,hp);}
-  else{window.draw(st);cx.drawImage(gl,0,0);}
+  else{window.draw(st);cx.drawImage(gl,0,0);if(st.bulles)window.drawBulles(cx,window.foulePositions(),st.bulles,t);}
   if(subs)window.drawSubs(cx,t);return cv.toDataURL('image/jpeg',0.92).split(',')[1];};
   document.fonts.load('900 70px SubFont').then(()=>{window.go=true});</script></body></html>`;
   const hp = path.join(dir, '_page.html'); fs.writeFileSync(hp, html);

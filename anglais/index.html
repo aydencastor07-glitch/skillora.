@@ -163,8 +163,23 @@ let NAT = null, audioEnCours = null;
 function chargerVoix() { NAT = null; if (R.voix === 'telephone') return; fetch(`audio/${R.voix}/index.json`).then(r => r.json()).then(j => { NAT = j; }).catch(() => {}); }
 const motPropre = t => t.replace(/[^A-Za-z' -]/g, '').replace(/^'+|'+$/g, '').toLowerCase();
 function fichier(txt, lent) { if (!NAT) return null; const f = lent ? NAT.l[motPropre(txt)] : NAT.n[txt]; return f ? `audio/${R.voix}/${f}` : null; }
-function dire(txt, lent) {
-  const url = fichier(txt, lent);
+// voix en ligne (Google, via /api/voix) pour les phrases inventées par l'IA ; mémorisée pour ne pas la refaire
+const SONS = new Map(); let enLigneOK = true;
+function urlEnLigne(txt) {
+  if (!enLigneOK || R.voix === 'telephone' || R.voixIA === 'telephone') return Promise.resolve(null);
+  if (SONS.has(txt)) return SONS.get(txt);
+  const p = fetch('/api/voix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: txt }) })
+    .then(r => { if (r.status === 503 || r.status === 502) enLigneOK = false; return r.ok ? r.blob() : null; })
+    .then(b => b ? URL.createObjectURL(b) : null).catch(() => null);
+  p.then(u => { if (!u) SONS.delete(txt); }); SONS.set(txt, p); return p;
+}
+async function dire(txt, lent) {
+  let url = fichier(txt, lent);
+  if (!url && !lent && txt.length > 1) url = await urlEnLigne(txt);
+  if (stopSeance && !url) return;
+  return jouer(url, txt, lent);
+}
+function jouer(url, txt, lent) {
   if (url) return new Promise(res => {
     let fait = false; const fin = () => { if (!fait) { fait = true; clearInterval(iv); coachParle = false; audioAnalyse = null; res(); } };
     const a = new Audio(url); audioEnCours = a; a.playbackRate = lent ? 1 : R.vitesse / 0.95;
@@ -312,8 +327,8 @@ function reglages() {
   <p style="color:var(--dim);margin-top:16px;font-size:14px">Pour l’installer : menu ⋮ de Chrome → « Ajouter à l’écran d’accueil ».</p>`, true);
   $('#pf').onclick = () => profil(reglages);
   const vt = $('#vt'); const lv = voixAnglaises();
-  vt.innerHTML = '<option value="">Automatique</option>' + lv.map(x => `<option value="${x.voiceURI.replace(/"/g, '')}">${x.name.replace(/</g, '')}${!x.localService ? ' (en ligne)' : ''}</option>`).join('');
-  vt.value = R.voixTel || ''; vt.onchange = e => { R.voixTel = e.target.value; store.set('reglages', R); choisirVoix(); stopSeance = false; dire('Hi! I am your coach. How was your day?'); };
+  vt.innerHTML = '<option value="">Voix naturelle Google</option>' + lv.map(x => `<option value="${x.voiceURI.replace(/"/g, '')}">${x.name.replace(/</g, '')}${!x.localService ? ' (en ligne)' : ''}</option>`).join('');
+  vt.value = R.voixIA === 'telephone' ? (R.voixTel || '') : ''; vt.onchange = e => { R.voixTel = e.target.value; R.voixIA = e.target.value ? 'telephone' : 'google'; enLigneOK = true; store.set('reglages', R); choisirVoix(); stopSeance = false; dire('Hi! I am your coach. How was your day?'); };
   $('#vx').value = R.voix; $('#vx').onchange = e => { R.voix = e.target.value; store.set('reglages', R); chargerVoix(); choisirVoix(); };
   $('#vit').value = String(R.vitesse); $('#fr').checked = R.fr;
   $('#vit').onchange = e => { R.vitesse = +e.target.value; store.set('reglages', R); };
@@ -463,6 +478,7 @@ async function tourIA(userText) {
   }
   texteEtat = 'coach ia';
   if (stopSeance || !$('#iaEn')) return;
+  urlEnLigne(j.reply); if (j.corrected && !j.correct) urlEnLigne(j.corrected);   // on prépare la voix tout de suite
   if (userText) IA.hist.push({ role: 'user', content: userText });
   IA.hist.push({ role: 'assistant', content: j.reply }); IA.dernier = j;
   if (userText && !j.correct && j.corrected) {
@@ -508,7 +524,7 @@ async function demander(dansSeance, apres) {
   if (ferme) return;
   if (!en) { m.querySelector('#ar').textContent = 'Pas de connexion, réessaie.'; return; }
   en = en.charAt(0).toUpperCase() + en.slice(1); if (!/[.!?]$/.test(en)) en += /^(what|where|when|why|how|who|can|could|do|does|did|is|are|will|would)\b/i.test(en) ? '?' : '.';
-  m.querySelector('#ar').textContent = en;
+  m.querySelector('#ar').textContent = en; urlEnLigne(en);
   if (astuce) m.querySelector('#aq').innerHTML += `<div style="margin-top:10px;font-size:14px;color:var(--dim)">💡 ${astuce}</div>`;
   if (!mes.some(p => p[0] === en)) { mes.push([en, q]); store.set('mes', mes); }        // gardée dans « Mes phrases »
   m.querySelector('#ab').innerHTML = `<button class="btn" id="aoui">OUI, JE RÉPÈTE</button><button class="btn" id="anon" style="border-color:var(--line);color:var(--dim)">NON</button>`;

@@ -173,8 +173,20 @@ function urlEnLigne(txt) {
     .then(b => b ? URL.createObjectURL(b) : null).catch(() => null);
   p.then(u => { if (!u) SONS.delete(txt); }); SONS.set(txt, p); return p;
 }
+// mot seul prononcé lentement : voix Google (bien plus juste que les fichiers préparés), sinon fichier préparé
+const MOTS = new Map();
+function urlMot(txt) {
+  const m = motPropre(txt); if (!m || !enLigneOK || R.voix === 'telephone') return Promise.resolve(null);
+  if (MOTS.has(m)) return MOTS.get(m);
+  const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 6000);
+  const p = fetch('/api/voix?mot=' + encodeURIComponent(m), { signal: ctl.signal }).then(r => r.ok ? r.blob() : null)
+    .then(b => b && b.size > 500 ? URL.createObjectURL(b) : null).catch(() => null).finally(() => clearTimeout(to));
+  p.then(u => { if (!u) MOTS.delete(m); }); MOTS.set(m, p); return p;
+}
 async function dire(txt, lent) {
-  let url = fichier(txt, lent);
+  let url = null;
+  if (lent && !/\s/.test(txt.trim())) url = await urlMot(txt);
+  if (!url) url = fichier(txt, lent);
   if (!url && !lent && txt.length > 1) url = await urlEnLigne(txt);
   if (stopSeance && !url) return;
   return jouer(url, txt, lent);
@@ -212,6 +224,24 @@ function mots(txt) {
   return out;
 }
 
+// ================= COMPARAISON SOUPLE (Chrome entend mal les accents) =================
+// mots qui se prononcent pareil : Chrome écrit l'un ou l'autre au hasard
+const HOMO = [['to', 'too', 'two'], ['for', 'four', 'fore'], ['there', 'their'], ['your', 'yore'], ['know', 'no'], ['right', 'write'], ['here', 'hear'], ['buy', 'by', 'bye'],
+  ['one', 'won'], ['eight', 'ate'], ['son', 'sun'], ['meet', 'meat'], ['week', 'weak'], ['wear', 'where'], ['hour', 'our'], ['new', 'knew'], ['see', 'sea'], ['would', 'wood'],
+  ['okay', 'ok', 'k'], ['mr', 'mister'], ['mrs', 'misses'], ['i', 'eye', 'hi'], ['a', 'uh'], ['an', 'and'], ['is', 'his'], ['be', 'bee'], ['so', 'sew'], ['flour', 'flower'], ['tea', 'tee'], ['red', 'read'], ['night', 'knight'], ['not', 'knot'], ['whole', 'hole'], ['weight', 'wait'], ['way', 'weigh']];
+const HM = new Map(); HOMO.forEach(g => g.forEach(w => { if (!HM.has(w)) HM.set(w, new Set()); g.forEach(x => HM.get(w).add(x)); }));
+function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+const sans = w => w.replace(/'/g, '').replace(/(.)\1+/g, '$1');
+// pareil = même mot, homophone, ou une seule lettre de différence sur un mot de 5 lettres et plus (pluriel, accent…)
+function pareil(h, t) {
+  if (h === t || t === '*') return true; if (!h || !t) return false;
+  if (HM.has(t) && HM.get(t).has(h)) return true;
+  if (sans(h) === sans(t)) return true;
+  if (t.length >= 5 && h[0] === t[0] && lev(h, t) <= 1) return true;
+  if (t.length >= 8 && h[0] === t[0] && lev(h, t) <= 2) return true;
+  return false;
+}
+
 // ================= ÉCOUTE EN DIRECT + CORRECTION IMMÉDIATE =================
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, ecoute = false, stopSeance = false, S = null;
@@ -219,17 +249,18 @@ function verifier(H, fini) {
   const T = S.T; let i = 0, j = 0; const libres = [];
   while (i < T.length && j < H.length) {
     if (T[i] === '*') {
-      const suite = T[i + 1]; let k = j; while (k < H.length && H[k] !== suite && k - j < 4) k++;
+      const suite = T[i + 1]; let k = j; while (k < H.length && !pareil(H[k], suite) && k - j < 4) k++;
       if (suite !== undefined && k === H.length && !fini) return { i, j, attente: true, libres };
       if (k === j) return { i, j, err: { type: 'manque_libre' } };
       libres.push(H.slice(j, k).join(' ')); j = k; i++; continue;
     }
-    if (H[j] === T[i]) { i++; j++; continue; }
-    if (j < H.length - 1 || fini) {
-      if (T[i + 1] && H[j] === T[i + 1]) return { i, j, err: { type: 'oubli', attendu: T[i] } };
-      return { i, j, err: { type: 'faux', dit: H[j], attendu: T[i] } };
-    }
-    return { i, j, attente: true, libres };
+    if (pareil(H[j], T[i])) { i++; j++; continue; }
+    // les derniers mots entendus « en direct » changent souvent : on attend que Chrome soit sûr
+    if (!fini && j >= H.length - 2) return { i, j, attente: true, libres };
+    // petit mot parasite entendu en trop (« uh », « the »…) : on l'ignore si la suite colle
+    if (H[j].length <= 3 && H[j + 1] !== undefined && pareil(H[j + 1], T[i])) { j++; continue; }
+    if (T[i + 1] && pareil(H[j], T[i + 1])) return { i, j, err: { type: 'oubli', attendu: T[i] } };
+    return { i, j, err: { type: 'faux', dit: H[j], attendu: T[i] } };
   }
   if (i >= T.length) return { i, j, fini: true, libres };
   if (fini) return { i, j, err: { type: 'incomplet', attendu: T[i] === '*' ? '…' : T[i] } };
@@ -241,21 +272,34 @@ function demarrer() {
   if (ecoute) return;
   silence(); clearTimeout(pend);
   let deja = '', courant = '';                 // deja = ce qui a été dit avant une coupure de Chrome
-  rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+  rec = new SR(); rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 5;
   rec.onresult = e => {
     if (!ecoute) return;
     clearTimeout(pend); clearTimeout(rienTimer); dernierRes = performance.now(); texteEtat = '';
-    courant = ''; for (let k = 0; k < e.results.length; k++) courant += e.results[k][0].transcript + ' ';
-    const txt = (deja + ' ' + courant).trim();
+    // Chrome propose jusqu'à 5 versions de ce qu'il a entendu : on prend celle qui colle le mieux
     const fini = e.results[e.results.length - 1].isFinal;
-    $('#oui').innerHTML = '<b>' + txt + '</b>';
+    const versions = [];
+    const res = Array.from(e.results);
+    for (let k = 0; k < res.length; k++) for (let a = 0; a < Math.min(5, res[k].length); a++) {
+      if (a > 0 && k < res.length - 2) continue;      // les variantes ne comptent que pour la fin
+      const t = res.map((x, q) => (q === k ? x[a] : x[0]).transcript).join(' ');
+      versions.push((deja + ' ' + t).trim());
+    }
+    if (!versions.length) return;
+    courant = res.map(x => x[0].transcript).join(' ');
+    let txt = versions[0], best = null;
     if (S.mode === 'mot') {                       // il attend que tu répètes UN mot
+      const bon = versions.find(v => mots(v).some(h => pareil(h, S.mot)));
+      $('#oui').innerHTML = '<b>' + (bon || txt) + '</b>';
+      if (bon) { arreter(); motOk(); return; }
       const H = mots(txt);
-      if (H.includes(S.mot)) { arreter(); motOk(); }
-      else if ((fini && H.length) || H.length >= 3) { arreter(); motKo(txt.trim()); }
+      if (fini && H.length) { clearTimeout(pend); pend = setTimeout(() => { if (ecoute) { arreter(); motKo(txt.trim()); } }, 700); }
+      else if (H.length >= 4) { arreter(); motKo(txt.trim()); }
       return;
     }
-    const r = verifier(mots(txt), fini); marquer(r.i);
+    for (const v of versions) { const r = verifier(mots(v), fini); const sc = (r.fini ? 1000 : 0) + (r.err ? 0 : 500) + r.i; if (!best || sc > best.sc) best = { r, sc, v }; }
+    txt = best.v; const r = best.r; marquer(r.i);
+    $('#oui').innerHTML = '<b>' + txt + '</b>';
     const T = S.T;
     if (r.err && (r.err.type === 'incomplet' || r.err.type === 'manque_libre')) {
       // simple pause : on attend 2,5 s de silence avant de dire que la phrase est incomplète
@@ -395,7 +439,7 @@ async function corriger(r) {
   stats.err++; S.erreurs++; marquer(r.i, r.i); etat('ko', 'stop'); if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
   const e = r.err, E = S.E;
   if (e.type === 'faux' || e.type === 'oubli') {
-    const w = e.attendu; S.mot = w; S.essais = 0;
+    const w = e.attendu; S.mot = w; S.essais = 0; urlMot(w);
     $('#fixT').innerHTML = (e.type === 'faux' ? `Tu as dit <s>« ${e.dit} »</s> → c'est <b>« ${w} »</b>` : `Tu as oublié <b>« ${w} »</b>`) + `<div class="rep">Répète : <span>${w}</span></div>`;
     $('#fix').style.display = 'block';
     await direSuite('Wait.', e.type === 'faux' ? 'Say:' : 'You forgot:', [w, true], 'Repeat after me:', [w, true]);

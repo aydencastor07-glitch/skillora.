@@ -266,13 +266,14 @@ function accueil() {
   ecran(`<div class="hello"><h2>${salut}</h2><p>Parle. Je t’arrête à la moindre erreur.</p></div>
   <div class="alerte" id="alerte">Ouvre ce site dans <b>Google Chrome</b> pour que je puisse t’entendre.</div>
   <div class="tiles">
+    <button class="tile big" id="tIA" style="border-color:rgba(52,245,164,.6);box-shadow:0 0 30px rgba(52,245,164,.12) inset"><span class="k" style="color:var(--ok)">COACH IA</span><b>Discussion libre</b><small>Parle de ta vie, il te répond et corrige chaque phrase.</small></button>
     <button class="tile big" id="tLive"><span class="k">LIVE COACH</span><b>Conversation en direct</b><small>Je te pose une question, tu réponds, je corrige.</small></button>
     <button class="tile" id="tLec"><span class="k">PHRASES</span><b>Leçons</b><small>110 phrases du quotidien</small></button>
     <button class="tile big" id="tAsk" style="border-color:rgba(255,184,77,.55)"><span class="k" style="color:#ffb84d">DEMANDER</span><b>Comment on dit… ?</b><small>Dis-le en français, je te donne l’anglais et on le répète.</small></button>
     <button class="tile" id="tMes"><span class="k">PERSO</span><b>Mes phrases</b><small>${mes.length} phrase${mes.length > 1 ? 's' : ''}</small></button>
   </div>`);
   if (!SR) $('#alerte').style.display = 'block';
-  $('#tLive').onclick = listeConvos; $('#tLec').onclick = listeLecons; $('#tMes').onclick = ecranMes; $('#tAsk').onclick = () => demander(false);
+  $('#tLive').onclick = listeConvos; $('#tIA').onclick = ecranIA; $('#tLec').onclick = listeLecons; $('#tMes').onclick = ecranMes; $('#tAsk').onclick = () => demander(false);
 }
 function barre(n, tot) { return `<div class="prog"><i style="width:${100 * Math.min(n, tot) / tot}%"></i></div>`; }
 function listeConvos() {
@@ -321,8 +322,8 @@ function profil(apres) {
 }
 
 // ================= SÉANCE =================
-let etapes = [], idx = 0, idSeance = '', stats = { ok: 0, err: 0 };
-function seance(id, liste) { quitter(); idSeance = id; etapes = liste; const p = prog[id] || 0; idx = p >= liste.length ? 0 : p; stats = { ok: 0, err: 0 }; stopSeance = false; etape(); }
+let etapes = [], idx = 0, idSeance = '', stats = { ok: 0, err: 0 }, apresSeance = null;
+function seance(id, liste, apres) { quitter(); apresSeance = apres || null; idSeance = id; etapes = liste; const p = prog[id] || 0; idx = p >= liste.length ? 0 : p; stats = { ok: 0, err: 0 }; stopSeance = false; etape(); }
 let PROFIL = store.get('profil', {});
 const CHAMPS = [['name', 'Ton prénom', 'ex : Kevin'], ['country', 'Ton pays (en anglais)', 'ex : Haiti, France, Canada'], ['city', 'Ta ville', 'ex : Paris, Montreal'], ['job', 'Ton métier (en anglais)', 'ex : driver, cook, student'], ['hobby', 'Ce que tu aimes faire (en anglais)', 'ex : play football, watch movies'], ['travel', 'Où tu veux voyager', 'ex : New York, London']];
 // « {country} » -> valeur du profil (souple à l'écoute : les noms propres sont mal reconnus) ; sinon « ___ » (réponse libre)
@@ -337,7 +338,7 @@ function motsAffiches(txt) { return decoupe(txt); }
 const modele = E => decoupe(E.you).map(w => w.libre && !w.perso ? 'something' + w.brut.slice(3) : w.brut).join(' ');
 async function etape() {
   if (stopSeance) return;
-  if (idx >= etapes.length) return finSeance();
+  if (idx >= etapes.length) { if (apresSeance) { const f = apresSeance; apresSeance = null; return f(); } return finSeance(); }
   const E = etapes[idx]; const aff = decoupe(E.you); S = { E, T: aff.flatMap(w => w.n), aff, erreurs: 0, mode: 'phrase' };
   ecran(`<div class="coach">${E.ai ? `<div class="en">“${E.ai}”</div>${R.fr && E.fr ? `<div class="fr">${E.fr}</div>` : ''}` : ''}</div>
   <div class="cible" id="cible">${S.aff.map((w, k) => `<span class="w ${w.perso ? 'perso' : w.libre ? 'free' : ''}" data-k="${k}">${w.libre && !w.perso ? 'ta réponse' + w.brut.slice(3) : w.brut}</span>`).join('')}</div>
@@ -413,6 +414,59 @@ function finSeance() {
 }
 
 chargerVoix();
+// ================= COACH IA (discussion libre, Claude Haiku via /api/coach) =================
+async function appelIA(corps) {
+  const r = await fetch('/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({ erreur: 'reseau' })); if (!r.ok || j.erreur) throw j; return j;
+}
+const IA = { hist: [], dernier: null };
+function vueIA() {
+  ecran(`<h3 style="color:var(--ok)">COACH IA</h3>
+  <div class="coach"><div class="en" id="iaEn">…</div>${R.fr ? '<div class="fr" id="iaFr"></div>' : ''}</div>
+  <div class="oui" id="oui"></div>
+  <div class="fix" id="iaFix"><div class="l1" id="iaFixT"></div></div>
+  <div class="bar"><button class="rond main" id="mic">🎤</button></div>
+  <button class="ask" id="ask">💬 Comment on dit… ?</button>`, true);
+  $('#mic').onclick = () => { if (!ecoute) ecouterIA(); };
+  $('#ask').onclick = () => demander(false, repriseIA);
+}
+function ecranIA() { quitter(); stopSeance = false; IA.hist = []; IA.dernier = null; vueIA(); tourIA(''); }
+function montrerReponse(j) { $('#iaEn').textContent = j.reply; const f = $('#iaFr'); if (f) f.textContent = j.reply_fr || ''; }
+async function repriseIA() {                         // retour au coach après un exercice ou « Comment on dit »
+  quitter(); stopSeance = false; vueIA();
+  if (!IA.dernier) return tourIA('');
+  montrerReponse(IA.dernier); await direSuite('Let us continue.', IA.dernier.reply); if (!stopSeance) ecouterIA();
+}
+async function ecouterIA() {
+  const t = await ecouterUneFois('en-US', x => { const o = $('#oui'); if (o) o.innerHTML = '<b>' + x + '</b>'; });
+  if (stopSeance || !$('#iaEn')) return;
+  if (!t) { $('#oui').innerHTML = 'Je n’ai rien entendu. Appuie sur 🎤 et parle.'; return; }
+  tourIA(t);
+}
+async function tourIA(userText) {
+  texteEtat = 'réfléchit…'; $('#iaFix').style.display = 'none';
+  let j;
+  try { j = await appelIA({ mode: 'parler', history: IA.hist, userText }); }
+  catch (e) {
+    const msg = e && (e.erreur === 'cle_manquante' || e.erreur === 'cle_invalide') ? 'Le coach IA n’est pas encore activé : la clé Anthropic manque dans Vercel.' : e && e.erreur === 'requete' ? 'Le coach IA ne répond pas (crédit épuisé ?).' : 'Problème de connexion. Réessaie.';
+    $('#iaEn').textContent = ''; $('#oui').innerHTML = msg; texteEtat = 'hors ligne'; return;
+  }
+  if (stopSeance || !$('#iaEn')) return;
+  if (userText) IA.hist.push({ role: 'user', content: userText });
+  IA.hist.push({ role: 'assistant', content: j.reply }); IA.dernier = j;
+  if (userText && !j.correct && j.corrected) {
+    stats.err++; etat('ko', 'à corriger');
+    $('#iaFixT').innerHTML = `Tu as dit <s>« ${userText} »</s><br>→ <b>« ${j.corrected} »</b>${j.explication_fr ? `<div style="margin-top:8px;color:#bfe9ff;font-size:14px">${j.explication_fr}</div>` : ''}`;
+    $('#iaFix').style.display = 'block';
+    await direSuite('Not quite.', 'Say:', j.corrected);
+    if (stopSeance) return;
+    return seance('ia', [{ you: j.corrected, yfr: j.explication_fr }], repriseIA);   // on répète la bonne phrase, puis on continue
+  }
+  if (userText) etat('ok', 'correct');
+  montrerReponse(j); await direSuite(j.reply);
+  if (!stopSeance && $('#iaEn')) ecouterIA();
+}
+
 // ================= « COMMENT ON DIT … ? » =================
 // tu parles en français -> traduction (MyMemory, gratuit) -> il te la dit -> « Do you want to repeat it? » -> oui -> on la travaille
 const nettoieQ = t => t.replace(/^\s*(alors\s+)?(comment\s+(est-ce\s+qu[’']on|est-ce\s+que\s+je|on|je\s+peux|je\s+pourrais|tu|dois-je|est-ce\s+qu[’']il\s+faut)\s+(dit|dire|dis|dirait)|comment\s+dit-on|comment\s+dire)\s*(en\s+anglais)?\s*[:,]?\s*/i, '').replace(/\s*(en\s+anglais)\s*\??\s*$/i, '').replace(/\?$/, '').trim();
@@ -422,11 +476,11 @@ function ecouterUneFois(lang, live) {
     const r = new SR(); r.lang = lang; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1; let fin = '';
     r.onresult = e => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; fin = t; dernierRes = performance.now(); live && live(t); };
     r.onspeechstart = () => { userParle = true; }; r.onspeechend = () => { userParle = false; };
-    r.onend = () => { ecoute = false; userParle = false; res(fin.trim()); }; r.onerror = () => {};
-    ecoute = true; r.start();
+    r.onend = () => { ecoute = false; userParle = false; majBtn(); res(fin.trim()); }; r.onerror = () => {};
+    ecoute = true; r.start(); majBtn();
   });
 }
-async function demander(dansSeance) {
+async function demander(dansSeance, apres) {
   const avant = stopSeance; arreter(); silence(); stopSeance = false;
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="boite"><div class="k">COMMENT ON DIT… ?</div><div class="q" id="aq">Dis en français ce que tu veux dire</div><div class="r" id="ar"></div><div class="btns" id="ab"><button class="btn" id="ax">FERMER</button></div></div>`;
@@ -437,19 +491,21 @@ async function demander(dansSeance) {
   const fr = await ecouterUneFois('fr-FR', t => { m.querySelector('#aq').textContent = '« ' + t + ' »'; }); if (ferme) return;
   if (!fr) { m.querySelector('#aq').textContent = 'Je n’ai rien entendu. Ferme et réessaie.'; return; }
   const q = nettoieQ(fr) || fr; m.querySelector('#aq').textContent = '« ' + q + ' »'; m.querySelector('#ar').textContent = '…';
-  let en = '';
-  try { const j = await (await fetch('https://api.mymemory.translated.net/get?langpair=fr|en&q=' + encodeURIComponent(q))).json(); en = (j.responseData && j.responseData.translatedText || '').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim(); } catch (e) {}
+  let en = '', astuce = '';
+  try { const j = await appelIA({ mode: 'traduire', text: q }); en = (j.en || '').trim(); astuce = j.explication_fr || ''; } catch (e) {}
+  if (!en) try { const j = await (await fetch('https://api.mymemory.translated.net/get?langpair=fr|en&q=' + encodeURIComponent(q))).json(); en = (j.responseData && j.responseData.translatedText || '').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim(); } catch (e) {}
   if (ferme) return;
   if (!en) { m.querySelector('#ar').textContent = 'Pas de connexion, réessaie.'; return; }
   en = en.charAt(0).toUpperCase() + en.slice(1); if (!/[.!?]$/.test(en)) en += /^(what|where|when|why|how|who|can|could|do|does|did|is|are|will|would)\b/i.test(en) ? '?' : '.';
   m.querySelector('#ar').textContent = en;
+  if (astuce) m.querySelector('#aq').innerHTML += `<div style="margin-top:10px;font-size:14px;color:var(--dim)">💡 ${astuce}</div>`;
   if (!mes.some(p => p[0] === en)) { mes.push([en, q]); store.set('mes', mes); }        // gardée dans « Mes phrases »
   m.querySelector('#ab').innerHTML = `<button class="btn" id="aoui">OUI, JE RÉPÈTE</button><button class="btn" id="anon" style="border-color:var(--line);color:var(--dim)">NON</button>`;
   const pratiquer = () => {
     fermer(); const pas = { you: en, yfr: q };
-    if (dansSeance && etapes.length) { etapes.splice(idx, 0, pas); stopSeance = false; etape(); } else seance('demande', [pas]);
+    if (apres) seance('demande', [pas], apres); else if (dansSeance && etapes.length) { etapes.splice(idx, 0, pas); stopSeance = false; etape(); } else seance('demande', [pas]);
   };
-  const non = () => { fermer(); if (dansSeance) { stopSeance = false; etape(); } };
+  const non = () => { fermer(); if (apres) apres(); else if (dansSeance) { stopSeance = false; etape(); } };
   m.querySelector('#aoui').onclick = pratiquer; m.querySelector('#anon').onclick = non;
   await direSuite('You say:', en, 'Do you want to repeat it?'); if (ferme) return;
   const rep = (await ecouterUneFois('en-US')).toLowerCase(); if (ferme) return;

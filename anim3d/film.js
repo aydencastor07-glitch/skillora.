@@ -8,7 +8,7 @@ function lerpObj(a, b, t) { const o = {}; for (const k in a) o[k] = (typeof a[k]
 function blink(t, seed) { const p = 3.1 + seed * 0.7; const ph = (t + seed * 1.3) % p; return ph < 0.12; }
 
 // ---------- animations des personnages ----------
-const SEED = { her: 0.3, him: 1.7, other: 2.9, friend: 4.1 };
+const SEED = { her: 0.3, him: 1.7, other: 2.9, friend: 4.1, beau: 5.3, p0: 6.1, p1: 7.4, p2: 8.2 };
 function inWord(t) { for (const w of window.FILM.words) { if (t >= w.start && t < w.end) return w; if (w.start > t) break; } return null; }
 function animate(p, who, t, tl, sh) {
   const sd = SEED[who]; const n = (k) => Math.sin(t * k + sd * 3.1);
@@ -46,8 +46,9 @@ window.frameState = function (t) {
   // caméra : de cam vers cam2 (léger travelling), sinon petit zoom avant automatique
   const c1 = sh.cam, c2 = sh.cam2 || Object.assign({}, c1, { z: L(c1.z, c1.tz, 0.07), y: c1.y });
   const cam = lerpObj(c1, c2, ease(u));
-  const st = { cam, dream: !!sh.dream };
-  for (const who of ['her', 'him', 'other', 'friend']) {
+  const st = { cam, dream: !!sh.dream, t, vide: sh.vide, socle: sh.socle, foule: sh.foule };
+  if (sh.bulles) { const [a0, a1] = sh.bulles; st.bulles = Math.max(0, Math.min(1, ((t - t0) - a0) / Math.max(0.01, a1 - a0))); }
+  for (const who of ['her', 'him', 'other', 'friend', 'beau', 'p0', 'p1', 'p2']) {
     let p = sh[who]; if (!p) continue;
     // animations à l'intérieur du plan : who+'To' = état final, entre aT et bT secondes après le début du plan
     if (sh[who + 'To']) { const a = sh.aT || 0, b = sh.bT || 1; const k = ease(((t - t0) - a) / (b - a)); p = lerpObj(Object.assign({}, p, { face: null }), Object.assign({}, sh[who + 'To'], { face: null }), k); p.face = k < 0.5 ? (sh[who].face || {}) : (sh[who + 'To'].face || sh[who].face || {}); }

@@ -183,11 +183,56 @@ function place(ch, p) {
   });
 }
 
+// ---------- V3 : beau gosse, potes avec sodas, foule de clones, sol neutre, socle ----------
+const solVide = box(60, 0.1, 60, mat('#e9efe9'), 0, -0.05, 0); solVide.visible = false; scene.add(solVide);
+const socle = cyl(0.8, 0.85, 0.12, mat('#f6f6f3'), 64); socle.position.y = 0.06; socle.visible = false; scene.add(socle);
+function tenir(ch, col) {
+  const c = cyl(0.09, 0.07, 0.26, mat(col)); c.position.set(0, -0.72, 0.12); ch.userData.arms[1].add(c);
+  const l = cyl(0.093, 0.093, 0.07, mat('#ffffff')); l.position.set(0, -0.7, 0.12); ch.userData.arms[1].add(l);
+}
+const beau = makeChar({ skin: '#d7a07a', hair: '#1e1714', hairSide: '#2a201b', top: '#f4f4f4', pants: '#3b4252', cut: 'fade' });
+beau.userData.head.add(box(0.52, 0.2, 0.34, mat('#d7a07a'), 0, -0.29, 0.1, 0.07));   // mâchoire carrée
+scene.add(beau);
+const potes = [
+  makeChar({ skin: '#f1c7a8', hair: '#c46a2b', top: '#e8dcc4', pants: '#556070', fringe: true }),
+  makeChar({ skin: '#a8714f', hair: '#1b1410', top: '#5b8fd6', pants: '#3a3f4a', fringe: true }),
+  makeChar({ skin: '#f3d0b4', hair: '#8a6a4a', top: '#9aa3ad', pants: '#4a4a52', fringe: true }),
+];
+potes.forEach(p => { tenir(p, '#d94141'); scene.add(p); });
+let foule = null;
+function creerFoule() {
+  foule = new THREE.Group(); scene.add(foule);
+  const modele = makeChar(HIM_STYLES[window.HIM_STYLE || 'v1']); place(modele, { sit: false }); setFace(modele, { mouth: 'smile' });
+  modele.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  for (let r = 0; r < 12; r++) for (let c = -7; c <= 7; c++) {
+    const x = c * 1.1 + (r % 2) * 0.55, z = 5 - r * 1.0;
+    if (Math.hypot(x, z) < 1.35) continue;                 // place au centre pour elle
+    const k = modele.clone(true); k.position.set(x + Math.sin(r * 7 + c) * 0.08, 0.35, z); k.rotation.y = Math.atan2(-x, -z) * 0.75;
+    k.userData = { ph: r * 1.7 + c * 0.9 }; foule.add(k);
+  }
+}
+window.foulePositions = function () {       // positions écran des bulles « Abendessen? » au-dessus des têtes
+  if (!foule || !foule.visible) return [];
+  const v = new THREE.Vector3(), out = [];
+  foule.children.forEach((k, i) => {
+    v.set(k.position.x, k.position.y + 2.72, k.position.z); const d = v.distanceTo(camera.position); v.project(camera);
+    if (v.z < 1 && v.x > -1.1 && v.x < 1.1 && v.y > -1.1 && v.y < 1.1) out.push({ x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, d, i });
+  });
+  return out.sort((a, b) => b.d - a.d);
+};
+
 const BG = { room: '#d99878', dream: '#8e6aa8' };
 window.draw = function (s) {
   // s: {cam:{x,y,z,tx,ty,tz,fov}, her:{...pose, face}, him:{...}, other:{...}, dream:bool, blanket:{x,y,z,show,ry,draped}}
   const dream = !!s.dream;
-  room.visible = !dream; scene.background = C(dream ? BG.dream : BG.room);
+  const vide = s.vide || null;
+  room.visible = !dream && !vide; scene.background = C(vide ? vide.bg : dream ? BG.dream : BG.room);
+  solVide.visible = !!vide; if (vide) solVide.material.color.set(vide.sol || '#e9efe9');
+  socle.visible = !!s.socle;
+  if (s.foule && !foule) creerFoule();
+  if (foule) { foule.visible = !!s.foule; if (s.foule) foule.children.forEach(k => { k.position.y = 0.35 + 0.025 * Math.abs(Math.sin((s.t || 0) * 3 + k.userData.ph)); }); }
+  place(beau, Object.assign({ show: false }, s.beau || {})); setFace(beau, (s.beau || {}).face || {});
+  potes.forEach((p, i) => { const q = s['p' + i]; place(p, Object.assign({ show: false }, q || {})); setFace(p, (q || {}).face || {}); });
   place(her, s.her || {}); setFace(her, (s.her || {}).face || {});
   place(him, s.him || {}); setFace(him, (s.him || {}).face || {});
   place(other, Object.assign({ show: false }, s.other || {}));
@@ -201,7 +246,7 @@ window.draw = function (s) {
 };
 // position à l'écran (pixels 1080x1920) du centre de la tête d'un personnage, pour le flou / zoom de la photo
 window.headScreen = function (who) {
-  const ch = { her, him, friend, other }[who]; const v = new THREE.Vector3();
+  const ch = { her, him, friend, other, beau }[who]; const v = new THREE.Vector3();
   ch.userData.head.getWorldPosition(v); v.project(camera);
   return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
 };

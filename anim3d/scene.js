@@ -13,7 +13,7 @@ const C = (h) => new THREE.Color(h);
 const mat = (h) => new THREE.MeshStandardMaterial({ color: C(h), roughness: 0.95, metalness: 0 });
 const BLACK = mat('#1c1c1c');
 
-scene.add(new THREE.HemisphereLight(0xfff4ea, 0x8a7a80, 1.55));
+const hemi = new THREE.HemisphereLight(0xfff4ea, 0x8a7a80, 1.55); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.35);
 sun.position.set(2.5, 6, 6); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6;
@@ -274,12 +274,72 @@ function drawV4(s) {
   const b = Object.assign({ x: 0.5, y: 0.95, z: -0.05, show: true }, s.bol || {}); bol.visible = b.show; bol.position.set(b.x, b.y, b.z);
   chale.visible = !!(s.her && s.her.chale);
 }
+
+// ---------- V5 : camping de nuit (herbe, feu de camp, 2 tentes, ordinateur, sapins, étoiles, pluie, sac de couchage) ----------
+const camp = new THREE.Group(); camp.visible = false; scene.add(camp);
+camp.add(box(60, 0.1, 60, mat('#2f4a32'), 0, -0.05, 0));
+// rondin où ils sont assis
+{ const r = cyl(0.27, 0.27, 2.6, mat('#6b4a33')); r.rotation.z = Math.PI / 2; r.position.set(0, 0.33, -0.5); camp.add(r);
+  for (const x of [-1.3, 1.3]) { const b = cyl(0.27, 0.27, 0.02, mat('#c9a27a')); b.rotation.z = Math.PI / 2; b.position.set(x, 0.33, -0.5); camp.add(b); } }
+// feu de camp
+const feu = new THREE.Group(); feu.position.set(1.9, 0, 0.9); camp.add(feu);
+for (let i = 0; i < 6; i++) { const p = sph(0.13, mat('#8d8d8d'), 16); const a = i / 6 * Math.PI * 2; p.position.set(Math.cos(a) * 0.48, 0.06, Math.sin(a) * 0.48); feu.add(p); }
+for (const a of [0.4, -0.4, 1.57]) { const b = cyl(0.07, 0.07, 0.8, mat('#5a3a26')); b.rotation.z = Math.PI / 2; b.rotation.y = a; b.position.y = 0.1; feu.add(b); }
+const flammes = [];
+for (const [c, r, h, y] of [['#ff6a1a', 0.3, 0.8, 0.45], ['#ffb12a', 0.2, 0.6, 0.38], ['#fff07a', 0.11, 0.38, 0.3]]) {
+  const f = new THREE.Mesh(new THREE.ConeGeometry(r, h, 16), new THREE.MeshBasicMaterial({ color: C(c), transparent: true, opacity: 0.92 })); f.position.y = y; feu.add(f); flammes.push(f); }
+const lumFeu = new THREE.PointLight(0xff8a3a, 3.2, 9, 1.4); lumFeu.position.set(1.9, 0.9, 0.9); camp.add(lumFeu);
+// ordinateur posé sur une caisse devant eux (écran tourné vers eux)
+{ const c = box(0.9, 0.5, 0.6, mat('#8a6a48'), 0, 0.25, 0.75); camp.add(c);
+  camp.add(box(0.6, 0.03, 0.42, mat('#c9ccd2'), 0, 0.52, 0.75));
+  const e = box(0.6, 0.4, 0.03, mat('#c9ccd2'), 0, 0.73, 0.56); e.rotation.x = -0.25; camp.add(e);
+  const ecr = box(0.54, 0.34, 0.01, new THREE.MeshBasicMaterial({ color: 0x9ec3ff }), 0, 0.73, 0.54); ecr.rotation.x = -0.25; camp.add(ecr); }
+const lumEcran = new THREE.PointLight(0x9ec3ff, 1.2, 2.5, 1.5); lumEcran.position.set(0, 0.9, 0.35); camp.add(lumEcran);
+// tentes : prisme triangulaire + porte sombre
+function tente(col, x, z, ry) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; camp.add(g);
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 2.4, 3, 1), mat(col));
+  t.rotation.set(0, 0, 0); t.geometry.rotateX(Math.PI / 2); t.geometry.rotateZ(Math.PI); t.position.y = 0.675; t.castShadow = t.receiveShadow = true; g.add(t);
+  const porte = new THREE.Mesh(new THREE.CircleGeometry(0.62, 3), mat('#1a1410')); porte.rotation.z = Math.PI / 2; porte.position.set(0, 0.58, 1.21); g.add(porte);
+  g.userData.porte = porte; return g;
+}
+const tenteElle = tente('#e8743b', -2.7, -2.6, 0.35), tenteLui = tente('#3f7fd1', 3.0, -2.7, -0.35);
+// sapins + étoiles
+for (const [x, z, k] of [[-5, -6, 1.2], [-2, -8, 1.5], [1.5, -7.5, 1.3], [5, -6.5, 1.4], [7, -4, 1.1], [-7, -3.5, 1.2], [8.5, -8, 1.6], [-8.5, -8.5, 1.5]]) {
+  const tr = cyl(0.15 * k, 0.18 * k, 0.8 * k, mat('#4a3324')); tr.position.set(x, 0.4 * k, z); camp.add(tr);
+  for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry((1.1 - i * 0.25) * k, 1.4 * k, 20), mat('#1f3d2a')); c.position.set(x, (1.2 + i * 0.7) * k, z); c.castShadow = true; camp.add(c); } }
+{ const n = 260, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, e = 0.12 + Math.random() * 1.2; pos.set([Math.cos(a) * 40 * Math.cos(e), 40 * Math.sin(e), Math.sin(a) * 40 * Math.cos(e) - 10], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  camp.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12 }))); }
+// pluie
+const pluie = new THREE.Group(); pluie.visible = false; scene.add(pluie);
+{ const n = 900, pos = new Float32Array(n * 6); for (let i = 0; i < n; i++) { const x = (Math.random() - 0.5) * 14, y = Math.random() * 8, z = (Math.random() - 0.5) * 12 - 1; pos.set([x, y, z, x - 0.02, y - 0.35, z], i * 6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xb8d4ff, transparent: true, opacity: 0.55 })); pluie.add(l); }
+// sac de couchage roulé
+const sac = new THREE.Group(); sac.visible = false; scene.add(sac);
+{ const c = cyl(0.22, 0.22, 0.75, mat('#5d9b4f')); c.rotation.z = Math.PI / 2; sac.add(c);
+  for (const x of [-0.2, 0.2]) { const b = cyl(0.225, 0.225, 0.05, mat('#2b2b2b')); b.rotation.z = Math.PI / 2; b.position.x = x; sac.add(b); } }
+function drawV5(s) {
+  const on = !!s.camp && !s.dream && !s.vide; camp.visible = on;
+  if (s.camp) { hemi.intensity = s.dream ? 1.55 : 0.75; hemi.color.set(s.dream ? 0xfff4ea : 0x9fb3ff); sun.intensity = s.dream ? 1.35 : 0.35; }
+  else { hemi.intensity = 1.55; hemi.color.set(0xfff4ea); sun.intensity = 1.35; }
+  if (!on) { pluie.visible = false; sac.visible = false; return; }
+  scene.background = C(s.regen ? '#121a2c' : '#0f1a33');
+  const t = s.t || 0;
+  flammes.forEach((f, i) => { const k = 1 + 0.18 * Math.sin(t * (9 + i * 3)) + 0.08 * Math.sin(t * 23 + i); f.scale.set(1 + 0.08 * Math.sin(t * 11 + i), k, 1); f.rotation.y = t * (1 + i); });
+  lumFeu.intensity = (s.regen ? 1.6 : 3.2) * (1 + 0.15 * Math.sin(t * 13) + 0.1 * Math.sin(t * 29));
+  flammes.forEach(f => f.visible = !s.feuEteint);
+  pluie.visible = !!s.regen; if (s.regen) pluie.position.y = -((t * 9) % 4);
+  tenteLui.userData.porte.material.color.set(s.tenteLumiere ? '#ffcf7a' : '#1a1410');
+  const b = Object.assign({ x: 0, y: 0, z: 0, show: false, ry: 0 }, s.sac || {}); sac.visible = b.show; sac.position.set(b.x, b.y, b.z); sac.rotation.y = b.ry;
+}
 const BG = { room: '#d99878', dream: '#8e6aa8' };
 window.draw = function (s) {
   // s: {cam:{x,y,z,tx,ty,tz,fov}, her:{...pose, face}, him:{...}, other:{...}, dream:bool, blanket:{x,y,z,show,ry,draped}}
   const dream = !!s.dream;
   const vide = s.vide || null;
-  room.visible = !dream && !vide; scene.background = C(vide ? vide.bg : dream ? BG.dream : BG.room);
+  room.visible = !dream && !vide && !s.camp; scene.background = C(vide ? vide.bg : dream ? BG.dream : BG.room);
   solVide.visible = !!vide; if (vide) solVide.material.color.set(vide.sol || '#e9efe9');
   socle.visible = !!s.socle;
   if (s.foule && !foule) creerFoule();
@@ -292,7 +352,7 @@ window.draw = function (s) {
   place(friend, Object.assign({ show: false }, s.friend || {})); setFace(friend, (s.friend || {}).face || {});
   const b = Object.assign({ x: 0, y: 0.8, z: -0.45, ry: 0, show: true, sx: 1, sy: 1, sz: 1 }, s.blanket || {});
   blanket.visible = b.show && !dream; blanket.position.set(b.x, b.y, b.z); blanket.rotation.y = b.ry; blanket.scale.set(b.sx, b.sy, b.sz);
-  drawV4(s);
+  drawV4(s); drawV5(s);
   const c = s.cam; camera.fov = c.fov || 30; camera.updateProjectionMatrix();
   camera.position.set(c.x, c.y, c.z); camera.lookAt(c.tx, c.ty, c.tz);
   renderer.render(scene, camera);

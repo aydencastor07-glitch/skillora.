@@ -51,11 +51,11 @@ window.frameState = function (t) {
   // caméra : de cam vers cam2 (léger travelling), sinon petit zoom avant automatique
   const c1 = sh.cam, c2 = sh.cam2 || Object.assign({}, c1, { z: L(c1.z, c1.tz, 0.07), y: c1.y });
   const cam = lerpObj(c1, c2, ease(u));
-  const st = { cam, dream: !!sh.dream, t, vide: sh.vide, socle: sh.socle, foule: sh.foule, v4: sh.v4, porte: sh.porte || 0 };
+  const st = { cam, dream: !!sh.dream, t, vide: sh.vide, socle: sh.socle, foule: sh.foule, v4: sh.v4, porte: sh.porte || 0, camp: sh.camp, regen: sh.regen, tenteLumiere: sh.tenteLumiere };
   // V4 : lumière du porche qui s'allume / s'éteint à un instant précis, porte qui s'ouvre, clés et bol qui se déplacent
   st.licht = sh.licht ?? 1; if (sh.lichtAt) { const [s0, v0] = sh.lichtAt; if (t - t0 >= s0) st.licht = v0; }
   if (sh.porteTo != null) { const [a, b, v] = sh.porteTo; st.porte = L(sh.porte || 0, v, ease(((t - t0) - a) / (b - a))); }
-  for (const o of ['cles', 'bol']) { let v = sh[o]; if (v && sh[o + 'To']) { const [a, b] = sh[o + 'T'] || [sh.aT || 0, sh.bT || 1]; v = lerpObj(v, sh[o + 'To'], ease(((t - t0) - a) / (b - a))); } st[o] = v; }
+  for (const o of ['cles', 'bol', 'sac']) { let v = sh[o]; if (v && sh[o + 'To']) { const [a, b] = sh[o + 'T'] || [sh.aT || 0, sh.bT || 1]; v = lerpObj(v, sh[o + 'To'], ease(((t - t0) - a) / (b - a))); } st[o] = v; }
   if (sh.bulles) { const [a0, a1] = sh.bulles; st.bulles = Math.max(0, Math.min(1, ((t - t0) - a0) / Math.max(0.01, a1 - a0))); }
   for (const who of ['her', 'him', 'other', 'friend', 'beau', 'p0', 'p1', 'p2']) {
     let p = sh[who]; if (!p) continue;

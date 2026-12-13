@@ -48,3 +48,8 @@
 
 ## Vidéos ZetaStory (Roblox)
 - La musique de fond doit bien s'entendre (retour : « on n'entend presque pas »). Ne jamais baisser la musique avec un simple volume fixe : `roblox_zetastory/tools/compose_zeta.py` règle la musique à un niveau fixe (`MUS_LUFS`, -21 LUFS par défaut, voix ≈ -14). Avant de livrer, vérifier le niveau de la musique dans la vidéo finale.
+
+## Compte allemand animation 3D couple (`anim3d/`) : ce qui marche
+- V5 « Camping » (hook de V1 « Traum » + nouveau corps, ~40 s, décor qui change, personnages qui bougent tout le temps, rêve, pluie) : >1500 vues en une nuit, commentaires, partages, sauvegardes. → GARDER CE STYLE.
+- Flops : V2 « Story » et V3 « Raum » (≈1 min+, sujets pas assez captivants, 4 % de rétention).
+- Règles : ≈35-40 s, accroche immédiate (situation absurde « toi » + lui), conflit drôle et exagéré, rebondissement à la fin ; plans courts (≈1,5 s), caméra qui bouge, décors variés ; voix Emily (eleven_v4, voice_id I592VybgtSQDGgm2P1db) via le connecteur ElevenLabs, répliques de l'homme rendues un peu graves (rubberband pitch 0.8).

@@ -30,7 +30,7 @@ WIDE = dict(x=0.0, y=1.7, z=5.0, tx=0.15, ty=1.05, tz=-0.3, fov=36)
 P(0, dict(cam=WIDE, cam2=dict(WIDE, z=3.6, y=1.5), her=her(**DORT), him=him(face=HAPPY, tilt=0.05)))
 P(0, dict(cam=cuP(0, LY, -0.5, 1.0, dy=-0.05), cam2=cuP(0, LY, -0.5, 0.85, dy=-0.05), her=her(**DORT), him=him(face=HAPPY, turn=0.05)), k=3)
 # S1 « Zwanzig Minuten später wachst du auf. » : ses yeux s'ouvrent d'un coup
-P(1, dict(cam=cuP(HX, LY, -0.5, 0.6, side=0.1), cam2=cuP(HX, LY, -0.5, 0.48), her=her(**DORT), herFaceAt=[[rel(1, 5), dict(eyes='open', brow=0.1)]], him=him(face=HAPPY)))
+P(1, dict(cam=cuP(HX + 0.2, LY, -0.5, 0.8, side=0.15), cam2=cuP(HX + 0.2, LY, -0.5, 0.66, side=0.1), her=her(**DORT), herFaceAt=[[rel(1, 5), dict(eyes='open', brow=0.1)]], him=him(face=HAPPY)))
 # S2 « Du hasst ihn so verdammt sehr. » : elle se redresse, regard noir ; lui rit devant le film
 P(2, dict(cam=dict(x=-0.1, y=1.55, z=3.0, tx=0, ty=1.25, tz=-0.5, fov=32), cam2=dict(x=0, y=1.55, z=2.5, tx=0, ty=1.3, tz=-0.5, fov=32),
           her=her(turn=0.45, face=ANGRY), herAnim='tremble', him=him(face=HAPPY, turn=-0.05), himAnim='nod'))
@@ -77,11 +77,11 @@ P(14, dict(regen=True, cam=dict(x=3.2, y=1.3, z=0.2, tx=3.0, ty=1.15, tz=-1.6, f
 P(15, dict(regen=True, cam=dict(x=1.4, y=1.8, z=2.2, tx=2.7, ty=1.0, tz=-2.2, fov=38), him=debout(2.3, -0.75, ry=0.6, face=HAPPY), himTo=debout(3.0, -2.2, ry=2.8, face=HAPPY), aT=0.1, bT=0.8, himAnim='walk',
            her=dict(show=False), tenteLumiere=True))
 # S16 « Er hat nichts getan. » : tous les deux assis à l'entrée de la tente
-INT = dict(x=3.0, y=1.45, z=1.3, tx=3.0, ty=1.15, tz=-1.9, fov=34)
-P(16, dict(regen=True, cam=INT, cam2=dict(INT, z=0.0), her=dict(x=2.68, y=GY, z=-1.9, ry=-0.35, face=dict(brow=0.15)), him=dict(x=3.32, y=GY, z=-1.85, ry=-0.35, face=dict(brow=-0.2)), himAnim='shrug', tenteLumiere=True))
+INT = dict(x=2.7, y=1.5, z=2.4, tx=2.95, ty=1.15, tz=-1.3, fov=34)
+P(16, dict(regen=True, cam=INT, cam2=dict(INT, z=0.0), her=dict(x=2.62, y=GY, z=-1.15, ry=-0.3, face=dict(brow=0.15)), him=dict(x=3.3, y=GY, z=-1.05, ry=-0.3, face=dict(brow=-0.2)), himAnim='shrug', tenteLumiere=True))
 # S17 « Er hat Angst vor deinem nächsten Traum. » : elle dort sur lui ; lui, yeux grands ouverts, terrorisé
-P(17, dict(regen=True, cam=cuP(3.04, GY, -1.88, 0.95, side=0.05, dy=-0.05), cam2=cuP(3.04, GY, -1.88, 0.78, dy=-0.05),
-           her=dict(x=2.74, y=GY, z=-1.9, ry=-0.35, lean=-0.1, tilt=-0.22, turn=0.2, face=dict(eyes='closed')), him=dict(x=3.32, y=GY, z=-1.85, ry=-0.35, face=dict(brow=-0.35, browY=0.05, mouth='frown')),
+P(17, dict(regen=True, cam=cuP(2.98, GY, -1.1, 1.25, side=-0.3, dy=-0.05), cam2=cuP(2.98, GY, -1.1, 1.05, side=-0.25, dy=-0.05),
+           her=dict(x=2.68, y=GY, z=-1.15, ry=-0.3, lean=-0.1, tilt=-0.22, turn=0.2, face=dict(eyes='closed')), him=dict(x=3.3, y=GY, z=-1.05, ry=-0.3, face=dict(brow=-0.35, browY=0.05, mouth='frown')),
            himAnim='tremble', tenteLumiere=True))
 
 shots = []

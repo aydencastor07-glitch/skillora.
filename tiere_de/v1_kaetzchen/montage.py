@@ -6,13 +6,22 @@ W, H = 1080, 1920
 # (début voix DE, fin voix DE, début dans la source)
 SEG = [(0.0, 6.52, 0.0), (6.52, 9.96, 6.5), (9.96, 14.76, 13.0), (14.76, 19.78, 18.2), (19.78, 24.04, 23.2),
        (24.04, 30.44, 27.3), (30.44, 33.36, 41.1), (33.36, 36.76, 46.2), (36.76, 39.75, 52.3)]
-# effacement des sous-titres d'origine (coordonnées source 576x1024) : interpolation + flou, bords adoucis
-EFF = "delogo=x=100:y=732:w=376:h=72,split[a][b];[b]crop=420:110:78:712,boxblur=14:2,format=yuva420p,geq=lum='p(X,Y)':a='255*min(1,min(min(X,W-X),min(Y,H-Y))/18)'[bl];[a][bl]overlay=78:712"
+# effacement des sous-titres d'origine, mot par mot, à la taille exacte de chaque mot (source 720x1280) :
+# un rectangle par mot (largeur ≈ 24 px par lettre), actif seulement pendant que ce mot est affiché ; delogo reconstruit l'image (jamais de noir)
+src_w = [x for x in json.load(open('ref_transcription_en.json'))['words'] if x['type'] == 'word']
+filtres = []
+for k, x in enumerate(src_w):
+    a0 = max(0, x['start'] - 0.06); a1 = (src_w[k + 1]['start'] if k + 1 < len(src_w) else x['end'] + 1.0) + 0.06
+    lw = int(24 * len(x['text']) + 26); lx = max(1, 360 - lw // 2)
+    filtres.append(f"delogo=x={lx}:y=932:w={min(lw, 717 - lx)}:h=60:enable='between(t,{a0:.2f},{a1:.2f})'")
+open('_efface.txt', 'w').write(',\n'.join(filtres))
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', SRC, '-an', '-filter_complex_script', '_efface.txt',
+                '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '_propre.mp4'], check=True)
 parts = []
 for i, (a, b, s) in enumerate(SEG):
     out = f'_seg{i}.mp4'
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', f'{b - a:.3f}', '-i', SRC, '-an',
-                    '-filter_complex', f'[0]{EFF},scale={W}:{H}:flags=lanczos,setsar=1,fps=30[v]', '-map', '[v]',
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(s), '-t', f'{b - a:.3f}', '-i', '_propre.mp4', '-an',
+                    '-vf', f'scale={W}:{H}:flags=lanczos,setsar=1,fps=30',
                     '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', out], check=True)
     parts.append(out)
 open('_liste.txt', 'w').write(''.join(f"file '{p}'\n" for p in parts))

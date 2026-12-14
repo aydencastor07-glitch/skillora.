@@ -86,6 +86,10 @@ P(25, dict(lampe=0, cam=dict(x=0.6, y=2.4, z=4.6, tx=1.2, ty=0.9, tz=1.4, fov=40
            villa=dict(x=1.2, y=0, z=1.4, ry=-0.25, k=1.55, show=True), him=dict(x=1.05, y=-0.6, z=1.05, ry=-0.25, face=SAD), himAnim='sad',
            her=her(x=-0.3, lean=-0.12, tilt=-0.3, face=dict(eyes='closed'))))
 
+# S26 « Und du? » : elle regarde la caméra ; S27 « Würdest du ihn noch lieben, wenn er ein Wurm wäre? » : elle en ver regarde la caméra
+P(26, dict(lampe=1, cam=cuP(HX, BY, BZ, 0.95), cam2=cuP(HX, BY, BZ, 0.8), her=her(turn=0, face=dict(brow=0.2, mouth='smirk', eyes='half')), talk=['her', 0], him=him(face=dict(eyes='closed'))))
+P(27, dict(dream=True, cam=dict(x=0.0, y=1.3, z=4.4, tx=0.1, ty=0.6, tz=0, fov=34), cam2=dict(x=-0.15, y=1.0, z=2.9, tx=-0.15, ty=0.75, tz=0, fov=34), ver=dict(x=0, y=0, z=0, ry=0.15, show=True), her=dict(show=False), him=dict(show=False)))
+
 shots = []
 for i, k, sh in cuts:
     sh = copy.deepcopy(sh); sh['t'] = 0.0 if (i == 0 and k == 0) else round(T(i, k), 3)

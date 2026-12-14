@@ -334,12 +334,72 @@ function drawV5(s) {
   tenteLui.userData.porte.material.color.set(s.tenteLumiere ? '#ffcf7a' : '#1a1410');
   const b = Object.assign({ x: 0, y: 0, z: 0, show: false, ry: 0 }, s.sac || {}); sac.visible = b.show; sac.position.set(b.x, b.y, b.z); sac.rotation.y = b.ry;
 }
+
+// ---------- V6 : chambre de nuit (lit, lampe de chevet, fenêtre + lune) ; imaginaire : elle en ver, villa-carton, oiseau ----------
+const chambre = new THREE.Group(); chambre.visible = false; scene.add(chambre);
+chambre.add(box(14, 8, 0.1, mat('#5b6b9a'), 0, 3, -1.6));            // mur bleu nuit
+chambre.add(box(14, 0.1, 10, mat('#4a4058'), 0, -0.05, 2));          // sol
+{ const f = new THREE.Group(); f.position.set(2.5, 2.6, -1.52); chambre.add(f);
+  f.add(box(1.5, 1.7, 0.06, mat('#e8e2d6'))); f.add(box(1.3, 1.5, 0.07, new THREE.MeshBasicMaterial({ color: 0x182447 }), 0, 0, 0.01));
+  const lune = new THREE.Mesh(new THREE.CircleGeometry(0.2, 32), new THREE.MeshBasicMaterial({ color: 0xfff3c4 })); lune.position.set(0.3, 0.35, 0.06); f.add(lune);
+  f.add(box(0.05, 1.5, 0.08, mat('#e8e2d6'), 0, 0, 0.02)); f.add(box(1.3, 0.05, 0.08, mat('#e8e2d6'), 0, 0, 0.02)); }
+// lit
+{ chambre.add(box(3.0, 1.5, 0.2, mat('#7a5136'), 0, 0.75, -1.4, 0.06));       // tête de lit
+  chambre.add(box(3.0, 0.4, 2.6, mat('#7a5136'), 0, 0.2, -0.15, 0.05));        // cadre
+  chambre.add(box(2.85, 0.32, 2.5, mat('#f4f1ea'), 0, 0.55, -0.15, 0.08));     // matelas
+  for (const x of [-0.7, 0.7]) chambre.add(box(1.0, 0.25, 0.5, mat('#ffffff'), x, 0.82, -1.05, 0.1)); }
+const couette = box(2.9, 0.22, 1.7, mat('#7fa7d9'), 0, 0.78, 0.35, 0.1); chambre.add(couette);
+// table de nuit + lampe
+{ chambre.add(box(0.7, 0.7, 0.6, mat('#8a6446'), -2.0, 0.35, -1.05, 0.04)); chambre.add(cyl(0.08, 0.12, 0.4, mat('#d9c7a5')).translateX(-2.0).translateY(0.9).translateZ(-1.05)); }
+const abatJour = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 0.32, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3e3c0, side: THREE.DoubleSide, emissive: 0x000000 }));
+abatJour.position.set(-2.0, 1.25, -1.05); chambre.add(abatJour);
+const lampe = new THREE.PointLight(0xffd59a, 0, 6, 1.4); lampe.position.set(-1.9, 1.35, -0.7); chambre.add(lampe);
+// elle en ver (imaginaire)
+const ver = new THREE.Group(); ver.visible = false; scene.add(ver);
+{ const rose = mat('#f29bb8');
+  for (let i = 0; i < 6; i++) { const b = sph(0.34 - i * 0.03, rose); b.position.set(0.42 * i + 0.1, 0.32 - i * 0.02, 0); b.scale.set(1, 0.9, 0.9); ver.add(b); }
+  const tete = new THREE.Group(); tete.position.set(-0.3, 0.75, 0); ver.add(tete); ver.userData.tete = tete;
+  tete.add(sph(0.44, rose)); const bun = sph(0.16, mat('#5a3b2b')); bun.position.set(0, 0.45, -0.08); tete.add(bun);
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.42), mat('#5a3b2b')); cap.rotation.x = -0.6; tete.add(cap);
+  for (const sx of [-1, 1]) { const e = sph(0.055, BLACK, 20); e.scale.set(1, 1.25, 0.5); e.position.set(sx * 0.15, 0.03, 0.42); tete.add(e);
+    const br = box(0.14, 0.03, 0.03, BLACK, sx * 0.15, 0.17, 0.41); br.rotation.z = -sx * 0.25; tete.add(br); }
+  const bo = new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.013, 8, 20), BLACK); bo.position.set(0, -0.15, 0.43); tete.add(bo);
+  const terre = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat('#5b3a22')); terre.position.set(-0.6, 0, 0.75); terre.scale.set(1, 0.6, 1); ver.add(terre); ver.userData.terre = terre; }
+// villa en carton (imaginaire) : carton ouvert, petit lit, piscine, télé, nom sur la porte
+const villa = new THREE.Group(); villa.visible = false; scene.add(villa);
+{ const k = mat('#c8935a'), kd = mat('#b07c45');
+  villa.add(box(2.4, 0.06, 1.6, kd, 0, 0.03, 0)); villa.add(box(2.4, 0.9, 0.06, k, 0, 0.45, -0.8)); villa.add(box(0.06, 0.9, 1.6, k, -1.2, 0.45, 0)); villa.add(box(0.06, 0.9, 1.6, k, 1.2, 0.45, 0));
+  villa.add(box(0.85, 0.9, 0.06, k, -0.78, 0.45, 0.8)); villa.add(box(0.85, 0.9, 0.06, k, 0.78, 0.45, 0.8));
+  const porte = box(0.7, 0.75, 0.03, mat('#8a5a2e'), 0, 0.38, 0.82); villa.add(porte);
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const g = cv.getContext('2d'); g.fillStyle = '#fff6e0'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#c2185b'; g.font = 'bold 64px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((window.UI && window.UI.name ? window.UI.name : 'Lena').replace(/^./, c => c.toUpperCase()) + ' ♥', 128, 50);
+  const nom = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.23), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) })); nom.position.set(0, 0.58, 0.84); villa.add(nom);
+  villa.add(box(0.6, 0.08, 0.38, mat('#ffffff'), -0.65, 0.1, -0.35, 0.02)); villa.add(box(0.6, 0.06, 0.26, mat('#e86a8f'), -0.65, 0.15, -0.3, 0.02));
+  villa.add(box(0.7, 0.07, 0.5, mat('#e8e8e8'), 0.55, 0.06, -0.25)); villa.add(box(0.62, 0.02, 0.42, new THREE.MeshBasicMaterial({ color: 0x4fc3f7 }), 0.55, 0.1, -0.25));
+  villa.add(box(0.36, 0.25, 0.05, mat('#222222'), 0.6, 0.45, -0.74)); villa.add(box(0.3, 0.19, 0.01, new THREE.MeshBasicMaterial({ color: 0x7fd3ff }), 0.6, 0.45, -0.71)); }
+// oiseau (imaginaire)
+const oiseau = new THREE.Group(); oiseau.visible = false; scene.add(oiseau);
+{ const m = mat('#3c3c46'); const c = sph(0.55, m); c.scale.set(1, 0.9, 1.1); oiseau.add(c);
+  const t = sph(0.33, m); t.position.set(0, 0.55, 0.35); oiseau.add(t);
+  const bec = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.32, 16), mat('#f2a33a')); bec.rotation.x = Math.PI / 2; bec.position.set(0, 0.55, 0.75); oiseau.add(bec);
+  for (const sx of [-1, 1]) { const e = sph(0.07, mat('#ffffff'), 16); e.position.set(sx * 0.13, 0.66, 0.62); oiseau.add(e); const p = sph(0.035, BLACK, 12); p.position.set(sx * 0.13, 0.66, 0.68); oiseau.add(p);
+    const br = box(0.16, 0.04, 0.03, BLACK, sx * 0.12, 0.8, 0.62); br.rotation.z = sx * 0.4; oiseau.add(br);
+    const aile = sph(0.35, m); aile.scale.set(0.3, 0.8, 1); aile.position.set(sx * 0.55, 0.05, 0); oiseau.add(aile); oiseau.userData['aile' + sx] = aile;
+    const p2 = cyl(0.03, 0.03, 0.45, mat('#f2a33a')); p2.position.set(sx * 0.2, -0.65, 0); oiseau.add(p2); } }
+function drawV6(s) {
+  const on = !!s.chambre && !s.dream && !s.vide && !s.camp; chambre.visible = on;
+  if (on) { scene.background = C('#26304f'); const l = s.lampe ?? 0; lampe.intensity = 2.6 * l; abatJour.material.emissive.set(l > 0.5 ? 0xffc870 : 0x000000);
+    hemi.intensity = 0.7 + 0.85 * l; sun.intensity = 0.35 + 0.8 * l; couette.visible = s.couette !== false; }
+  const pos = (o, q) => { const v = Object.assign({ x: 0, y: 0, z: 0, ry: 0, k: 1, show: false }, q || {}); o.visible = v.show; o.position.set(v.x, v.y, v.z); o.rotation.y = v.ry; o.scale.setScalar(v.k); return v; };
+  const vv = pos(ver, s.ver); ver.userData.terre.visible = !!vv.terre; if (vv.show) { const t = s.t || 0; ver.children.forEach((b, i) => { if (i < 6) b.position.y = 0.32 - i * 0.02 + 0.05 * Math.sin(t * 6 - i * 0.9); }); ver.userData.tete.rotation.z = 0.12 * Math.sin((s.t || 0) * 3); }
+  pos(villa, s.villa);
+  const ov = pos(oiseau, s.oiseau); if (ov.show) { const t = s.t || 0; oiseau.userData['aile-1'].rotation.z = 0.6 * Math.sin(t * 18); oiseau.userData['aile1'].rotation.z = -0.6 * Math.sin(t * 18); oiseau.position.y = ov.y + 0.15 * Math.sin(t * 5); }
+}
 const BG = { room: '#d99878', dream: '#8e6aa8' };
 window.draw = function (s) {
   // s: {cam:{x,y,z,tx,ty,tz,fov}, her:{...pose, face}, him:{...}, other:{...}, dream:bool, blanket:{x,y,z,show,ry,draped}}
   const dream = !!s.dream;
   const vide = s.vide || null;
-  room.visible = !dream && !vide && !s.camp; scene.background = C(vide ? vide.bg : dream ? BG.dream : BG.room);
+  room.visible = !dream && !vide && !s.camp && !s.chambre; scene.background = C(vide ? vide.bg : dream ? BG.dream : BG.room);
   solVide.visible = !!vide; if (vide) solVide.material.color.set(vide.sol || '#e9efe9');
   socle.visible = !!s.socle;
   if (s.foule && !foule) creerFoule();
@@ -352,7 +412,7 @@ window.draw = function (s) {
   place(friend, Object.assign({ show: false }, s.friend || {})); setFace(friend, (s.friend || {}).face || {});
   const b = Object.assign({ x: 0, y: 0.8, z: -0.45, ry: 0, show: true, sx: 1, sy: 1, sz: 1 }, s.blanket || {});
   blanket.visible = b.show && !dream; blanket.position.set(b.x, b.y, b.z); blanket.rotation.y = b.ry; blanket.scale.set(b.sx, b.sy, b.sz);
-  drawV4(s); drawV5(s);
+  drawV4(s); drawV5(s); drawV6(s);
   const c = s.cam; camera.fov = c.fov || 30; camera.updateProjectionMatrix();
   camera.position.set(c.x, c.y, c.z); camera.lookAt(c.tx, c.ty, c.tz);
   renderer.render(scene, camera);

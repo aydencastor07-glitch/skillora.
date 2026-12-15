@@ -685,7 +685,7 @@
  "v6_renard": {
   "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/renard.jpg",
   "focus": [
-   0.5,
+   0.4,
    0.6
   ],
   "font": "ArchivoBlack-Regular.ttf",
@@ -727,14 +727,13 @@
   "cards": [
    {
     "k": "intro",
-    "y": 0.62,
+    "y": 0.3,
     "st": 1,
-    "d": 2.0,
-    "al": "l"
+    "d": 2.0
    },
    {
     "k": "offre",
-    "y": 0.3,
+    "y": 0.45,
     "st": 0,
     "d": 2.5,
     "off": "100",
@@ -743,26 +742,26 @@
    },
    {
     "k": "offre",
-    "y": 0.78,
+    "y": 0.76,
     "st": 2,
     "d": 2.5,
     "off": "0",
-    "al": "l"
+    "al": "r"
    },
    {
     "k": "offre",
-    "y": 0.5,
+    "y": 0.62,
     "st": 3,
     "d": 2.4,
-    "off": "30"
+    "off": "30",
+    "al": "r"
    },
    {
     "k": "offre",
-    "y": 0.36,
+    "y": 0.32,
     "st": 1,
     "d": 3.6,
     "off": "100b",
-    "al": "r",
     "how": true
    }
   ],
@@ -824,7 +823,7 @@
  "v7_herisson": {
   "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/herisson.jpg",
   "focus": [
-   0.5,
+   0.6,
    0.65
   ],
   "font": "BebasNeue-Regular.ttf",
@@ -872,7 +871,7 @@
    },
    {
     "k": "offre",
-    "y": 0.45,
+    "y": 0.42,
     "st": 0,
     "d": 2.5,
     "off": "0",
@@ -881,7 +880,7 @@
    },
    {
     "k": "offre",
-    "y": 0.82,
+    "y": 0.86,
     "st": 3,
     "d": 2.5,
     "off": "prix",
@@ -889,7 +888,7 @@
    },
    {
     "k": "offre",
-    "y": 0.28,
+    "y": 0.3,
     "st": 2,
     "d": 2.4,
     "off": "100",
@@ -898,11 +897,11 @@
    },
    {
     "k": "offre",
-    "y": 0.62,
+    "y": 0.55,
     "st": 1,
     "d": 3.6,
     "off": "100b",
-    "al": "r"
+    "al": "l"
    }
   ],
   "offers": {

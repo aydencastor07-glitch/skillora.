@@ -348,7 +348,7 @@ function accueil() {
   ecran(`<div class="hello"><h2>${salut}</h2><p>Parle. Je t’arrête à la moindre erreur.</p></div>
   <div class="alerte" id="alerte">Ouvre ce site dans <b>Google Chrome</b> pour que je puisse t’entendre.</div>
   <div class="tiles">
-    <button class="tile big" id="tIA" style="border-color:rgba(52,245,164,.6);box-shadow:0 0 30px rgba(52,245,164,.12) inset"><span class="k" style="color:var(--ok)">COACH IA</span><b>Discussion libre</b><small>Parle de ta vie, il te répond et corrige chaque phrase.</small></button>
+    <button class="tile big" id="tIA" style="border-color:rgba(52,245,164,.6);box-shadow:0 0 30px rgba(52,245,164,.12) inset"><span class="k" style="color:var(--ok)">PARLER AVEC SAM</span><b>Conversation avec un ami américain</b><small>Entre amis, rencontre, travail, voyage… Il te montre quoi dire et te corrige.</small></button>
     <button class="tile big" id="tLive"><span class="k">LIVE COACH</span><b>Conversation en direct</b><small>Je te pose une question, tu réponds, je corrige.</small></button>
     <button class="tile" id="tLec"><span class="k">PHRASES</span><b>Leçons</b><small>110 phrases du quotidien</small></button>
     <button class="tile big" id="tAsk" style="border-color:rgba(255,184,77,.55)"><span class="k" style="color:#ffb84d">DEMANDER</span><b>Comment on dit… ?</b><small>Dis-le en français, je te donne l’anglais et on le répète.</small></button>
@@ -510,7 +510,7 @@ async function appelIA(corps) {
 }
 const IA = { hist: [], dernier: null };
 function vueIA() {
-  ecran(`<h3 style="color:var(--ok)">COACH IA</h3>
+  ecran(`<h3 style="color:var(--ok)">SAM · ${(IA.titre || 'ENTRE AMIS').toUpperCase()}</h3>
   <div class="coach"><div class="en" id="iaEn">…</div>${R.fr ? '<div class="fr" id="iaFr"></div>' : ''}</div>
   <div class="oui" id="oui"></div>
   <div class="fix" id="iaFix"><div class="l1" id="iaFixT"></div></div>
@@ -519,7 +519,18 @@ function vueIA() {
   $('#mic').onclick = () => { if (!ecoute) ecouterIA(); };
   $('#ask').onclick = () => demander(false, repriseIA);
 }
-function ecranIA() { quitter(); stopSeance = false; IA.hist = []; IA.dernier = null; vueIA(); tourIA(''); }
+const THEMES = [['🤝', 'Entre amis', 'two friends chatting casually about their day, life, plans and hobbies'], ['👋', 'Rencontre', 'meeting someone new for the first time: names, where you are from, what you do, hobbies'],
+  ['💼', 'Travail', 'a friendly professional conversation at work: your job, colleagues, meetings, projects'], ['✈️', 'Voyage', 'travelling: airport, hotel, asking for directions, visiting a city'],
+  ['🍔', 'Restaurant / café', 'ordering food and drinks at a restaurant or a coffee shop, then chatting'], ['🛍️', 'Shopping', 'shopping in a store: sizes, prices, asking for help'],
+  ['❤️', 'Sortir / dating', 'a relaxed first date or hanging out: tastes, music, movies, going out'], ['🎲', 'Sujet libre', 'any topic the learner likes; ask them what they want to talk about']];
+function ecranIA() {
+  quitter(); stopSeance = false; IA.hist = []; IA.dernier = null; etat('idle', 'coach ia');
+  ecran(`<h3 style="color:var(--ok)">PARLER AVEC SAM</h3><p style="color:var(--dim);margin:6px 2px 4px">Sam est ton ami américain. Il discute avec toi, te montre quoi répondre et te corrige. Choisis un sujet :</p>
+  <div class="liste">${THEMES.map((t, k) => `<button class="row" data-k="${k}"><span class="i">${t[0]}</span><span style="flex:1"><b>${t[1]}</b></span>›</button>`).join('')}
+  <button class="row" id="thAutre"><span class="i">🎤</span><span style="flex:1"><b>Autre sujet…</b><small>Écris le sujet que tu veux</small></span>›</button></div>`, true);
+  document.querySelectorAll('.row[data-k]').forEach(b => b.onclick = () => { IA.theme = THEMES[+b.dataset.k][2]; IA.titre = THEMES[+b.dataset.k][1]; vueIA(); tourIA(''); });
+  $('#thAutre').onclick = () => { const t = prompt('De quoi veux-tu parler ? (en français ou en anglais)'); if (!t) return; IA.theme = 'the learner chose this topic: ' + t; IA.titre = t; vueIA(); tourIA(''); };
+}
 function montrerReponse(j) {
   $('#iaEn').textContent = j.reply; const f = $('#iaFr'); if (f) f.textContent = j.reply_fr || '';
   // le coach te MONTRE comment répondre : 2 réponses toutes prêtes (touche pour l'écouter)
@@ -544,7 +555,7 @@ async function ecouterIA() {
 async function tourIA(userText) {
   texteEtat = 'réfléchit…'; $('#iaFix').style.display = 'none';
   let j;
-  try { j = await appelIA({ mode: 'parler', history: IA.hist, userText }); }
+  try { j = await appelIA({ mode: 'parler', history: IA.hist, userText, theme: IA.theme || '', nom: PROFIL.name || '' }); }
   catch (e) {
     const msg = e && (e.erreur === 'cle_manquante' || e.erreur === 'cle_invalide') ? 'Le coach IA n’est pas encore activé : la clé Anthropic manque dans Vercel.' : e && e.erreur === 'requete' ? 'Le coach IA ne répond pas (crédit épuisé ?).' : 'Problème de connexion. Réessaie.';
     $('#iaEn').textContent = ''; $('#oui').innerHTML = msg; texteEtat = 'hors ligne'; return;

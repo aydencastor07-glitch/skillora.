@@ -681,5 +681,282 @@
    0.01
   ],
   "logo_h": 110
+ },
+ "v6_renard": {
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/renard.jpg",
+  "focus": [
+   0.4,
+   0.6
+  ],
+  "font": "ArchivoBlack-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 80,
+  "csz": 62,
+  "code_lbl": "Code :",
+  "styles": [
+   [
+    "#fb7701",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#111111"
+   ],
+   [
+    "#111111",
+    "#ffd84a"
+   ],
+   [
+    "#d93a2b",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#ffffff",
+   "#fb7701"
+  ],
+  "entry": "slide",
+  "sfx": "pop",
+  "seed": 91,
+  "bpm": 104,
+  "key": 52,
+  "intro": [
+   "Il t'attendait",
+   "dans le jardin…"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.3,
+    "st": 1,
+    "d": 2.0
+   },
+   {
+    "k": "offre",
+    "y": 0.45,
+    "st": 0,
+    "d": 2.5,
+    "off": "100",
+    "al": "r",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "y": 0.76,
+    "st": 2,
+    "d": 2.5,
+    "off": "0",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.62,
+    "st": 3,
+    "d": 2.4,
+    "off": "30",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.32,
+    "st": 1,
+    "d": 3.6,
+    "off": "100b",
+    "how": true
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "100b": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "acg810673"
+   ],
+   "30": [
+    [
+     "30% de réduction"
+    ],
+    "acg810673"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "acg876403"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Ouvrez l'appli Temu via cette annonce et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "disc_y": 0.105,
+  "zoom": 0.09,
+  "pan": [
+   0.01,
+   0
+  ],
+  "logo_h": 110
+ },
+ "v7_herisson": {
+  "img": "/home/user/skillora./temu/compte_acg739664/animaux/img/herisson.jpg",
+  "focus": [
+   0.6,
+   0.65
+  ],
+  "font": "BebasNeue-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 100,
+  "csz": 58,
+  "code_lbl": "CODE",
+  "styles": [
+   [
+    "#3d7a3a",
+    "#ffffff"
+   ],
+   [
+    "#ffd84a",
+    "#1b1b1b"
+   ],
+   [
+    "#ffffff",
+    "#3d7a3a"
+   ],
+   [
+    "#fb7701",
+    "#ffffff"
+   ]
+  ],
+  "how_style": [
+   "#1b1b1b",
+   "#ffd84a"
+  ],
+  "entry": "drop",
+  "sfx": "pop",
+  "seed": 37,
+  "bpm": 118,
+  "key": 60,
+  "intro": [
+   "Tout petit,",
+   "mais gros cadeaux"
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.25,
+    "st": 1,
+    "d": 2.0
+   },
+   {
+    "k": "offre",
+    "y": 0.42,
+    "st": 0,
+    "d": 2.5,
+    "off": "0",
+    "al": "l",
+    "how": true
+   },
+   {
+    "k": "offre",
+    "y": 0.86,
+    "st": 3,
+    "d": 2.5,
+    "off": "prix",
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "y": 0.3,
+    "st": 2,
+    "d": 2.4,
+    "off": "100",
+    "al": "l",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "y": 0.55,
+    "st": 1,
+    "d": 3.6,
+    "off": "100b",
+    "al": "l"
+   }
+  ],
+  "offers": {
+   "0": [
+    [
+     "Cadeaux à 0€"
+    ],
+    "acg739664",
+    "avec des commandes éligibles"
+   ],
+   "100": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "afa254243"
+   ],
+   "100b": [
+    [
+     "Lot de coupons",
+     "de 100€"
+    ],
+    "acg810673"
+   ],
+   "30": [
+    [
+     "30% de réduction"
+    ],
+    "acg810673"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "acg876403"
+   ]
+  },
+  "how": [
+   "1. Téléchargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "Réservé aux utilisateurs de l'application France.",
+   "Ouvrez l'appli Temu via cette annonce et recherchez",
+   "le code dans la barre de recherche.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "disc_y": 0.105,
+  "zoom": 0.08,
+  "pan": [
+   0,
+   -0.01
+  ],
+  "logo_h": 110
  }
 }

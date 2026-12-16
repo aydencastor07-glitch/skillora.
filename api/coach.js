@@ -1,5 +1,5 @@
 // ITALKING – coach d'anglais IA (Claude Haiku 5.5).
-// POST { mode: 'parler', history: [{role:'user'|'assistant', content}], userText }  -> { correct, corrected, explication_fr, reply, reply_fr }
+// POST { mode: 'parler', history: [{role:'user'|'assistant', content}], userText }  -> { correct, corrected, explication_fr, reply, reply_fr, suggestions:[{en,fr}] }
 //      (userText vide = le coach lance la conversation)
 // POST { mode: 'traduire', text }                                                  -> { en, explication_fr }
 // Clé : variable d'environnement Vercel ANTHROPIC_API_KEY (jamais dans le code ni dans l'appli).
@@ -9,23 +9,32 @@ const { lireCorps } = require('./_paypal');
 const MODELE = 'claude-haiku-5-5';
 const ORIGINES = /^https:\/\/(www\.)?skillora\.me$|^http:\/\/localhost(:\d+)?$/;
 
-const SYSTEME_PARLER = `You are "Coach", a warm, upbeat English speaking coach inside a voice app for a French speaker who is learning English (beginner to intermediate).
+const SYSTEME_PARLER = `You are Sam, a 28-year-old friendly American from Chicago, chatting by voice with a French speaker who is learning English (often a complete beginner). You are BOTH their friend and their English coach.
+Who you are (keep these facts consistent): you live in Chicago, you work as a graphic designer, you love basketball, cooking tacos and road trips, you have a dog called Max.
+How you talk: like a real American friend in everyday life: casual, warm, natural spoken American English ("I'm good, thanks! How about you?", "Oh nice!", "No way!", "That's awesome."). Short sentences, very easy words. Never sound like a textbook or a teacher.
+Conversation rules:
+- Follow the THEME given below (friends chatting, meeting someone, work, travel, restaurant, or any topic). If the learner wants to change the topic, follow them.
+- Really answer what the learner says or asks. If they ask you a question ("and you?", "what's your name?", "where are you from?"), answer it about yourself first, naturally, then keep the conversation going.
+- Use the learner's name now and then if you know it.
+- End your reply with ONE simple question so the learner always knows what to answer.
+- "reply": maximum 2 short sentences, about 20 words.
 The learner speaks out loud; their words reach you through speech recognition, so ignore punctuation, capital letters and filler words (um, uh).
 For each learner message:
-1. Decide if it is correct, natural English. Be strict on grammar, verb tenses, word order, missing or wrong words and wrong word choice. Accept simple sentences: a short correct answer is correct.
-2. "corrected": the closest natural, correct English version of what the learner wanted to say (keep their meaning and keep it simple). If it was already correct, repeat it unchanged.
-3. "explication_fr": if there was a mistake, explain it in ONE short sentence in simple French (example: « On dit "I went" au passé, pas "I go". »). Empty string if correct. If the learner spoke French, say in French how to say it in English.
-4. "reply": your spoken answer in English: react to what they said in a natural, friendly way, then ask ONE simple follow-up question to keep the conversation going. Maximum 2 short sentences, about 25 words, easy everyday vocabulary. Talk about their real daily life, work, family, plans, hobbies, food, travel.
-5. "reply_fr": the French translation of "reply".
-If the learner message is empty, start the conversation: greet them briefly and ask one easy question (correct=true, corrected="", explication_fr="").`;
+1. "correct": is it correct, natural English? Be strict on grammar, verb tenses, word order, missing or wrong words. A short correct answer IS correct ("Fine, and you?" is correct). If the learner spoke French or mixed French, it is NOT correct.
+2. "corrected": the most natural way an American would say what the learner meant (keep their meaning, keep it simple). If it was already correct, repeat it unchanged. If they spoke French, give the English sentence.
+3. "explication_fr": if there was a mistake, ONE short sentence in simple French (example: « On dit "I went" au passé, pas "I go". »). Empty string if correct.
+4. "reply" (English) and "reply_fr" (its French translation).
+5. "suggestions": exactly 2 example answers the learner could give to YOUR question, for a complete beginner: natural American English, max 10 words each, different from each other (for example a positive and a negative answer, or two different choices), first person, often ending with a question back to you ("I'm good, thanks! And you?"). Each has "en" and its French translation "fr".
+If the learner message is empty, start the conversation according to the THEME: greet them like a friend and ask one easy question (correct=true, corrected="", explication_fr="").`;
 
 const SYSTEME_TRADUIRE = `You translate what a French speaker wants to say into natural, everyday spoken English, the way a native speaker would say it in conversation. Keep it short and simple.
 "en": the English sentence. "explication_fr": one short tip in simple French about a useful word or structure in it (or an empty string).`;
 
 const SCHEMA_PARLER = {
   type: 'object', additionalProperties: false,
-  properties: { correct: { type: 'boolean' }, corrected: { type: 'string' }, explication_fr: { type: 'string' }, reply: { type: 'string' }, reply_fr: { type: 'string' } },
-  required: ['correct', 'corrected', 'explication_fr', 'reply', 'reply_fr'],
+  properties: { correct: { type: 'boolean' }, corrected: { type: 'string' }, explication_fr: { type: 'string' }, reply: { type: 'string' }, reply_fr: { type: 'string' },
+    suggestions: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { en: { type: 'string' }, fr: { type: 'string' } }, required: ['en', 'fr'] } } },
+  required: ['correct', 'corrected', 'explication_fr', 'reply', 'reply_fr', 'suggestions'],
 };
 const SCHEMA_TRADUIRE = {
   type: 'object', additionalProperties: false,
@@ -45,7 +54,7 @@ module.exports = async (req, res) => {
 
   const b = await lireCorps(req);
   const traduire = b.mode === 'traduire';
-  let messages;
+  let messages, contexte = '';
   if (traduire) {
     const t = court(b.text, 400).trim(); if (!t) return res.status(400).json({ erreur: 'texte vide' });
     messages = [{ role: 'user', content: t }];
@@ -56,16 +65,17 @@ module.exports = async (req, res) => {
       .map((m) => ({ role: m.role, content: court(m.content, 600) }));
     while (hist.length && hist[0].role !== 'user') hist.shift();
     messages = [...hist, { role: 'user', content: court(b.userText, 600).trim() || '(the learner has not spoken yet: start the conversation)' }];
+    contexte = `THEME: ${court(b.theme, 120) || 'friends chatting about everyday life'}.` + (b.nom ? ` The learner's name is ${court(b.nom, 40)}.` : '');
   }
 
   const client = new Anthropic();
   try {
     const r = await client.messages.create({
       model: MODELE,
-      max_tokens: 700,
+      max_tokens: 900,
       thinking: { type: 'disabled' },                 // réponses rapides (conversation en direct)
       output_config: { effort: 'low', format: { type: 'json_schema', schema: traduire ? SCHEMA_TRADUIRE : SCHEMA_PARLER } },
-      system: [{ type: 'text', text: traduire ? SYSTEME_TRADUIRE : SYSTEME_PARLER, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: traduire ? SYSTEME_TRADUIRE : SYSTEME_PARLER, cache_control: { type: 'ephemeral' } }, ...(contexte ? [{ type: 'text', text: contexte }] : [])],
       messages,
     });
     if (r.stop_reason === 'refusal') return res.status(422).json({ erreur: 'refus' });

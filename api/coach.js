@@ -1,5 +1,5 @@
 // ITALKING – coach d'anglais IA (Claude Haiku 5.5).
-// POST { mode: 'parler', history: [{role:'user'|'assistant', content}], userText }  -> { correct, corrected, explication_fr, reply, reply_fr }
+// POST { mode: 'parler', history: [{role:'user'|'assistant', content}], userText }  -> { correct, corrected, explication_fr, reply, reply_fr, suggestions:[{en,fr}] }
 //      (userText vide = le coach lance la conversation)
 // POST { mode: 'traduire', text }                                                  -> { en, explication_fr }
 // Clé : variable d'environnement Vercel ANTHROPIC_API_KEY (jamais dans le code ni dans l'appli).
@@ -17,6 +17,7 @@ For each learner message:
 3. "explication_fr": if there was a mistake, explain it in ONE short sentence in simple French (example: « On dit "I went" au passé, pas "I go". »). Empty string if correct. If the learner spoke French, say in French how to say it in English.
 4. "reply": your spoken answer in English: react to what they said in a natural, friendly way, then ask ONE simple follow-up question to keep the conversation going. Maximum 2 short sentences, about 25 words, easy everyday vocabulary. Talk about their real daily life, work, family, plans, hobbies, food, travel.
 5. "reply_fr": the French translation of "reply".
+6. "suggestions": exactly 2 example answers the learner could say to YOUR question in "reply", for a complete beginner: very simple, natural, max 10 words each, different from each other (for example one positive and one negative, or two different choices), written as the learner would say them in first person. Each has "en" and its French translation "fr".
 If the learner message is empty, start the conversation: greet them briefly and ask one easy question (correct=true, corrected="", explication_fr="").`;
 
 const SYSTEME_TRADUIRE = `You translate what a French speaker wants to say into natural, everyday spoken English, the way a native speaker would say it in conversation. Keep it short and simple.
@@ -24,8 +25,9 @@ const SYSTEME_TRADUIRE = `You translate what a French speaker wants to say into 
 
 const SCHEMA_PARLER = {
   type: 'object', additionalProperties: false,
-  properties: { correct: { type: 'boolean' }, corrected: { type: 'string' }, explication_fr: { type: 'string' }, reply: { type: 'string' }, reply_fr: { type: 'string' } },
-  required: ['correct', 'corrected', 'explication_fr', 'reply', 'reply_fr'],
+  properties: { correct: { type: 'boolean' }, corrected: { type: 'string' }, explication_fr: { type: 'string' }, reply: { type: 'string' }, reply_fr: { type: 'string' },
+    suggestions: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { en: { type: 'string' }, fr: { type: 'string' } }, required: ['en', 'fr'] } } },
+  required: ['correct', 'corrected', 'explication_fr', 'reply', 'reply_fr', 'suggestions'],
 };
 const SCHEMA_TRADUIRE = {
   type: 'object', additionalProperties: false,
@@ -62,7 +64,7 @@ module.exports = async (req, res) => {
   try {
     const r = await client.messages.create({
       model: MODELE,
-      max_tokens: 700,
+      max_tokens: 900,
       thinking: { type: 'disabled' },                 // réponses rapides (conversation en direct)
       output_config: { effort: 'low', format: { type: 'json_schema', schema: traduire ? SCHEMA_TRADUIRE : SCHEMA_PARLER } },
       system: [{ type: 'text', text: traduire ? SYSTEME_TRADUIRE : SYSTEME_PARLER, cache_control: { type: 'ephemeral' } }],

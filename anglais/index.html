@@ -89,6 +89,9 @@ select{background:#0b1a26;color:var(--t);border:1px solid var(--line);border-rad
 .intro .fr{color:#bfe9ff;font-size:16px;margin-top:6px;min-height:22px}
 .intro .heard{color:var(--warn);font-size:18px;margin-top:10px;min-height:24px;font-weight:700}
 .intro .btn{max-width:320px}
+.sug{margin:14px auto 0;max-width:460px}.sug .k{font-family:Orbitron;font-size:11px;letter-spacing:2px;color:var(--ok);text-align:center;margin-bottom:8px}
+.sug button{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid rgba(52,245,164,.45);background:rgba(52,245,164,.07);color:var(--t);font-size:18px;font-weight:700}
+.sug button small{display:block;color:#bfe9ff;font-weight:500;font-size:14px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -437,7 +440,7 @@ async function etape() {
   $('#next').onclick = () => { arreter(); silence(); idx++; etape(); };
   document.querySelectorAll('.w').forEach(el => el.onclick = () => { const w = S.aff[+el.dataset.k]; if (!w.libre || w.perso) dire(w.perso ? w.val : w.brut, true); });
   marquer(0);
-  await direSuite(E.ai || modele(E));
+  await direSuite(...(E.ai ? [E.ai, 'You can say:', modele(E), 'Your turn.'] : [modele(E)]));
   if (!stopSeance && S.E === E) demarrer();
 }
 function marquer(i, ko) {
@@ -517,11 +520,20 @@ function vueIA() {
   $('#ask').onclick = () => demander(false, repriseIA);
 }
 function ecranIA() { quitter(); stopSeance = false; IA.hist = []; IA.dernier = null; vueIA(); tourIA(''); }
-function montrerReponse(j) { $('#iaEn').textContent = j.reply; const f = $('#iaFr'); if (f) f.textContent = j.reply_fr || ''; }
+function montrerReponse(j) {
+  $('#iaEn').textContent = j.reply; const f = $('#iaFr'); if (f) f.textContent = j.reply_fr || '';
+  // le coach te MONTRE comment répondre : 2 réponses toutes prêtes (touche pour l'écouter)
+  let z = $('#iaSug'); if (!z) { z = document.createElement('div'); z.id = 'iaSug'; z.className = 'sug'; const o = $('#oui'); o.parentNode.insertBefore(z, o); }
+  const sg = (j.suggestions || []).filter(x => x && x.en).slice(0, 2);
+  z.innerHTML = sg.length ? '<div class="k">TU PEUX RÉPONDRE</div>' + sg.map((x, k) => `<button data-k="${k}">${x.en}<small>${R.fr && x.fr ? x.fr : ''}</small></button>`).join('') : '';
+  z.querySelectorAll('button').forEach(bt => bt.onclick = () => { stopSeance = false; dire(sg[+bt.dataset.k].en); });
+  sg.forEach(x => urlEnLigne(x.en));
+}
+const conseils = j => { const sg = (j.suggestions || []).filter(x => x && x.en).slice(0, 2); return sg.length ? ['You can say:', sg[0].en, ...(sg[1] ? ['Or:', sg[1].en] : []), 'Your turn.'] : []; };
 async function repriseIA() {                         // retour au coach après un exercice ou « Comment on dit »
   quitter(); stopSeance = false; vueIA();
   if (!IA.dernier) return tourIA('');
-  montrerReponse(IA.dernier); await direSuite('Let us continue.', IA.dernier.reply); if (!stopSeance) ecouterIA();
+  montrerReponse(IA.dernier); await direSuite('Let us continue.', IA.dernier.reply, ...conseils(IA.dernier)); if (!stopSeance) ecouterIA();
 }
 async function ecouterIA() {
   const t = await ecouterUneFois('en-US', x => { const o = $('#oui'); if (o) o.innerHTML = '<b>' + x + '</b>'; });
@@ -551,7 +563,7 @@ async function tourIA(userText) {
     return seance('ia', [{ you: j.corrected, yfr: j.explication_fr }], repriseIA);   // on répète la bonne phrase, puis on continue
   }
   if (userText) etat('ok', 'correct');
-  montrerReponse(j); await direSuite(j.reply);
+  montrerReponse(j); await direSuite(j.reply, ...conseils(j));
   if (!stopSeance && $('#iaEn')) ecouterIA();
 }
 

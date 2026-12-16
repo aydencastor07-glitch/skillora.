@@ -82,9 +82,17 @@ select{background:#0b1a26;color:var(--t);border:1px solid var(--line);border-rad
 .boite .r{font-size:26px;font-weight:800;margin-top:14px;color:var(--t);text-shadow:0 0 16px rgba(62,232,255,.35)}
 .boite .btns{display:flex;gap:10px;margin-top:18px}.boite .btns .btn{margin-top:0}
 .alerte{border:1px solid var(--warn);color:var(--warn);border-radius:14px;padding:12px;font-size:14px;margin:10px 0;display:none}
+.intro{position:fixed;inset:0;z-index:30;background:radial-gradient(ellipse at 50% 35%,rgba(26,163,255,.18),transparent 65%) #02070d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+.intro canvas{width:min(78vw,330px);height:min(94vw,396px)}
+.intro .nom{font-family:Orbitron;font-weight:900;letter-spacing:8px;color:var(--c);text-shadow:0 0 16px var(--c);font-size:20px;margin-top:4px}
+.intro .en{font-size:21px;font-weight:700;margin-top:14px;min-height:28px}
+.intro .fr{color:#bfe9ff;font-size:16px;margin-top:6px;min-height:22px}
+.intro .heard{color:var(--warn);font-size:18px;margin-top:10px;min-height:24px;font-weight:700}
+.intro .btn{max-width:320px}
 </style>
 </head>
 <body>
+<div class="intro" id="intro" style="display:none"><canvas id="visage" width="600" height="720"></canvas><div class="nom">ESTANIE</div><div class="en" id="inEn"></div><div class="fr" id="inFr"></div><div class="heard" id="inOui"></div><div id="inBtns"></div></div>
 <div class="top"><button class="ico" id="back" style="visibility:hidden">‹</button><div class="logo">I<b>TALKING</b></div><span class="chip" id="streak">🔥 0</span><button class="ico" id="set">⚙</button></div>
 <main>
   <canvas id="orb" width="600" height="600"></canvas>
@@ -167,8 +175,8 @@ function fichier(txt, lent) { if (!NAT) return null; const f = lent ? NAT.l[motP
 const SONS = new Map(); let enLigneOK = true;
 function urlEnLigne(txt) {
   if (!enLigneOK || R.voix === 'telephone' || R.voixIA === 'telephone') return Promise.resolve(null);
-  if (SONS.has(txt)) return SONS.get(txt);
-  const p = fetch('/api/voix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: txt }) })
+  const cle = (VOIXF ? 'f:' : '') + txt; if (SONS.has(cle)) return SONS.get(cle);
+  const p = fetch('/api/voix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(VOIXF ? { text: txt, voix: 'f' } : { text: txt }) })
     .then(r => { if (r.status === 503 || r.status === 502) enLigneOK = false; return r.ok ? r.blob() : null; })
     .then(b => b ? URL.createObjectURL(b) : null).catch(() => null);
   p.then(u => { if (!u) SONS.delete(txt); }); SONS.set(txt, p); return p;
@@ -186,7 +194,7 @@ function urlMot(txt) {
 async function dire(txt, lent) {
   let url = null;
   if (lent && !/\s/.test(txt.trim())) url = await urlMot(txt);
-  if (!url) url = fichier(txt, lent);
+  if (!url && !VOIXF) url = fichier(txt, lent);
   if (!url && !lent && txt.length > 1) url = await urlEnLigne(txt);
   if (stopSeance && !url) return;
   return jouer(url, txt, lent);
@@ -204,7 +212,8 @@ function jouer(url, txt, lent) {
   return new Promise(res => {
     if (!('speechSynthesis' in window)) return res();
     let fait = false; const fin = () => { if (!fait) { fait = true; coachParle = false; res(); } };
-    const u = new SpeechSynthesisUtterance(txt); u.lang = voix ? voix.lang : 'en-US'; if (voix) u.voice = voix; u.rate = lent ? 0.62 : R.vitesse; u.pitch = 0.95;
+    const u = new SpeechSynthesisUtterance(txt); u.lang = voix ? voix.lang : 'en-US'; if (voix) u.voice = voix;
+    if (VOIXF) { const f = voixAnglaises().find(x => /female|samantha|zira|aria|jenny|google us english/i.test(x.name)); if (f) u.voice = f; u.pitch = 1.1; } u.rate = lent ? 0.62 : R.vitesse; u.pitch = 0.95;
     u.onboundary = () => pulse(0.35); u.onstart = () => { coachParle = true; }; u.onend = u.onerror = fin;
     speechSynthesis.speak(u); setTimeout(fin, 2500 + txt.length * 140);
   });
@@ -231,6 +240,7 @@ const HOMO = [['to', 'too', 'two'], ['for', 'four', 'fore'], ['there', 'their'],
   ['okay', 'ok', 'k'], ['mr', 'mister'], ['mrs', 'misses'], ['i', 'eye', 'hi'], ['a', 'uh'], ['an', 'and'], ['is', 'his'], ['be', 'bee'], ['so', 'sew'], ['flour', 'flower'], ['tea', 'tee'], ['red', 'read'], ['night', 'knight'], ['not', 'knot'], ['whole', 'hole'], ['weight', 'wait'], ['way', 'weigh']];
 const HM = new Map(); HOMO.forEach(g => g.forEach(w => { if (!HM.has(w)) HM.set(w, new Set()); g.forEach(x => HM.get(w).add(x)); }));
 function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+const AVALES = new Set(['i', 'a', 'an', 'the', 'to', 'it', 'is', 'am', 'are', 'of', 'in', 'on', 'at', 'my', 'do', 'and', 'you', 'we', 'he', 'she', 'they']);
 const sans = w => w.replace(/'/g, '').replace(/(.)\1+/g, '$1');
 // pareil = même mot, homophone, ou une seule lettre de différence sur un mot de 5 lettres et plus (pluriel, accent…)
 function pareil(h, t) {
@@ -259,7 +269,10 @@ function verifier(H, fini) {
     if (!fini && j >= H.length - 2) return { i, j, attente: true, libres };
     // petit mot parasite entendu en trop (« uh », « the »…) : on l'ignore si la suite colle
     if (H[j].length <= 3 && H[j + 1] !== undefined && pareil(H[j + 1], T[i])) { j++; continue; }
-    if (T[i + 1] && pareil(H[j], T[i + 1])) return { i, j, err: { type: 'oubli', attendu: T[i] } };
+    if (T[i + 1] && pareil(H[j], T[i + 1])) {
+      if (AVALES.has(T[i])) { i++; continue; }        // Chrome n'a pas entendu ce petit mot : on ne te le reproche pas
+      return { i, j, err: { type: 'oubli', attendu: T[i] } };
+    }
     return { i, j, err: { type: 'faux', dit: H[j], attendu: T[i] } };
   }
   if (i >= T.length) return { i, j, fini: true, libres };
@@ -289,7 +302,8 @@ function demarrer() {
     courant = res.map(x => x[0].transcript).join(' ');
     let txt = versions[0], best = null;
     if (S.mode === 'mot') {                       // il attend que tu répètes UN mot
-      const bon = versions.find(v => mots(v).some(h => pareil(h, S.mot)));
+      const voulu = Array.isArray(S.mot) ? S.mot : [S.mot];
+      const bon = versions.find(v => { const H = mots(v); return voulu.every(t => H.some(h => pareil(h, t))); });
       $('#oui').innerHTML = '<b>' + (bon || txt) + '</b>';
       if (bon) { arreter(); motOk(); return; }
       const H = mots(txt);
@@ -303,7 +317,7 @@ function demarrer() {
     const T = S.T;
     if (r.err && (r.err.type === 'incomplet' || r.err.type === 'manque_libre')) {
       // simple pause : on attend 2,5 s de silence avant de dire que la phrase est incomplète
-      pend = setTimeout(() => { if (ecoute) { arreter(); corriger(r); } }, 2500);
+      pend = setTimeout(() => { if (ecoute) { arreter(); corriger(r); } }, 1800);
     } else if (r.err) { arreter(); corriger(r); }
     else if (r.fini && T[T.length - 1] === '*') {
       // réponse libre en fin de phrase : on laisse finir (ex. « New York ») puis on valide
@@ -439,7 +453,10 @@ async function corriger(r) {
   stats.err++; S.erreurs++; marquer(r.i, r.i); etat('ko', 'stop'); if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
   const e = r.err, E = S.E;
   if (e.type === 'faux' || e.type === 'oubli') {
-    const w = e.attendu; S.mot = w; S.essais = 0; urlMot(w);
+    // le mot à répéter est EXACTEMENT le mot affiché en rouge (même index), jamais un autre
+    let n0 = 0, aw = null; for (const x of S.aff) { const len = x.libre ? 1 : (x.n.length || 1); if (r.i >= n0 && r.i < n0 + len) { aw = x; break; } n0 += len; }
+    const w = aw && !aw.libre ? aw.brut.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '') : e.attendu;
+    S.mot = aw && !aw.libre ? aw.n : [e.attendu]; S.essais = 0; urlMot(w); e.attendu = w; S.motTxt = w;
     $('#fixT').innerHTML = (e.type === 'faux' ? `Tu as dit <s>« ${e.dit} »</s> → c'est <b>« ${w} »</b>` : `Tu as oublié <b>« ${w} »</b>`) + `<div class="rep">Répète : <span>${w}</span></div>`;
     $('#fix').style.display = 'block';
     await direSuite('Wait.', e.type === 'faux' ? 'Say:' : 'You forgot:', [w, true], 'Repeat after me:', [w, true]);
@@ -454,7 +471,7 @@ async function corriger(r) {
   $('#fix').style.display = 'none'; $('#oui').innerHTML = ''; marquer(0); demarrer();
 }
 async function motOk() {
-  const E = S.E; etat('ok', 'bien'); $('#fixT').innerHTML = `<b>« ${S.mot} »</b> ✓ Maintenant toute la phrase`;
+  const E = S.E; etat('ok', 'bien'); $('#fixT').innerHTML = `<b>« ${S.motTxt} »</b> ✓ Maintenant toute la phrase`;
   await direSuite('Good.', 'Now say the full sentence.');
   if (stopSeance || S.E !== E) return;
   S.mode = 'phrase'; $('#fix').style.display = 'none'; $('#oui').innerHTML = ''; marquer(0); demarrer();
@@ -462,8 +479,8 @@ async function motOk() {
 async function motKo(dit) {
   const E = S.E; S.essais++; etat('ko', 'encore');
   if (S.essais >= 3) return motOk();                              // après 3 essais on passe à la phrase entière
-  $('#fixT').innerHTML = `Tu as dit <s>« ${dit} »</s><div class="rep">Répète : <span>${S.mot}</span></div>`;
-  await direSuite('Again:', [S.mot, true]);
+  $('#fixT').innerHTML = `Tu as dit <s>« ${dit} »</s><div class="rep">Répète : <span>${S.motTxt}</span></div>`;
+  await direSuite('Again:', [S.motTxt, true]);
   if (stopSeance || S.E !== E) return;
   $('#oui').innerHTML = ''; demarrer();
 }
@@ -584,8 +601,100 @@ async function demander(dansSeance, apres) {
   else if (/\b(no|non|nope|nah|know)\b/.test(rep)) non();
 }
 
+
+// ================= ESTANIE : visage IA qui t'accueille chaque jour =================
+let VOIXF = false;            // voix féminine (Estanie) pour /api/voix et la voix du téléphone
+const vis = $('#visage'), gv = vis.getContext('2d'); let visageOn = false, clign = 0, regard = [0, 0], regardCible = [0, 0];
+function dessineVisage(t) {
+  if (!visageOn) return;
+  const c = `${couleur.map(Math.round)}`, e = energie, W = 600, H = 720;
+  gv.clearRect(0, 0, W, H); gv.save(); gv.translate(W / 2, H / 2 - 10);
+  const sway = Math.sin(t / 1400) * 0.035; gv.rotate(sway);
+  // halo + anneaux techno
+  const grd = gv.createRadialGradient(0, 0, 40, 0, 0, 320); grd.addColorStop(0, `rgba(${c},${0.10 + e * 0.25})`); grd.addColorStop(1, 'rgba(0,0,0,0)');
+  gv.fillStyle = grd; gv.beginPath(); gv.arc(0, 0, 330, 0, 7); gv.fill();
+  gv.shadowColor = `rgb(${c})`; gv.shadowBlur = 10 + 18 * e;
+  [[268, 0.9, t / 3000], [290, 0.35, -t / 4200]].forEach(([r, a, rot]) => { gv.lineWidth = 2; gv.strokeStyle = `rgba(${c},${a * 0.6})`; gv.setLineDash([r * 0.5, r * 0.25]); gv.lineDashOffset = rot * r; gv.beginPath(); gv.arc(0, 10, r, 0, 7); gv.stroke(); });
+  gv.setLineDash([]);
+  // tête : contour + maillage de points
+  gv.save(); gv.beginPath(); gv.ellipse(0, 0, 170, 225, 0, 0, 7); gv.clip();
+  gv.shadowBlur = 0;
+  for (let y = -225; y <= 225; y += 16) for (let x = -170; x <= 170; x += 16) {
+    const d = (x * x) / (170 * 170) + (y * y) / (225 * 225); if (d > 1) continue;
+    const a = 0.08 + 0.25 * (1 - d) * (0.6 + 0.4 * Math.sin(t / 500 + x / 40 + y / 60));
+    gv.fillStyle = `rgba(${c},${a})`; gv.fillRect(x - 1.5, y - 1.5, 3, 3);
+  }
+  const sc = ((t / 12) % 470) - 235; gv.fillStyle = `rgba(${c},0.12)`; gv.fillRect(-180, sc, 360, 6);
+  gv.restore();
+  gv.shadowBlur = 10 + 18 * e;
+  gv.lineWidth = 3; gv.strokeStyle = `rgba(${c},0.85)`; gv.beginPath(); gv.ellipse(0, 0, 170, 225, 0, 0, 7); gv.stroke();
+  gv.lineWidth = 1.5; gv.strokeStyle = `rgba(${c},0.35)`; gv.beginPath(); gv.ellipse(0, 0, 150, 205, 0, 0, 7); gv.stroke();
+  // yeux (clignent, regardent autour)
+  if (Math.random() < 0.004) regardCible = [(Math.random() - 0.5) * 14, (Math.random() - 0.5) * 8];
+  regard = regard.map((v, i) => v + (regardCible[i] - v) * 0.08);
+  clign = (t % 4200) < 140 ? 0.1 : 1;
+  for (const sx of [-1, 1]) {
+    const ex = sx * 66, ey = -45;
+    gv.save(); gv.translate(ex, ey); gv.scale(1, clign);
+    gv.lineWidth = 3; gv.strokeStyle = `rgba(${c},0.95)`; gv.fillStyle = `rgba(${c},0.12)`;
+    gv.beginPath(); gv.moveTo(-40, 0); gv.quadraticCurveTo(0, -30, 40, 0); gv.quadraticCurveTo(0, 26, -40, 0); gv.fill(); gv.stroke();
+    gv.fillStyle = `rgba(${c},1)`; gv.beginPath(); gv.arc(regard[0], regard[1], 11 + e * 3, 0, 7); gv.fill();
+    gv.fillStyle = '#02070d'; gv.beginPath(); gv.arc(regard[0], regard[1], 4.5, 0, 7); gv.fill();
+    gv.restore();
+    gv.lineWidth = 3; gv.strokeStyle = `rgba(${c},0.7)`; gv.beginPath(); gv.moveTo(ex - 38, ey - 44 - e * 6); gv.quadraticCurveTo(ex, ey - 58 - e * 8, ex + 38, ey - 44 - e * 6); gv.stroke();
+  }
+  // nez
+  gv.lineWidth = 2; gv.strokeStyle = `rgba(${c},0.5)`; gv.beginPath(); gv.moveTo(0, -20); gv.lineTo(-10, 40); gv.lineTo(8, 44); gv.stroke();
+  // bouche : s'ouvre avec la voix
+  const ouv = coachParle ? 6 + e * 46 : 3, lar = 62 + e * 8, my = 108;
+  gv.lineWidth = 3; gv.strokeStyle = `rgba(${c},0.95)`; gv.fillStyle = `rgba(2,7,13,0.9)`;
+  gv.beginPath(); gv.moveTo(-lar, my); gv.quadraticCurveTo(0, my - 14 - ouv * 0.3, lar, my); gv.quadraticCurveTo(0, my + 10 + ouv, -lar, my); gv.fill(); gv.stroke();
+  if (ouv > 12) { gv.fillStyle = `rgba(${c},${0.25 + e * 0.4})`; gv.fillRect(-lar * 0.6, my + ouv * 0.35, lar * 1.2, 3); }
+  gv.restore();
+  requestAnimationFrame(dessineVisage);
+}
+const auj = () => new Date().toISOString().slice(0, 10);
+const estCreateur = n => /^(castor|caster|castro|kastor|castor's|castors|castle|costar|castaway)$/i.test(n) || lev(n.toLowerCase(), 'castor') <= 1;
+function nomEntendu(t) {
+  t = (t || '').trim().replace(/[.!?,]+$/g, '');
+  const m = t.match(/(?:my name is|my name's|i am|i'm|it's|its|call me|this is|je m'appelle|je suis|c'est|moi c'est)\s+([A-Za-zÀ-ÿ'-]+)/i);
+  const n = m ? m[1] : (t.split(/\s+/).pop() || '');
+  return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : '';
+}
+function intro(force) {
+  if (!force && store.get('introJour', '') === auj()) return accueil();
+  const box = $('#intro'); box.style.display = 'flex'; visageOn = true; requestAnimationFrame(dessineVisage);
+  const en = $('#inEn'), fr = $('#inFr'), oui = $('#inOui'), bt = $('#inBtns');
+  const dit = async (e, f) => { en.textContent = e; fr.textContent = f || ''; await direSuite(e); };
+  const fin = (nom) => { store.set('introJour', auj()); if (nom && !PROFIL.name) { PROFIL.name = nom; store.set('profil', PROFIL); }
+    setTimeout(() => { visageOn = false; VOIXF = false; box.style.display = 'none'; accueil(); }, 900); };
+  en.textContent = ''; fr.textContent = ''; oui.textContent = '';
+  bt.innerHTML = '<button class="btn" id="inGo">TOUCHE POUR RÉVEILLER ESTANIE</button><button class="btn" id="inSkip" style="border-color:var(--line);color:var(--dim)">PASSER</button>';
+  $('#inSkip').onclick = () => fin('');
+  $('#inGo').onclick = async () => {
+    bt.innerHTML = ''; initAudio(); stopSeance = false; VOIXF = true;
+    urlEnLigne('Hello! My name is Estanie.'); urlEnLigne("And you? What's your name?");
+    await dit('Hello! My name is Estanie.', 'Bonjour ! Je m’appelle Estanie.');
+    await dit("And you? What's your name?", 'Et toi, comment tu t’appelles ?');
+    let nom = '';
+    for (let essai = 0; essai < 2 && !nom; essai++) {
+      const t = await ecouterUneFois('en-US', x => { oui.textContent = '« ' + x + ' »'; });
+      nom = nomEntendu(t);
+      if (!nom && essai === 0) await dit("Sorry, I didn't hear you. What's your name?", 'Pardon, je n’ai pas entendu. Comment tu t’appelles ?');
+    }
+    if (!nom) {   // pas de micro / rien entendu : on l'écrit
+      bt.innerHTML = '<input id="inNom" placeholder="Ton prénom"><button class="btn" id="inOk">OK</button>';
+      nom = await new Promise(r => { $('#inOk').onclick = () => r(nomEntendu($('#inNom').value)); });
+      bt.innerHTML = '';
+    }
+    oui.textContent = nom;
+    if (estCreateur(nom)) { etat('ok', 'créateur'); await dit('Welcome, creator!', 'Bienvenue, créateur !'); fin('Castor'); }
+    else { await dit(`Nice to meet you, ${nom}! Welcome to ITALKING.`, `Enchantée, ${nom} ! Bienvenue sur ITALKING.`); fin(nom); }
+  };
+}
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-accueil();
+intro();
 </script>
 </body>
 </html>

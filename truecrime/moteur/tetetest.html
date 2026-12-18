@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Banc d'essai : portrait de la tête (pour régler la ressemblance)
+import * as THREE from 'three';
+import { W, H, creerRendu } from './monde.js';
+import { humain, poser } from './humain.js';
+const { renderer, scene, camera, suivre } = creerRendu();
+scene.background = new THREE.Color('#7f8c99'); scene.fog = null;
+const sol = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshStandardMaterial({ color: '#6d6a64' })); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+const gavin = humain({ peau: '#c08e6a', barbe: '#2b211a', sourcils: '#2e211a', bandes: '#efefef', zip: true, densiteBarbe: 0.72 });
+scene.add(gavin); suivre(0, 0);
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+window.frame = function (t) {
+  const vue = Math.floor(t);       // 0 face, 1 trois-quarts, 2 profil, 3 en pied, 4 colère
+  gavin.rotation.y = [0, 0.6, 1.4, 0.4, 0.3][vue] || 0;
+  poser(gavin, vue === 4 ? { bouche: 0.8, colere: 1 } : {});
+  if (vue === 3) { camera.position.set(0, 1.1, 5.2); camera.lookAt(0, 0.95, 0); }
+  else { camera.position.set(0, 1.79, 0.85); camera.lookAt(0, 1.79, 0); }
+  camera.updateMatrixWorld(); renderer.render(scene, camera); cx.drawImage(renderer.domElement, 0, 0);
+  return cv.toDataURL('image/jpeg', 0.92).split(',')[1];
+};
+window.pret = true;
+</script></body></html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Test 2 : voiture détaillée + tête sculptée, bouche synchronisée sur sa vraie voix
+import * as THREE from 'three';
+import { W, H, creerRendu, rue, teteEcran, bulle } from './monde.js';
+import { humain, poser } from './humain.js';
+import { voiture, rouler } from './vehicule.js';
+
+const ENV = await (await fetch('audio/env_test.json')).json();
+const env = t => ENV[Math.min(ENV.length - 1, Math.max(0, Math.round(t * 30)))] || 0;
+
+const { renderer, scene, camera, suivre } = creerRendu();
+rue(scene, { de: -80, a: 80 });
+// voitures garées le long du trottoir
+const garees = [['#7a1d22', -30, 2.9], ['#e9e9e6', -18, -2.9], ['#2c3e5c', -6, 2.9], ['#3f4a3a', 9, -2.9], ['#a7a9ad', 21, 2.9], ['#1c1c1e', 34, -2.9], ['#5d2f63', 47, 2.9]];
+for (const [c, x, z] of garees) { const v = voiture(c); v.position.set(x, 0, z); v.rotation.y = z > 0 ? Math.PI : 0; scene.add(v); }
+
+const gavin = humain({ peau: '#c08e6a', barbe: '#2b211a', sourcils: '#2e211a', densiteBarbe: 0.72, bandes: '#efefef', zip: true });
+const grise = voiture('#8b9198'); scene.add(grise);
+grise.add(gavin); gavin.position.set(-0.12, 0.04, -0.4); gavin.rotation.y = Math.PI / 2;   // conducteur (à droite)
+
+const photo = new Image(); photo.src = 'img/photo_collins.png';
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+
+function conduite(t, cri) {
+  const e = env(t);
+  poser(gavin, { y: -0.42, sansJambes: true, penche: 0.12 + 0.05 * Math.sin(t * 3), hoche: -0.05 - 0.12 * e,
+    tourneTete: -1.05 + 0.15 * Math.sin(t * 1.7), tourneTorse: -0.3, incline: 0.08 * Math.sin(t * 2.3),
+    bras: [[1.25, 0.25, 0.55 + 0.1 * Math.sin(t * 9)], [1.35 + 0.25 * e, 0.25, 0.45]],
+    bouche: Math.min(1, e * 1.1), colere: 1, regard: [0.2, 0] });
+  grise.userData.volant.rotation.x = 0.15 * Math.sin(t * 2.1);
+}
+
+window.frame = function (t) {
+  let shake = 0, cible = gavin;
+  if (t < 3.2) {
+    // PLAN 1 : la voiture fonce vers nous, caméra basse sur la route (on entend sa voix depuis l'intérieur)
+    const d = t * 16, x = -48 + d, z = -1.9;
+    grise.position.set(x, 0, z); rouler(grise, d); conduite(t);
+    shake = 0.03;
+    camera.fov = 42; camera.position.set(-2 + t * 0.6, 0.55 + shake * Math.sin(t * 29), 1.2);
+    camera.lookAt(x, 0.9, z);
+  } else if (t < 6.0) {
+    // PLAN 2 : gros plan à travers la vitre passager, travelling à côté de la voiture
+    const tl = t - 3.2, d = 51 + tl * 13, x = -48 + d, z = -1.9;
+    grise.position.set(x, 0, z); rouler(grise, d); conduite(t);
+    shake = 0.012;
+    camera.fov = 21; camera.position.set(x + 0.35 - tl * 0.1, 1.3 + shake * Math.sin(t * 37), z + 2.6);
+    camera.lookAt(x - 0.1, 1.33, z - 0.4);
+  } else {
+    // PLAN 3 : derrière la voiture qui s'éloigne en zigzaguant
+    const tl = t - 6.0, d = 87 + tl * 18, x = -48 + d, z = -1.9 + 0.6 * Math.sin(tl * 3);
+    grise.position.set(x, 0, z); grise.rotation.y = 0.12 * Math.cos(tl * 3); rouler(grise, d); conduite(t);
+    shake = 0.04;
+    camera.fov = 40; camera.position.set(x - 6.5 - tl * 1.5, 1.6 + shake * Math.sin(t * 31), -0.6);
+    camera.lookAt(x, 0.9, z);
+  }
+  camera.updateProjectionMatrix(); suivre(grise.position.x, grise.position.z);
+  camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
+  const tete = teteEcran(gavin, camera);
+  renderer.render(scene, camera);
+  cx.drawImage(renderer.domElement, 0, 0);
+  for (const c of [3.2, 6.0]) if (t >= c && t < c + 0.12) { cx.fillStyle = `rgba(255,255,255,${0.8 * (1 - (t - c) / 0.12)})`; cx.fillRect(0, 0, W, H); }
+  const debut = t < 3.2 ? 0.6 : t < 6 ? 3.35 : 6.15;
+  bulle(cx, tete.x, tete.y, photo, 'GAVIN COLLINS', (t - debut) / 0.3);
+  return cv.toDataURL('image/jpeg', 0.92).split(',')[1];
+};
+Promise.all([document.fonts.load('900 40px Titre'), new Promise(r => photo.complete ? r() : photo.onload = r)]).then(() => window.pret = true);
+</script></body></html>

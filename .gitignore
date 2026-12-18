@@ -41,3 +41,4 @@ clipping/**/*.mp4
 clipping/**/*.mov
 clipping/**/out/
 clipping/**/tmp/
+styles_ref/*.mp4

@@ -34,3 +34,8 @@ roblox_zetastory/ep02_city/frames720/
 roblox_zetastory/ep03_family/frames720/
 roblox_zetastory/*/frames720/
 roblox_zetastory/ep07_boing/frames720/
+
+# clipping: médias sources
+clipping/**/src/
+clipping/**/*.mp4
+clipping/**/*.mov

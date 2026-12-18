@@ -40,3 +40,4 @@ clipping/**/src/
 clipping/**/*.mp4
 clipping/**/*.mov
 clipping/**/out/
+clipping/**/tmp/

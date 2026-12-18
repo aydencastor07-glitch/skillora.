@@ -136,9 +136,20 @@ export function humain(o) {
   const bp = P(0, -0.5, 0.012);
   const bouche = maille(new THREE.SphereGeometry(0.19 * S, 20, 10), m('#3a1714', 0.7), bp.x, bp.y, bp.z - 0.035 * S, tete); bouche.scale.set(1, 0.06, 0.35);
   const dents = maille(new RoundedBoxGeometry(0.2 * S, 0.05 * S, 0.04 * S, 2, 0.015 * S), m('#efe9dc', 0.35), bp.x, bp.y + 0.02 * S, bp.z - 0.02 * S, tete); dents.visible = false;
+  if (o.longs) { const lc = maille(new THREE.SphereGeometry(1.0 * S, 32, 20), m(o.cheveux || '#3b2618', 0.9), 0, 0.125 - 0.25 * S, -0.22 * S, tete); lc.scale.set(0.95, 1.35, 0.6); }
+  if (o.perruque) { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; const pb = maille(new THREE.SphereGeometry(0.28 * S, 12, 10), m('#f1ede4', 0.95), Math.cos(a) * 0.72 * S, 0.125 + (0.1 + 0.35 * Math.abs(Math.sin(a * 0.5))) * S, Math.sin(a) * 0.72 * S - 0.1 * S, tete); }
+    const top = maille(new THREE.SphereGeometry(0.95 * S, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), m('#f1ede4', 0.95), 0, 0.125 + 0.08 * S, -0.04 * S, tete); top.scale.set(0.9, 0.95, 1); }
   if (o.cheveux) { const ch = maille(new THREE.SphereGeometry(1.02 * S, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.45), m(o.cheveux, 0.95), 0, 0.125 + 0.03 * S, -0.03 * S, tete); ch.scale.set(0.82, 1, 0.96); ch.rotation.x = -0.4; }
   if (o.casquette) { const c = maille(new THREE.SphereGeometry(1.04 * S, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), m(o.casquette, 0.9), 0, 0.125 + 0.05 * S, 0, tete); c.scale.set(0.84, 0.9, 0.98); }
 
+  if (o.gilet) {   // gilet haute visibilité (police)
+    const gl = maille(new THREE.LatheGeometry(prof.map(v => new THREE.Vector2(v.x * 1.06, v.y)).slice(1, 8), 40), m('#d7f018', 0.6), 0, 0.02, 0, torse); gl.scale.set(1.28, 1, 0.74);
+    for (const y of [0.2, 0.3]) { const b = maille(new THREE.CylinderGeometry(0.162 * cp * 1.08, 0.162 * cp * 1.08, 0.025, 40, 1, true), m('#d9dde2', 0.2, 0.8), 0, y, 0, torse); b.scale.set(1.28, 1, 0.74); }
+    maille(new THREE.BoxGeometry(0.11, 0.05, 0.02), m('#1b1b1b', 0.5), 0, 0.42, 0.13, torse);
+  }
+  if (o.robe) {    // robe de juge / long manteau
+    const rb = maille(new THREE.CylinderGeometry(0.2, 0.32, 0.95, 32, 1, true), m(o.robe, 0.85), 0, -0.47, 0, hanches); rb.material.side = THREE.DoubleSide; rb.scale.set(1.15, 1, 0.8);
+  }
   // ---- bras (coniques, articulations, mains avec doigts) ----
   const bras = [];
   for (const s of [-1, 1]) {

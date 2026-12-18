@@ -18,7 +18,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const n = Math.round(dur * fps);
   const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', out]);
   for (let i = 0; i < n; i++) {
-    const d = await p.evaluate(t => window.frame(t), i / fps);
+    const d = await p.evaluate(t => window.frame(t), (+(process.env.START || 0)) + i / fps);
     if (!ff.stdin.write(Buffer.from(d, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
   }
   ff.stdin.end(); await new Promise(r => ff.on('close', r)); await b.close(); srv.kill(); console.log('OK', out, n, 'images');

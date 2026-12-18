@@ -33,11 +33,12 @@ def _dessine_bulle(img, hx, hy, b, apparition):
     d = int(250 * s); ring = max(6, int(11 * s))
     cote = b.get('cote', 1)
     MIN_Y = 330                                    # centre de bulle pas trop haut (place pour le nom au-dessus)
-    bx = hx + cote * b.get('dx', 120); by = hy - b.get('dy', 430)
-    if by < MIN_Y:                                 # pas de place au-dessus : la bulle part sur le côté
-        by = MIN_Y; ecart = max(b.get('dx', 120), 330 - (hy - MIN_Y) * 0.5)
-        bx = hx + cote * ecart
-        if bx > W - d / 2 - 30 or bx < d / 2 + 30: bx = hx - cote * ecart
+    ECART = b.get('dy', 340)                       # distance moyenne bulle -> tête (ni collée, ni trop loin)
+    bx = hx + cote * b.get('dx', 90); by = hy - ECART
+    if by < MIN_Y:                                 # pas de place au-dessus : la bulle part en diagonale sur le côté
+        by = MIN_Y; reste = ECART - (hy - MIN_Y)
+        bx = hx + cote * max(b.get('dx', 90), min(330, reste + 150))
+        if bx > W - d / 2 - 30 or bx < d / 2 + 30: bx = hx - cote * max(b.get('dx', 90), min(330, reste + 150))
     bx = max(d / 2 + 30, min(W - d / 2 - 30, bx))
     dr = ImageDraw.Draw(img)
     # flèche : du bas de la bulle vers le haut de la tête
@@ -45,11 +46,9 @@ def _dessine_bulle(img, hx, hy, b, apparition):
     L = math.hypot(vx, vy) or 1; ux, uy = vx / L, vy / L
     x0, y0 = bx + ux * (d / 2 + ring), by + uy * (d / 2 + ring)
     x1, y1 = hx - ux * 0, hy - b.get('marge', 95)
-    for w, col in ((16, (0, 0, 0, 150)), (9, (255, 255, 255, 255))):
-        dr.line((x0, y0, x1 - ux * 20, y1 - uy * 20), fill=col, width=w)
-    px, py = -uy, ux; t = 30
-    tri = [(x1, y1), (x1 - ux * t + px * t * 0.6, y1 - uy * t + py * t * 0.6), (x1 - ux * t - px * t * 0.6, y1 - uy * t - py * t * 0.6)]
-    dr.polygon(tri, fill=(255, 255, 255, 255), outline=(0, 0, 0, 160))
+    for w, col in ((13, (0, 0, 0, 120)), (7, (255, 255, 255, 255))):
+        dr.line((x0, y0, x1, y1), fill=col, width=w)
+    dr.ellipse((x1 - 9, y1 - 9, x1 + 9, y1 + 9), fill=(255, 255, 255, 255), outline=(0, 0, 0, 120))
     # anneau + photo
     dr.ellipse((bx - d / 2 - ring - 4, by - d / 2 - ring - 4, bx + d / 2 + ring + 4, by + d / 2 + ring + 4), fill=(0, 0, 0, 120))
     dr.ellipse((bx - d / 2 - ring, by - d / 2 - ring, bx + d / 2 + ring, by + d / 2 + ring), fill=b.get('couleur', (255, 255, 255, 255)))

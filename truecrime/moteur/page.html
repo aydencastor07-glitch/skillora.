@@ -1,0 +1,133 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{
+  "three":"./node_modules/three/build/three.module.js",
+  "three/addons/":"./node_modules/three/examples/jsm/",
+  "mannequin":"./node_modules/mannequin-js/src/mannequin.js",
+  "mannequin/":"./node_modules/mannequin-js/src/"}}</script>
+</head><body>
+<script type="module">
+// Moteur « true crime » : personnages humains articulés (mannequin.js) + décors simples,
+// rendu image par image (window.frame(t)) et bulle « vraie photo » qui suit la tête.
+import * as THREE from 'three';
+import { getStage } from 'mannequin/scene.js';
+import { Male } from 'mannequin/bodies/Male.js';
+
+const W = 1080, H = 1920;
+const stage = getStage(); const { renderer, scene, camera, light } = stage;
+renderer.setAnimationLoop(null);
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+camera.aspect = W / H; camera.fov = 40; camera.updateProjectionMatrix();
+scene.background = new THREE.Color('#9ec9ee');
+scene.fog = new THREE.Fog('#b9d6ef', 25, 70);
+light.position.set(8, 14, 6); light.intensity = 2.4; light.castShadow = true;
+Object.assign(light.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 50 });
+light.shadow.mapSize.set(2048, 2048); light.shadow.camera.updateProjectionMatrix();
+scene.add(new THREE.HemisphereLight('#ffffff', '#6b6458', 1.1));
+
+const M = (c, r = 0.9) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+function boite(w, h, d, c, x, y, z) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); return o; }
+const G = -0.8; // niveau du sol de mannequin.js (≈ getGroundLevel)
+
+// ---------- décor : rue de banlieue anglaise ----------
+boite(200, 0.1, 8, '#4a4d52', 0, G - 0.05, 0);          // route
+boite(200, 0.12, 3, '#b9b4aa', 0, G, -5.5);              // trottoir
+boite(200, 0.12, 3, '#b9b4aa', 0, G, 5.5);
+boite(200, 0.1, 30, '#7da35d', 0, G - 0.07, -21);        // pelouses
+for (let i = -12; i < 12; i++) {                         // pointillés
+  boite(1.6, 0.02, 0.18, '#f3f0e6', i * 4, G + 0.01, 0);
+}
+function maison(x, z, coul) {
+  boite(6.6, 5, 5, coul, x, G + 2.5, z);
+  const toit = new THREE.Mesh(new THREE.ConeGeometry(4.9, 2.4, 4, 1), M('#5b4338')); toit.rotation.y = Math.PI / 4; toit.scale.set(1, 1, 0.78);
+  toit.position.set(x, G + 6.2, z); toit.castShadow = true; scene.add(toit);
+  for (const dx of [-1.8, 1.8]) for (const dy of [1.4, 3.6]) boite(1.3, 1.2, 0.1, '#dfe9f2', x + dx, G + dy, z + 2.55);
+  boite(1.1, 2.1, 0.1, '#2f3a52', x, G + 1.05, z + 2.55);
+  boite(0.25, 1.2, 0.25, '#7a3b2e', x + 2.2, G + 6.6, z - 0.5);     // cheminée
+}
+const couleurs = ['#a4503a', '#b35f43', '#94473a', '#a85a48', '#9c5140'];
+for (let i = -8; i < 9; i++) maison(i * 7.4, -11, couleurs[(i + 20) % 5]);
+// voiture garée (grise)
+function voiture(x, z, coul) {
+  const g = new THREE.Group();
+  const caisse = new THREE.Mesh(new THREE.BoxGeometry(4, 0.9, 1.9), M(coul, 0.4)); caisse.position.y = 0.75; g.add(caisse);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.75, 1.7), M('#9fb4c4', 0.2)); cab.position.set(-0.2, 1.5, 0); g.add(cab);
+  for (const [wx, wz] of [[-1.3, 0.9], [1.3, 0.9], [-1.3, -0.9], [1.3, -0.9]]) {
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.3, 24), M('#1a1a1a')); r.rotation.x = Math.PI / 2; r.position.set(wx, 0.38, wz); g.add(r);
+  }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+  g.position.set(x, G, z); scene.add(g); return g;
+}
+voiture(6, -3.2, '#8a8f96');
+
+// ---------- personnage : Gavin Collins (chauve, peau mate, survêtement noir) ----------
+const gavin = new Male(1.8);
+const PEAU = '#b98a66', SURV = '#1d1d21', BANDE = '#e8e8e8';
+function peindre(obj, coul, r = 0.8) {
+  const m = new THREE.MeshStandardMaterial({ color: coul, roughness: r });
+  obj.traverse(o => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(() => m) : m; o.castShadow = true; } });
+}
+peindre(gavin, SURV);                                    // survêtement noir partout
+for (const p of ['head', 'neck', 'l_wrist', 'r_wrist']) peindre(gavin[p], PEAU, 0.6);   // tête, cou, mains
+for (const p of ['l_ankle', 'r_ankle']) peindre(gavin[p], '#f2f2f2');                    // baskets blanches
+
+// course : cycle de jambes / bras, fonction pure du temps
+function courir(m, t, vitesse = 1) {
+  const c = t * 7.5 * vitesse, s = Math.sin(c), s2 = Math.sin(c + Math.PI);
+  m.torso.bend = 14; m.head.nod = -6;
+  m.l_leg.raise = 35 * s; m.r_leg.raise = 35 * s2;
+  m.l_knee.bend = 45 + 45 * Math.max(0, -s); m.r_knee.bend = 45 + 45 * Math.max(0, -s2);
+  m.l_arm.raise = -40 * s; m.r_arm.raise = -40 * s2;
+  m.l_elbow.bend = 95; m.r_elbow.bend = 95;
+  m.l_arm.straddle = 12; m.r_arm.straddle = 12;
+  m.position.y = 0.06 * Math.abs(Math.sin(c));
+}
+
+// ---------- tête à l'écran (pour la bulle) ----------
+const v = new THREE.Vector3();
+function teteEcran(m) {
+  m.head.getWorldPosition(v); v.y += 0.14;           // haut du crâne
+  v.project(camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H };
+}
+
+// ---------- bulle photo + ligne ----------
+const photo = new Image(); photo.src = 'img/photo_collins.png';
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+function bulle(hx, hy, nom, app) {
+  if (app <= 0) return;
+  const a = Math.min(1, app), s = 0.7 + 0.3 * a + 0.07 * Math.sin(a * Math.PI);
+  const d = 240 * s, ring = 11 * s;
+  const bx = Math.max(d / 2 + 40, Math.min(W - d / 2 - 40, hx + 170)), by = Math.max(d / 2 + 300, hy - 560);
+  // ligne longue : du bas de la bulle jusqu'au-dessus de la tête (petit écart)
+  const tx = hx, ty = hy - 22; const ang = Math.atan2(ty - by, tx - bx);
+  const sx = bx + Math.cos(ang) * (d / 2 + ring), sy = by + Math.sin(ang) * (d / 2 + ring);
+  cx.save(); cx.globalAlpha = a; cx.lineCap = 'round';
+  cx.strokeStyle = 'rgba(0,0,0,.45)'; cx.lineWidth = 12; cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(tx, ty); cx.stroke();
+  cx.strokeStyle = '#fff'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(sx, sy); cx.lineTo(tx, ty); cx.stroke();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(tx, ty, 9, 0, 7); cx.fill();
+  cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.arc(bx, by + 6, d / 2 + ring + 3, 0, 7); cx.fill();
+  cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(bx, by, d / 2 + ring, 0, 7); cx.fill();
+  cx.save(); cx.beginPath(); cx.arc(bx, by, d / 2, 0, 7); cx.clip(); cx.drawImage(photo, bx - d / 2, by - d / 2, d, d); cx.restore();
+  cx.font = `900 ${Math.round(40 * s)}px Titre`; const tw = cx.measureText(nom).width; const ly = by - d / 2 - ring - 62 * s;
+  cx.fillStyle = '#e01e2b'; cx.beginPath(); cx.roundRect(bx - tw / 2 - 18, ly, tw + 36, 54 * s, 14); cx.fill();
+  cx.fillStyle = '#fff'; cx.textBaseline = 'top'; cx.fillText(nom, bx - tw / 2, ly + 8 * s);
+  cx.restore();
+}
+
+// ---------- plan de test : il court sur le trottoir, caméra qui le suit ----------
+window.frame = function (t) {
+  const x = -6 + t * 4.2;
+  gavin.position.set(x, gavin.position.y, 4.6); gavin.rotation.y = 0;
+  gavin.turn = 0; courir(gavin, t, 1.15);
+  gavin.body.turn = 0;
+  camera.position.set(x + 3.2 - t * 0.4, 1.6 + 0.08 * Math.sin(t * 9), 10.5 - t * 0.6);
+  camera.lookAt(x + 0.8, 1.0, 4.4);
+  renderer.render(scene, camera);
+  cx.drawImage(renderer.domElement, 0, 0);
+  const h = teteEcran(gavin); bulle(h.x, h.y, 'GAVIN COLLINS', (t - 0.3) / 0.3);
+  return cv.toDataURL('image/jpeg', 0.92).split(',')[1];
+};
+Promise.all([document.fonts.load('900 40px Titre'), new Promise(r => photo.complete ? r() : photo.onload = r)]).then(() => window.pret = true);
+</script></body></html>

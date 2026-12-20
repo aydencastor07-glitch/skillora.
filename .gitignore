@@ -47,3 +47,7 @@ truecrime/moteur/node_modules/
 truecrime/moteur/*.mp4
 truecrime/moteur/*.jpg
 !truecrime/moteur/visage_gavin_v3.jpg
+
+# niche voiture : vidéos sources et rendus (trop lourds)
+voiture/**/src/
+voiture/**/*.mp4

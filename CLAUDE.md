@@ -53,3 +53,6 @@
 - V5 « Camping » (hook de V1 « Traum » + nouveau corps, ~40 s, décor qui change, personnages qui bougent tout le temps, rêve, pluie) : >1500 vues en une nuit, commentaires, partages, sauvegardes. → GARDER CE STYLE.
 - Flops : V2 « Story » et V3 « Raum » (≈1 min+, sujets pas assez captivants, 4 % de rétention).
 - Règles : ≈35-40 s, accroche immédiate (situation absurde « toi » + lui), conflit drôle et exagéré, rebondissement à la fin ; plans courts (≈1,5 s), caméra qui bouge, décors variés ; voix Emily (eleven_v4, voice_id I592VybgtSQDGgm2P1db) via le connecteur ElevenLabs, répliques de l'homme rendues un peu graves (rubberband pitch 0.8).
+
+## Vidéos virales (toutes les vidéos sauf cartes de codes Temu)
+- Lire et appliquer `GUIDE_VIRAL.md` avant chaque script et chaque montage : ne jamais montrer/dire le résultat avant la fin, accroche = question, relance toutes les ~10 s, paiement à la fin, > 60 s si l'objectif est le Creator Rewards TikTok.

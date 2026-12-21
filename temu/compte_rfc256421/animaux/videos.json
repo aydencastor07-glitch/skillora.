@@ -1,0 +1,579 @@
+{
+ "v1_chiot": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 90,
+  "csz": 62,
+  "code_lbl": "Code:",
+  "offers": {
+   "main": [
+    [
+     "Search code rfc256421",
+     "for $100 Coupon Bundle",
+     "in TEMU app"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Search my code NOW",
+     "to unlock a $100",
+     "Coupon Bundle on Temu!"
+    ],
+    "rfc256421"
+   ],
+   "0": [
+    [
+     "$0 Gifts"
+    ],
+    "rfa098428",
+    "for app users"
+   ],
+   "30": [
+    [
+     "30% Off"
+    ],
+    "rfc256421",
+    "new & reinstalled users"
+   ],
+   "all": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb111823",
+    "for all app users"
+   ],
+   "prix": [
+    [
+     "Affordable",
+     "Prices"
+    ],
+    "rfc140349"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "New App Users only. Limited to 1 per user.",
+   "Coupons cannot be combined in a single order.",
+   "T&Cs apply."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfc256421/animaux/img/chiot.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#ff6a00",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#ff6a00"
+   ],
+   [
+    "#111111",
+    "#ffd84a"
+   ]
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 31,
+  "bpm": 112,
+  "key": 55,
+  "intro": [
+   "RUN to Temu",
+   "right now!!!"
+  ],
+  "disc_y": 0.105,
+  "pan": [
+   0,
+   0.01
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.76,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.74,
+    "st": 1,
+    "d": 3.4,
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.76,
+    "st": 2,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "all",
+    "y": 0.74,
+    "st": 0,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.76,
+    "st": 1,
+    "d": 5.2
+   }
+  ]
+ },
+ "v2_chat": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 90,
+  "csz": 62,
+  "code_lbl": "Code:",
+  "offers": {
+   "main": [
+    [
+     "Search code rfc256421",
+     "for $100 Coupon Bundle",
+     "in TEMU app"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Search my code NOW",
+     "to unlock a $100",
+     "Coupon Bundle on Temu!"
+    ],
+    "rfc256421"
+   ],
+   "0": [
+    [
+     "$0 Gifts"
+    ],
+    "rfa098428",
+    "for app users"
+   ],
+   "30": [
+    [
+     "30% Off"
+    ],
+    "rfc256421",
+    "new & reinstalled users"
+   ],
+   "all": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb111823",
+    "for all app users"
+   ],
+   "prix": [
+    [
+     "Affordable",
+     "Prices"
+    ],
+    "rfc140349"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "New App Users only. Limited to 1 per user.",
+   "Coupons cannot be combined in a single order.",
+   "T&Cs apply."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfc256421/animaux/img/chat_clavier.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#111111",
+    "#ffffff"
+   ],
+   [
+    "#ffd84a",
+    "#111111"
+   ],
+   [
+    "#c8102e",
+    "#ffffff"
+   ]
+  ],
+  "entry": "slide",
+  "sfx": "pop",
+  "seed": 47,
+  "bpm": 118,
+  "key": 52,
+  "intro": [
+   "STOP scrolling!",
+   "This code is for you"
+  ],
+  "disc_y": 0.875,
+  "pan": [
+   0,
+   -0.01
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.24,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.27,
+    "st": 1,
+    "d": 3.4,
+    "logo": true,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "30",
+    "y": 0.72,
+    "st": 2,
+    "d": 2.4
+   },
+   {
+    "k": "offre",
+    "off": "prix",
+    "y": 0.25,
+    "st": 0,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.3,
+    "st": 1,
+    "d": 5.2,
+    "how": true
+   }
+  ]
+ },
+ "v3_beagle": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 80,
+  "csz": 56,
+  "code_lbl": "Code:",
+  "offers": {
+   "main": [
+    [
+     "Search code rfc256421",
+     "for $100 Coupon Bundle",
+     "in TEMU app"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Search my code NOW",
+     "to unlock a $100",
+     "Coupon Bundle on Temu!"
+    ],
+    "rfc256421"
+   ],
+   "0": [
+    [
+     "$0 Gifts"
+    ],
+    "rfa098428",
+    "for app users"
+   ],
+   "30": [
+    [
+     "30% Off"
+    ],
+    "rfc256421",
+    "new & reinstalled users"
+   ],
+   "all": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb111823",
+    "for all app users"
+   ],
+   "prix": [
+    [
+     "Affordable",
+     "Prices"
+    ],
+    "rfc140349"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "New App Users only. Limited to 1 per user.",
+   "Coupons cannot be combined in a single order.",
+   "T&Cs apply."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfc256421/animaux/img/beagle.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#1f7a3a",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#c8102e"
+   ],
+   [
+    "#c8102e",
+    "#ffffff"
+   ]
+  ],
+  "entry": "drop",
+  "sfx": "pop",
+  "seed": 59,
+  "bpm": 104,
+  "key": 57,
+  "intro": [
+   "Grandma found the",
+   "best Temu code!"
+  ],
+  "disc_y": 0.105,
+  "pan": [
+   0,
+   0.0
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.24,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.82,
+    "st": 1,
+    "d": 3.4
+   },
+   {
+    "k": "offre",
+    "off": "all",
+    "y": 0.84,
+    "st": 2,
+    "d": 2.4,
+    "al": "l",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.82,
+    "st": 0,
+    "d": 2.4
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.24,
+    "st": 1,
+    "d": 5.2,
+    "al": "r",
+    "tsz": null
+   }
+  ]
+ },
+ "v4_labrador": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 70,
+  "csz": 54,
+  "code_lbl": "Code:",
+  "offers": {
+   "main": [
+    [
+     "Search code rfc256421",
+     "for $100 Coupon Bundle",
+     "in TEMU app"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Search my code NOW",
+     "to unlock a $100",
+     "Coupon Bundle on Temu!"
+    ],
+    "rfc256421"
+   ],
+   "0": [
+    [
+     "$0 Gifts"
+    ],
+    "rfa098428",
+    "for app users"
+   ],
+   "30": [
+    [
+     "30% Off"
+    ],
+    "rfc256421",
+    "new & reinstalled users"
+   ],
+   "all": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb111823",
+    "for all app users"
+   ],
+   "prix": [
+    [
+     "Affordable",
+     "Prices"
+    ],
+    "rfc140349"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "New App Users only. Limited to 1 per user.",
+   "Coupons cannot be combined in a single order.",
+   "T&Cs apply."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfc256421/animaux/img/labrador.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#2a5fd6",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#2a5fd6"
+   ],
+   [
+    "#ffd84a",
+    "#111111"
+   ]
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 83,
+  "bpm": 116,
+  "key": 50,
+  "intro": [
+   "Don't miss this",
+   "Temu code!!!"
+  ],
+  "disc_y": 0.105,
+  "pan": [
+   0,
+   0.01
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.78,
+    "st": 0,
+    "d": 2.8,
+    "al": "c"
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.76,
+    "st": 1,
+    "d": 3.4,
+    "logo": true,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "prix",
+    "y": 0.78,
+    "st": 2,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "30",
+    "y": 0.76,
+    "st": 0,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.76,
+    "st": 1,
+    "d": 5.2,
+    "al": "c"
+   }
+  ]
+ }
+}

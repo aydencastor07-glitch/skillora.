@@ -51,3 +51,4 @@ truecrime/moteur/*.jpg
 # niche voiture : vidéos sources et rendus (trop lourds)
 voiture/**/src/
 voiture/**/*.mp4
+voiture/**/*.mov

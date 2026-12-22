@@ -4,6 +4,8 @@ Styles :
   pilule : 2-3 mots par ligne, MAJUSCULES Poppins ExtraBold, blanc + contour noir + ombre ;
            le mot prononcé est sur une pilule jaune arrondie (texte noir) avec un petit « pop ».
   geant  : UN mot à la fois, très gros (Anton), contour épais, mots-clés en couleur, rebond + légère rotation.
+  mot    : UN mot à la fois, taille moyenne, au centre de l'écran (Poppins ExtraBold), blanc + contour noir fin + ombre douce,
+           mots-clés en jaune, petit « pop » à l'apparition (demande de l'utilisateur, v3 casse).
   neon   : phrase courte en Inter Black, mots déjà dits blancs, mot prononcé orange avec halo lumineux,
            mots pas encore dits légèrement transparents.
 usage (module) : rendre(mots, duree, sortie.mov, style='pilule', y=0.68, cles=set())
@@ -85,6 +87,19 @@ def image_geant(m, t, y, cles, idx):
     L = Image.new('RGBA', (W, H)); L.alpha_composite(T, ((W - T.width) // 2, int(y * H - T.height / 2)))
     return _ombre(L, 14, 160)
 
+def image_mot(m, t, y, cles, taille=86):
+    w, a, b = m; txt = nettoie(w).upper()
+    if txt.replace(',', '').isdigit() and len(txt) >= 3 and txt.endswith('00'): txt = '£' + txt  # 200 / 400 -> £200 / £400
+    f = F('pop', taille)
+    while f.getbbox(txt)[2] > W - 140 and f.size > 40: f = F('pop', f.size - 4)
+    k = ease_back((t - a) / 0.13); s = 0.86 + 0.14 * k
+    coul = (255, 214, 0, 255) if nettoie(w).upper() in cles or txt.startswith('£') else (255, 255, 255, 255)
+    bb = f.getbbox(txt); tw, th = bb[2] - bb[0] + 30, bb[3] - bb[1] + 30
+    T = Image.new('RGBA', (tw, th)); ImageDraw.Draw(T).text((15 - bb[0], 15 - bb[1]), txt, font=f, fill=coul, stroke_width=7, stroke_fill=(0, 0, 0, 255))
+    T = T.resize((max(1, int(tw * s)), max(1, int(th * s))), Image.BICUBIC)
+    L = Image.new('RGBA', (W, H)); L.alpha_composite(T, ((W - T.width) // 2, int(y * H - T.height / 2)))
+    return _ombre(L, 10, 150, (0, 5))
+
 def image_neon(p, t, y, cles):
     f = F('inter', 78); esp = 22
     txt = [nettoie(w) for w, a, b in p]
@@ -112,7 +127,7 @@ def image_neon(p, t, y, cles):
 
 def rendre(mots, duree, sortie, style='pilule', y=0.68, cles=frozenset()):
     cles = {c.upper() for c in cles}
-    pq = paquets(mots, 1 if style == 'geant' else 3)
+    pq = paquets(mots, 1 if style in ('geant', 'mot') else 3)
     proc = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                              '-c:v', 'qtrle', sortie], stdin=subprocess.PIPE)
     vide = Image.new('RGBA', (W, H)).tobytes()
@@ -123,6 +138,7 @@ def rendre(mots, duree, sortie, style='pilule', y=0.68, cles=frozenset()):
             if p[0][1] <= t < fin:
                 if style == 'pilule': img = image_pilule(p, t, y, cles)
                 elif style == 'neon': img = image_neon(p, t, y, cles)
+                elif style == 'mot': img = image_mot(p[0], t, y, cles)
                 else: img = image_geant(p[0], t, y, cles, j)
                 break
         proc.stdin.write(img.tobytes() if img else vide)

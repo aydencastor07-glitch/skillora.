@@ -52,3 +52,4 @@ truecrime/moteur/*.jpg
 voiture/**/src/
 voiture/**/*.mp4
 voiture/**/*.mov
+voiture/**/voix/*.wav

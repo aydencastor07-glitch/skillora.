@@ -54,3 +54,4 @@ voiture/**/*.mp4
 voiture/**/*.mov
 voiture/**/voix/*.wav
 voiture/**/tmp/
+truecrime/**/tmp/

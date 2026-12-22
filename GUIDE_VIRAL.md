@@ -66,3 +66,4 @@ TikTok teste d'abord sur un petit groupe : si ce groupe regarde jusqu'au bout et
 - Voiture marécage v1 (52 s) : ~300 vues — résultat montré au début, trop court pour Creator Rewards.
 - anim3d V5 « Camping » (~40 s) : >1500 vues en une nuit — accroche absurde immédiate, décor qui change, rebondissement final.
 - **Évasion au tribunal v2 (39,7 s, 22 déc. 2026) : plus de 10K vues, les gens réagissent → LE STYLE À GARDER** : vraie vidéo + 3D en mouvement permanent, plusieurs angles par scène, on MONTRE les moments forts (police qui enfonce la porte, victime au sol sans sang), tenues reconnaissables (police armée, prisonnier orange, même tenue que la vraie vidéo), voix rapide sans pauses (moteur/greyser2.html, v4_greyser/serrer.py).
+- **Correction utilisateur (22 déc. 2026) sur la voix true crime : trop rapide, sans respiration → petites pauses entre les phrases (ne plus serrer à 0,09 s ni accélérer). Vidéos « criminals » : toujours plus de 60 s.**

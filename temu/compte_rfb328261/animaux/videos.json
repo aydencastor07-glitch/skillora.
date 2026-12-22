@@ -1,0 +1,563 @@
+{
+ "v1_chat_linge": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 72,
+  "csz": 54,
+  "code_lbl": "Code :",
+  "offers": {
+   "main": [
+    [
+     "Cherchez le code rfb328261",
+     "pour un lot de coupons",
+     "de 100\u20ac dans l'appli TEMU"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Cherchez mon code",
+     "MAINTENANT pour un lot",
+     "de coupons de 100\u20ac !"
+    ],
+    "rfb328261"
+   ],
+   "0": [
+    [
+     "Cadeaux \u00e0 0\u20ac"
+    ],
+    "rfc186378",
+    "utilisateurs de l'appli"
+   ],
+   "30": [
+    [
+     "30% de r\u00e9duction"
+    ],
+    "rfb328261",
+    "nouveaux utilisateurs"
+   ],
+   "all": [
+    [
+     "Lot de coupons",
+     "de 100\u20ac"
+    ],
+    "afa190186",
+    "pour tous les utilisateurs"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "rfa146037"
+   ]
+  },
+  "how": [
+   "1. T\u00e9l\u00e9chargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "R\u00e9serv\u00e9 aux nouveaux utilisateurs de l'appli. 1 par personne.",
+   "Recherchez le code dans l'appli Temu. Voir conditions.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfb328261/animaux/img/chat_linge.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#ff6a00",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#111111"
+   ],
+   [
+    "#7a1630",
+    "#ffffff"
+   ]
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 13,
+  "bpm": 110,
+  "key": 54,
+  "intro": [
+   "COUREZ sur Temu",
+   "tout de suite !!!"
+  ],
+  "disc_y": 0.905,
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.8,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.8,
+    "st": 1,
+    "d": 3.4,
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.8,
+    "st": 2,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "30",
+    "y": 0.8,
+    "st": 0,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.8,
+    "st": 1,
+    "d": 5.2
+   }
+  ]
+ },
+ "v2_bouledogue": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 86,
+  "csz": 60,
+  "code_lbl": "Code :",
+  "offers": {
+   "main": [
+    [
+     "Cherchez le code rfb328261",
+     "pour un lot de coupons",
+     "de 100\u20ac dans l'appli TEMU"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Cherchez mon code",
+     "MAINTENANT pour un lot",
+     "de coupons de 100\u20ac !"
+    ],
+    "rfb328261"
+   ],
+   "0": [
+    [
+     "Cadeaux \u00e0 0\u20ac"
+    ],
+    "rfc186378",
+    "utilisateurs de l'appli"
+   ],
+   "30": [
+    [
+     "30% de r\u00e9duction"
+    ],
+    "rfb328261",
+    "nouveaux utilisateurs"
+   ],
+   "all": [
+    [
+     "Lot de coupons",
+     "de 100\u20ac"
+    ],
+    "afa190186",
+    "pour tous les utilisateurs"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "rfa146037"
+   ]
+  },
+  "how": [
+   "1. T\u00e9l\u00e9chargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "R\u00e9serv\u00e9 aux nouveaux utilisateurs de l'appli. 1 par personne.",
+   "Recherchez le code dans l'appli Temu. Voir conditions.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfb328261/animaux/img/bouledogue.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#111111",
+    "#ffd84a"
+   ],
+   [
+    "#ffd84a",
+    "#111111"
+   ],
+   [
+    "#c8102e",
+    "#ffffff"
+   ]
+  ],
+  "entry": "slide",
+  "sfx": "pop",
+  "seed": 29,
+  "bpm": 118,
+  "key": 50,
+  "intro": [
+   "STOP ! Ce code",
+   "est pour toi"
+  ],
+  "disc_y": 0.875,
+  "pan": [
+   0,
+   0.01
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.7,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.7,
+    "st": 1,
+    "d": 3.4,
+    "logo": true,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "all",
+    "y": 0.7,
+    "st": 2,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "prix",
+    "y": 0.72,
+    "st": 0,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.7,
+    "st": 1,
+    "d": 5.2
+   }
+  ]
+ },
+ "v3_jackrussell": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 86,
+  "csz": 60,
+  "code_lbl": "Code :",
+  "offers": {
+   "main": [
+    [
+     "Cherchez le code rfb328261",
+     "pour un lot de coupons",
+     "de 100\u20ac dans l'appli TEMU"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Cherchez mon code",
+     "MAINTENANT pour un lot",
+     "de coupons de 100\u20ac !"
+    ],
+    "rfb328261"
+   ],
+   "0": [
+    [
+     "Cadeaux \u00e0 0\u20ac"
+    ],
+    "rfc186378",
+    "utilisateurs de l'appli"
+   ],
+   "30": [
+    [
+     "30% de r\u00e9duction"
+    ],
+    "rfb328261",
+    "nouveaux utilisateurs"
+   ],
+   "all": [
+    [
+     "Lot de coupons",
+     "de 100\u20ac"
+    ],
+    "afa190186",
+    "pour tous les utilisateurs"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "rfa146037"
+   ]
+  },
+  "how": [
+   "1. T\u00e9l\u00e9chargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "R\u00e9serv\u00e9 aux nouveaux utilisateurs de l'appli. 1 par personne.",
+   "Recherchez le code dans l'appli Temu. Voir conditions.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfb328261/animaux/img/jackrussell.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#1f5c3a",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#1f5c3a"
+   ],
+   [
+    "#ff6a00",
+    "#ffffff"
+   ]
+  ],
+  "entry": "drop",
+  "sfx": "pop",
+  "seed": 61,
+  "bpm": 104,
+  "key": 57,
+  "intro": [
+   "Papi a trouv\u00e9 le",
+   "meilleur code Temu !"
+  ],
+  "disc_y": 0.105,
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.8,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.78,
+    "st": 1,
+    "d": 3.4
+   },
+   {
+    "k": "offre",
+    "off": "30",
+    "y": 0.8,
+    "st": 2,
+    "d": 2.4,
+    "al": "r",
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.8,
+    "st": 0,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.78,
+    "st": 1,
+    "d": 5.2
+   }
+  ]
+ },
+ "v4_cocker": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 86,
+  "csz": 60,
+  "code_lbl": "Code :",
+  "offers": {
+   "main": [
+    [
+     "Cherchez le code rfb328261",
+     "pour un lot de coupons",
+     "de 100\u20ac dans l'appli TEMU"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Cherchez mon code",
+     "MAINTENANT pour un lot",
+     "de coupons de 100\u20ac !"
+    ],
+    "rfb328261"
+   ],
+   "0": [
+    [
+     "Cadeaux \u00e0 0\u20ac"
+    ],
+    "rfc186378",
+    "utilisateurs de l'appli"
+   ],
+   "30": [
+    [
+     "30% de r\u00e9duction"
+    ],
+    "rfb328261",
+    "nouveaux utilisateurs"
+   ],
+   "all": [
+    [
+     "Lot de coupons",
+     "de 100\u20ac"
+    ],
+    "afa190186",
+    "pour tous les utilisateurs"
+   ],
+   "prix": [
+    [
+     "Prix abordables"
+    ],
+    "rfa146037"
+   ]
+  },
+  "how": [
+   "1. T\u00e9l\u00e9chargez l'appli Temu",
+   "2. Ouvrez l'application",
+   "3. Tapez le code dans",
+   "la barre de recherche"
+  ],
+  "disc": [
+   "R\u00e9serv\u00e9 aux nouveaux utilisateurs de l'appli. 1 par personne.",
+   "Recherchez le code dans l'appli Temu. Voir conditions.",
+   "Frais d'importation exclus des seuils des coupons."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfb328261/animaux/img/cocker_neige.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#2a5fd6",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#c8102e"
+   ],
+   [
+    "#c8102e",
+    "#ffffff"
+   ]
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 97,
+  "bpm": 114,
+  "key": 52,
+  "intro": [
+   "Ne ratez pas",
+   "ce code Temu !!!"
+  ],
+  "disc_y": 0.875,
+  "pan": [
+   0,
+   -0.01
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.22,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.76,
+    "st": 1,
+    "d": 3.4,
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "off": "prix",
+    "y": 0.22,
+    "st": 2,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "all",
+    "y": 0.76,
+    "st": 0,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.24,
+    "st": 1,
+    "d": 5.2
+   }
+  ]
+ }
+}

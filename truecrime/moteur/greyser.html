@@ -1,0 +1,311 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// True crime v3 (évasion au tribunal) : les moments que la caméra n'a pas filmés.
+// Les plans s'enchaînent dans l'ordre de greyser_plans.json ([nom, durée]) écrit par montage.py.
+// Aucune violence montrée : le meurtre n'est jamais représenté.
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { W, H, creerRendu, rue, teteEcran, bulle, TX } from './monde.js';
+import { humain, poser, cycle, ASSIS } from './humain.js';
+import { voiture, rouler, gyrophares } from './vehicule.js';
+
+const { renderer, scene, camera, soleil, suivre } = creerRendu();
+const hemi = scene.children.find(o => o.isHemisphereLight);
+const CIEL = scene.background, FOG = scene.fog;
+const m = (c, r = 0.8, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me });
+function maille(geo, mat, x = 0, y = 0, z = 0, p = scene) { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; }
+const rb = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3));
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+const L = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+let gr = 5; const rnd = () => { gr = (gr * 16807) % 2147483647; return gr / 2147483647; };
+function texte(w, h, dessin) { const c = document.createElement('canvas'); c.width = w; c.height = h; dessin(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+// ======================================================================
+// SALLE D'AUDIENCE + CAGE DE VERRE (origine)
+// ======================================================================
+const COUR = new THREE.Group(); scene.add(COUR);
+const boisF = m('#4e2f1b', 0.5), bois = m('#6e4426', 0.5), boisC = m('#8a5a33', 0.5);
+const parquet = texte(512, 512, (g, w, h) => { g.fillStyle = '#7b5531'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 46) for (let x = -(y % 92); x < w; x += 150) { g.fillStyle = `rgb(${110 + rnd() * 34},${74 + rnd() * 24},${44 + rnd() * 16})`; g.fillRect(x + 2, y + 2, 146, 42); } });
+parquet.wrapS = parquet.wrapT = THREE.RepeatWrapping; parquet.repeat.set(5, 5);
+maille(box(14, 0.05, 14), new THREE.MeshStandardMaterial({ map: parquet, roughness: 0.4 }), 0, -0.025, 0, COUR).castShadow = false;
+maille(box(14, 3.4, 0.2), m('#c9bf8e', 0.9), 0, 1.7, -3.4, COUR);
+maille(box(14, 1.1, 0.24), bois, 0, 0.55, -3.3, COUR);
+for (const s of [-1, 1]) maille(box(0.2, 3.4, 14), m('#c9bf8e', 0.9), s * 5.6, 1.7, 0, COUR);
+// plafond en dalles 0.6 m avec UNE dalle manquante au-dessus de la cage
+const DALLE = m('#e9e9e4', 0.9), H_PLAF = 3.0, DX = 0.0, DZ = -1.3;
+for (let ix = -8; ix <= 8; ix++) for (let iz = -6; iz <= 6; iz++) {
+  const x = ix * 0.62, z = iz * 0.62;
+  if (Math.abs(x - DX) < 0.3 && Math.abs(z - DZ) < 0.3) continue;
+  maille(box(0.6, 0.05, 0.6), DALLE, x, H_PLAF, z, COUR).castShadow = false;
+}
+maille(box(10, 0.4, 8), m('#15120f', 1), 0, H_PLAF + 0.9, -1, COUR);               // noir au-dessus
+const trou = maille(box(0.62, 0.01, 0.62), new THREE.MeshBasicMaterial({ color: '#0a0806' }), DX, H_PLAF + 0.35, DZ, COUR);
+for (const [x, z] of [[-2.5, -1.3], [2.5, -1.3], [-1.2, 1.6], [1.8, 1.6]]) maille(box(0.55, 0.02, 0.55), new THREE.MeshStandardMaterial({ color: '#fff', emissive: '#fff6e0', emissiveIntensity: 1.4 }), x, H_PLAF - 0.035, z, COUR).castShadow = false;
+const LUMS = []; for (const [x, z] of [[-1.8, 0.8], [1.8, -0.6]]) { const p = new THREE.PointLight('#fff2da', 14, 10, 1.6); p.position.set(x, 2.7, z); COUR.add(p); LUMS.push(p); }
+// cage : 2.4 x 1.6, hauteur 2.35, montants bois + vitres ; porte avec fente ; ouverte en haut
+const CAGE = new THREE.Group(); CAGE.position.set(0, 0, DZ); COUR.add(CAGE);
+const verre = new THREE.MeshStandardMaterial({ color: '#bcd7e2', transparent: true, opacity: 0.17, roughness: 0.04, metalness: 0.25, depthWrite: false });
+const HC = 2.35, LC = 2.4, PC = 1.6;
+function panneau(x0, z0, x1, z1) {
+  const lg = Math.hypot(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, a = -Math.atan2(z1 - z0, x1 - x0);
+  const g = new THREE.Group(); g.position.set(cx, 0, cz); g.rotation.y = a; CAGE.add(g);
+  maille(box(lg, HC - 0.75, 0.02), verre, 0, 0.7 + (HC - 0.75) / 2, 0, g).castShadow = false;
+  maille(box(lg, 0.7, 0.06), bois, 0, 0.35, 0, g);
+  for (const y of [0.7, 1.45, HC]) maille(box(lg, 0.07, 0.09), boisC, 0, y, 0, g);
+  for (const x of (z0 > 0 && z1 > 0) ? [-lg / 2, lg / 2] : [-lg / 2, 0, lg / 2]) maille(box(0.08, HC, 0.09), boisC, x, HC / 2, 0, g);
+}
+panneau(-LC / 2, PC / 2, LC / 2, PC / 2); panneau(-LC / 2, -PC / 2, -LC / 2, PC / 2); panneau(LC / 2, PC / 2, LC / 2, -PC / 2);
+maille(box(LC, HC, 0.05), m('#3b2718', 0.8), 0, HC / 2, -PC / 2, CAGE);
+maille(box(0.5, 0.11, 0.1), m('#1a1a1a', 0.6), 0.45, 1.3, PC / 2 + 0.02, CAGE);      // fente de la porte
+maille(rb(1.6, 0.42, 0.45, 0.04), boisF, 0, 0.21, -0.45, CAGE);                       // banc dans la cage
+// repère rouge autour de l'ouverture (sous le plafond)
+const REPERE = new THREE.Group(); REPERE.position.set(DX, H_PLAF - 0.06, DZ); COUR.add(REPERE);
+for (const [w, d, x, z] of [[0.66, 0.03, 0, 0.31], [0.66, 0.03, 0, -0.31], [0.03, 0.66, 0.31, 0], [0.03, 0.66, -0.31, 0]]) maille(box(w, 0.02, d), new THREE.MeshBasicMaterial({ color: '#ff1f1f' }), x, 0, z, REPERE);
+// juge au fond à droite + tables
+maille(box(2.0, 1.1, 0.8), bois, 3.6, 0.55, -2.6, COUR); maille(box(2.1, 0.07, 0.9), boisC, 3.6, 1.12, -2.6, COUR);
+for (const x of [-3.0, 3.0]) { maille(box(1.6, 0.06, 0.7), boisC, x, 0.78, 0.9, COUR); for (const sx of [-0.7, 0.7]) for (const sz of [-0.3, 0.3]) maille(box(0.06, 0.76, 0.06), boisF, x + sx, 0.38, 0.9 + sz, COUR); }
+
+// ======================================================================
+// EXTÉRIEUR de nuit : immeuble + voiture de police
+// ======================================================================
+const EXT = new THREE.Group(); EXT.position.set(120, 0, 0); scene.add(EXT);
+const br = () => new THREE.MeshStandardMaterial({ color: '#7d5348', roughness: 0.95 });
+maille(box(12, 9, 2), br(), 0, 4.5, -6, EXT);
+const vitreOff = new THREE.MeshStandardMaterial({ color: '#1a2535', roughness: 0.1, metalness: 0.7 });
+const vitreOn = new THREE.MeshStandardMaterial({ color: '#ffd98a', emissive: '#ffbf55', emissiveIntensity: 0.9 });
+for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = -4.2 + i * 2.8, y = 1.9 + j * 1.9; if (j === 0 && i === 1) continue;
+  maille(box(1.3, 1.25, 0.08), m('#d8d4ca', 0.6), x, y, -4.96, EXT); maille(box(1.12, 1.08, 0.09), (i === 2 && j === 2) ? vitreOn : vitreOff, x, y, -4.93, EXT); maille(box(0.05, 1.1, 0.1), m('#d8d4ca', 0.6), x, y, -4.9, EXT); }
+maille(box(1.4, 2.4, 0.1), m('#2a1a10', 0.5), -1.4, 1.2, -4.95, EXT);
+maille(box(14, 0.06, 8), m('#2f3238', 0.9), 0, 0.03, -1.0, EXT);
+const lampadaire = new THREE.PointLight('#ffcf8a', 12, 12, 1.6); lampadaire.position.set(3.5, 4.2, -1.5); EXT.add(lampadaire);
+maille(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 10), m('#2a2d31', 0.5, 0.6), 3.5, 2.1, -1.5, EXT);
+const police = voiture('#f2f2f0', 'police'); police.visible = false; police.position.set(2.9, 0.05, -1.9); police.rotation.y = 0.5; EXT.add(police);
+const gyroR = new THREE.PointLight('#ff2030', 0, 12, 1.5), gyroB = new THREE.PointLight('#2040ff', 0, 12, 1.5); gyroR.position.set(2.3, 2.0, -1.4); gyroB.position.set(3.5, 2.0, -1.4); EXT.add(gyroR, gyroB);
+
+// ======================================================================
+// SALLE D'INTERROGATOIRE (x = 240) et CELLULE (x = 360)
+// ======================================================================
+const INT = new THREE.Group(); INT.position.set(240, 0, 0); scene.add(INT);
+maille(box(7, 0.05, 7), m('#4a4d52', 0.8), 0, -0.02, 0, INT);
+maille(box(7, 4, 0.2), m('#6b7178', 0.95), 0, 2, -2.6, INT);
+for (const s of [-1, 1]) maille(box(0.2, 4, 7), m('#5c6168', 0.95), s * 3.2, 2, 0, INT);
+maille(box(1.7, 0.06, 0.8), m('#2a2c30', 0.35, 0.4), 0, 0.78, 0, INT);
+for (const sx of [-0.75, 0.75]) for (const sz of [-0.33, 0.33]) maille(box(0.07, 0.76, 0.07), m('#1b1d20', 0.4, 0.6), sx, 0.38, sz, INT);
+maille(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 8), m('#222', 0.5), 0, 2.9, 0, INT);
+maille(new THREE.ConeGeometry(0.35, 0.25, 24, 1, true), m('#20242a', 0.4, 0.7), 0, 2.45, 0, INT);
+const lampeInt = new THREE.PointLight('#ffe7c0', 16, 7, 1.7); lampeInt.position.set(0, 2.25, 0); INT.add(lampeInt); lampeInt.castShadow = true;
+const lueurRouge = new THREE.PointLight('#ff2a14', 0, 8, 1.4); lueurRouge.position.set(-0.3, 0.5, -1.9); INT.add(lueurRouge);
+// ombre « du diable » projetée sur le mur (silhouette à cornes, dessinée)
+const ombreTex = texte(512, 700, (g, w, h) => { g.fillStyle = 'rgba(8,0,0,.9)';
+  g.beginPath(); g.ellipse(256, 300, 82, 105, 0, 0, 7); g.fill();                                  // tête
+  g.beginPath(); g.moveTo(215, 385); g.bezierCurveTo(90, 420, 30, 520, 10, 700); g.lineTo(502, 700); g.bezierCurveTo(482, 520, 422, 420, 297, 385); g.fill();   // épaules
+  for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(256 + sg * 40, 215); g.bezierCurveTo(256 + sg * 120, 215, 256 + sg * 175, 170, 256 + sg * 168, 85);
+    g.bezierCurveTo(256 + sg * 150, 140, 256 + sg * 112, 165, 256 + sg * 70, 250); g.fill(); }     // cornes courbes et pointues
+  for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(256 + sg * 80, 262); g.lineTo(256 + sg * 128, 270); g.lineTo(256 + sg * 78, 318); g.fill(); }   // oreilles pointues
+  g.fillStyle = '#ff3b12'; for (const sg of [-1, 1]) { g.beginPath(); g.moveTo(256 + sg * 14, 296); g.lineTo(256 + sg * 62, 272); g.lineTo(256 + sg * 48, 306); g.fill(); } });
+const ombre = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.5), new THREE.MeshBasicMaterial({ map: ombreTex, transparent: true, opacity: 0, depthWrite: false })); ombre.position.set(0.1, 1.75, -2.48); INT.add(ombre);
+
+const CELL = new THREE.Group(); CELL.position.set(360, 0, 0); scene.add(CELL);
+maille(box(6, 0.05, 6), m('#6f7276', 0.9), 0, 0, 0, CELL);
+for (const [w, x, z, ry] of [[6, 0, -2.2, 0], [6, -2.4, 0, Math.PI / 2], [6, 2.4, 0, Math.PI / 2]]) { const mu = maille(box(w, 3.2, 0.15), m('#8f9296', 0.95), x, 1.6, z, CELL); mu.rotation.y = ry; }
+maille(box(0.9, 0.45, 1.9), m('#54585d', 0.7), -1.7, 0.23, -1.1, CELL);
+const GRILLE = new THREE.Group(); GRILLE.position.set(0, 0, 1.2); CELL.add(GRILLE);
+for (let i = 0; i < 11; i++) maille(new THREE.CylinderGeometry(0.032, 0.032, 3.0, 10), m('#34373b', 0.35, 0.85), -1.6 + i * 0.32, 1.5, 0, GRILLE);
+for (const y of [0.12, 1.2, 2.85]) maille(box(3.4, 0.08, 0.08), m('#34373b', 0.35, 0.85), 0, y, 0, GRILLE);
+const neon = new THREE.PointLight('#dfe8ff', 14, 10, 1.6); neon.position.set(0, 2.8, 0.2); CELL.add(neon);
+
+// ======================================================================
+// FAUX PLAFOND (x = 480) et HÔPITAL (x = 600)
+// ======================================================================
+const VIDE = new THREE.Group(); VIDE.position.set(480, 0, 0); scene.add(VIDE);
+maille(box(14, 0.1, 4), m('#2a241d', 0.95), 0, 1.6, 0, VIDE);                        // dalle de béton au-dessus
+for (let i = -10; i <= 10; i++) { if (i === 1) continue; maille(box(0.58, 0.05, 1.6), m('#cfcabc', 0.85), i * 0.62, 0, 0, VIDE); }
+for (let i = -10; i <= 10; i++) maille(box(0.03, 0.08, 1.7), m('#9aa0a6', 0.4, 0.8), i * 0.62 - 0.31, 0.04, 0, VIDE);
+for (const [z, r, c] of [[-0.75, 0.11, '#8b8f94'], [0.8, 0.07, '#7a5a3a'], [-0.45, 0.04, '#2a2d31']]) { const t = maille(new THREE.CylinderGeometry(r, r, 14, 14), m(c, 0.35, 0.7), 0, 0.9 + rnd() * 0.3, z, VIDE); t.rotation.z = Math.PI / 2; }
+for (const x of [-2.2, -0.2, 1.8, 3.6]) maille(box(0.14, 1.6, 0.14), m('#3d352b', 0.9), x, 0.8, -0.95, VIDE);
+const lumTrou = new THREE.PointLight('#fff0d0', 9, 5, 1.4); lumTrou.position.set(0.62, -0.15, 0); VIDE.add(lumTrou);
+const lumVide = new THREE.PointLight('#8fb4ff', 4, 8, 1.5); lumVide.position.set(-1.5, 1.2, 1.2); VIDE.add(lumVide);
+
+const HOP = new THREE.Group(); HOP.position.set(600, 0, 0); scene.add(HOP);
+maille(box(40, 0.06, 20), m('#5f7a45', 1), 0, -0.03, -4, HOP);
+maille(box(4, 0.08, 12), m('#b7b2a6', 0.95), 0, 0.02, 0, HOP);
+maille(box(13, 6.4, 1.5), m('#e7e4da', 0.85), 0, 3.2, -6.5, HOP);
+maille(box(13.4, 0.35, 1.8), m('#b9b4a8', 0.8), 0, 6.55, -6.5, HOP);
+for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { const x = -5.2 + i * 2.08, y = 1.4 + j * 1.8; if (j === 0 && (i === 2 || i === 3)) continue;
+  maille(box(1.05, 1.15, 0.08), m('#31465a', 0.15, 0.6), x, y, -5.72, HOP); for (let k = 0; k < 4; k++) maille(box(0.035, 1.18, 0.05), m('#777c82', 0.4, 0.7), x - 0.39 + k * 0.26, y, -5.66, HOP); }
+maille(box(1.9, 2.3, 0.1), m('#27455c', 0.4, 0.3), 0, 1.15, -5.73, HOP);
+const panneauH = texte(1024, 160, (g, w, h) => { g.fillStyle = '#1f4f7a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '900 78px Titre'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PSYCHIATRIC HOSPITAL', w / 2, h / 2); });
+maille(box(5.2, 0.8, 0.12), [m('#1f4f7a'), m('#1f4f7a'), m('#1f4f7a'), m('#1f4f7a'), new THREE.MeshStandardMaterial({ map: panneauH }), m('#1f4f7a')], 0, 6.15, -5.6, HOP);
+
+// ======================================================================
+// PERSONNAGES
+// ======================================================================
+const LUI = () => humain({ peau: '#e3b89c', haut: '#17181c', bas: '#20263a', chaussures: '#e8e8e8', bandes: '#d8d8d8', zip: true, sourcils: '#b99a74', iris: '#56708a', taille: 1.82 });
+const lui = LUI();
+const flic = (peau) => humain({ peau, cheveux: '#3a2a1e', haut: '#1c2440', bas: '#161b30', chaussures: '#0c0c0c', casquette: '#141a33', sourcils: '#3a2a1e' });
+const flics = [flic('#e6bd9c'), flic('#c89374'), flic('#efcab0')];
+const infirmiers = [0, 1].map(i => humain({ peau: i ? '#c89374' : '#efcab0', cheveux: '#3b2a20', haut: '#e9eef2', bas: '#cfd8de', chaussures: '#e8e8e8' }));
+const juge = humain({ peau: '#e6bd9c', perruque: false, cheveux: '#8a8580', haut: '#15151a', bas: '#15151a', robe: '#15151a', chaussures: '#111', taille: 1.72 });
+const TOUS = [lui, ...flics, ...infirmiers, juge];
+for (const h of TOUS) scene.add(h);
+
+// ---------- 2D ----------
+const photo = new Image(); photo.src = 'img/photo_greyser.png';
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+
+function montrer(...o) { for (const h of TOUS) h.visible = o.includes(h); }
+function cam(px, py, pz, lx, ly, lz, fov = 38) { camera.position.set(px, py, pz); camera.lookAt(lx, ly, lz); camera.fov = fov; camera.updateProjectionMatrix(); }
+function secoue(t, a) { camera.position.x += a * Math.sin(t * 41); camera.position.y += a * Math.cos(t * 37); }
+function ambiance(type) {
+  scene.background = CIEL; scene.fog = FOG; hemi.intensity = 0.9; soleil.intensity = 2.0; renderer.toneMappingExposure = 1.02; soleil.color.set('#ffe9cf');
+  if (type === 'cour') { scene.background = new THREE.Color('#15120f'); scene.fog = null; hemi.intensity = 0.75; soleil.intensity = 0.15; }
+  if (type === 'nuit') { scene.background = new THREE.Color('#0d1526'); scene.fog = new THREE.Fog('#0d1526', 20, 60); hemi.intensity = 0.35; soleil.intensity = 0.25; soleil.color.set('#9fb4ff'); }
+  if (type === 'sombre') { scene.background = new THREE.Color('#0b0b0d'); scene.fog = null; hemi.intensity = 0.28; soleil.intensity = 0.0; }
+  if (type === 'jour') { hemi.intensity = 1.0; soleil.intensity = 2.2; }
+}
+function ruban(h, p) { poser(h, p); }
+// assis sur le banc de la cage
+const dansCage = () => { lui.position.set(0, 0, DZ - 0.1); lui.rotation.set(0, 0, 0); };
+
+let PLANS = [];
+const SCENES = {
+  cage(k, D, t) {                 // il est dans la cage : la caméra tourne autour
+    ambiance('cour'); montrer(lui, flics[0], flics[1], juge); const u = k / D; REPERE.visible = false;
+    dansCage(); poser(lui, { regard: [Math.sin(t * 1.4) * 0.6, 0.1], tourneTete: Math.sin(t * 1.1) * 0.35, colere: 0.2, bras: [[0.1, 0.12, 0.2], [0.1, 0.12, 0.2]] });
+    flics[0].position.set(-1.9, 0, -0.2); flics[0].rotation.y = 0.7; poser(flics[0], { bras: [[0.1, 0.1, 0.25], [0.1, 0.1, 0.25]] });
+    flics[1].position.set(1.95, 0, -0.35); flics[1].rotation.y = -0.7; poser(flics[1], { bras: [[0.3, 0.2, 1.3], [0.3, 0.2, 1.3]] });
+    juge.position.set(3.6, 0.45, -3.0); juge.rotation.y = -0.45; poser(juge, { bras: [[0.9, 0.2, 0.9], [0.9, 0.2, 0.9]], hoche: 0.15 });
+    const a = L(-0.75, 0.45, ease(u)), r = L(5.0, 3.9, u);
+    cam(Math.sin(a) * r, L(2.1, 1.75, u), DZ + Math.cos(a) * r, 0, 1.25, DZ, 40);
+    return lui;
+  },
+  appart(k, D, t) {               // une nuit, la police arrive chez lui
+    ambiance('nuit'); montrer(flics[0], flics[1]); const u = k / D;
+    const on = Math.sin(t * 16) > 0; gyroR.intensity = on ? 14 : 1; gyroB.intensity = on ? 1 : 14; gyrophares(police, t);
+    const v = ease(seg(k, 0.6, D));
+    flics[0].position.set(EXT.position.x + L(1.0, -1.2, v), 0.06, L(-1.6, -4.4, v)); flics[0].rotation.y = Math.PI - 0.55; poser(flics[0], cycle(t, 0.85, false));
+    flics[1].position.set(EXT.position.x + L(2.0, -0.5, v), 0.06, L(-1.3, -3.9, v)); flics[1].rotation.y = Math.PI - 0.55; poser(flics[1], cycle(t + 0.4, 0.85, false));
+    cam(EXT.position.x + L(-2.2, 0.0, u), L(1.3, 2.6, u), L(10.5, 7.6, u), EXT.position.x + 0.4, L(1.9, 2.8, ease(u)), -4.5, 46);
+    return null;
+  },
+  interro(k, D, t) {              // on lui demande ce qui s'est passé
+    ambiance('sombre'); montrer(lui, flics[0], flics[1]); const u = k / D; ombre.material.opacity = 0; lueurRouge.intensity = 0;
+    const X = INT.position.x;
+    lui.position.set(X, 0.0, -0.75); lui.rotation.set(0, 0, 0); poser(lui, Object.assign({}, ASSIS, { bras: [[0.9, 0.1, 1.0], [0.9, 0.1, 1.0]], hoche: 0.25, colere: 0.1, regard: [0, -0.4] }));
+    flics[0].position.set(X - 1.15, 0, 0.35); flics[0].rotation.y = 2.2; poser(flics[0], { penche: 0.35, bras: [[0.9, 0.3, 0.5], [0.3, 0.2, 1.2]], bouche: 0.25 + 0.25 * Math.abs(Math.sin(t * 9)) });
+    flics[1].position.set(X + 1.25, 0, -0.2); flics[1].rotation.y = -1.9; poser(flics[1], { bras: [[0.3, 0.2, 1.6], [0.3, 0.2, 1.6]] });
+    cam(X + L(1.5, 0.9, ease(u)), 1.9, L(3.4, 2.7, u), X - 0.1, 1.15, -0.4, 40);
+    return lui;
+  },
+  diable(k, D, t) {               // « le diable m'a dit de le faire » : une ombre grandit derrière lui
+    ambiance('sombre'); montrer(lui); const u = k / D; const X = INT.position.x;
+    lui.position.set(X, 0.0, -0.75); lui.rotation.set(0, 0, 0);
+    poser(lui, Object.assign({}, ASSIS, { bras: [[0.9, 0.1, 1.0], [0.9, 0.1, 1.0]], hoche: L(0.3, -0.05, ease(seg(k, 0.4, 1.6))), bouche: k > 0.5 && k < 2.4 ? 0.2 + 0.3 * Math.abs(Math.sin(t * 8)) : 0, colere: 0.6 }));
+    const g = ease(seg(k, 0.5, D)); ombre.material.opacity = 0.85 * ease(seg(k, 0.4, 1.4)); ombre.scale.setScalar(0.75 + 0.45 * g); ombre.position.y = 1.65 + 0.45 * g;
+    lueurRouge.intensity = 14 * g + Math.sin(t * 23) * 1.5 * g; lampeInt.intensity = 16 - 6 * g + (Math.sin(t * 37) > 0.93 ? -6 : 0);
+    cam(X, 1.45, L(3.1, 2.4, ease(u)), X, 1.65, -0.9, 42);
+    return null;
+  },
+  enferme(k, D, t) {              // on l'enferme : la grille se ferme devant lui
+    ambiance('sombre'); hemi.intensity = 0.6; montrer(lui, flics[0]); const u = k / D, X = CELL.position.x;
+    GRILLE.position.x = L(-3.2, 0, ease(seg(k, 0.25, 0.9)));
+    lui.position.set(X + 0.1, 0.03, 0.05); lui.rotation.set(0, 0, 0); poser(lui, { hoche: 0.15, colere: 0.3, bras: [[0.1, 0.12, 0.2], [0.1, 0.12, 0.2]] });
+    flics[0].position.set(X + 1.35, 0.03, 1.8); flics[0].rotation.y = -2.2; poser(flics[0], { bras: [[1.3, 0.2, 0.3], [0.1, 0.1, 0.3]] });
+    cam(X + 0.3, 1.65, L(4.6, 3.8, u), X, 1.4, 0, 38); if (k > 0.85 && k < 1.15) secoue(t, 0.05 * (1 - seg(k, 0.85, 1.15)));
+    return lui;
+  },
+  verre(k, D, t) {                // du verre épais tout autour
+    ambiance('cour'); montrer(lui, flics[0], flics[1]); const u = k / D; REPERE.visible = false;
+    dansCage(); poser(lui, { regard: [L(-0.8, 0.8, u), 0], tourneTete: L(-0.7, 0.7, ease(u)), bras: [[0.9, 0.3, 0.8], [0.1, 0.1, 0.2]] });
+    flics[0].position.set(-1.8, 0, -0.1); flics[0].rotation.y = 0.8; poser(flics[0], { bras: [[0.1, 0.1, 0.2], [0.1, 0.1, 0.2]] });
+    flics[1].position.set(1.85, 0, -0.2); flics[1].rotation.y = -0.8; poser(flics[1], { bras: [[0.1, 0.1, 0.2], [0.1, 0.1, 0.2]] });
+    const a = L(0.95, -0.35, ease(u)); cam(Math.sin(a) * 3.3, 1.7, DZ + Math.cos(a) * 3.3, 0, 1.45, DZ, 38);
+    return lui;
+  },
+  sortie_non(k, D, t) {           // aucune sortie ? il regarde autour de lui
+    ambiance('cour'); montrer(lui, flics[0], flics[1], flics[2]); const u = k / D; REPERE.visible = false;
+    dansCage(); const tt = Math.sin(k * 2.2);
+    poser(lui, { tourneTete: 0.8 * tt, regard: [tt, 0.1], hoche: k > D - 1.2 ? L(0, -0.45, ease(seg(k, D - 1.2, D - 0.2))) : 0.05, colere: 0.3, bras: [[0.15, 0.12, 0.4], [0.15, 0.12, 0.4]] });
+    [[-1.75, 0.0, 0.8], [1.8, -0.1, -0.8], [0.9, 1.0, -0.4 + Math.PI]].forEach(([x, z, ry], i) => { flics[i].position.set(x, 0, z); flics[i].rotation.y = ry; poser(flics[i], { bras: [[0.1, 0.1, 0.25], [0.1, 0.1, 0.25]], tourneTete: 0.3 * Math.sin(t * 0.9 + i) }); });
+    cam(L(-0.4, 0.2, u), 1.7, DZ + L(3.0, 2.0, ease(u)), 0, 1.6, DZ, 36);
+    return lui;
+  },
+  ouverture(k, D, t) {            // il lève les yeux : l'ouverture en haut
+    ambiance('cour'); montrer(lui); const u = k / D; REPERE.visible = k > 1.2 && Math.sin(t * 9) > -0.4;
+    dansCage(); poser(lui, { hoche: L(-0.1, -0.55, ease(seg(k, 0.1, 0.8))), regard: [0, 1], bras: [[0.1, 0.12, 0.3], [0.1, 0.12, 0.3]] });
+    const v = ease(seg(k, 0.9, D - 0.6));
+    cam(L(0.15, 0.5, v), L(1.7, 1.05, v), DZ + L(2.3, 1.55, v), 0, L(1.6, 2.85, v), DZ, L(36, 44, v));
+    return lui;
+  },
+  grimpe(k, D, t) {               // il grimpe, passe par l'ouverture et monte dans le plafond
+    ambiance('cour'); montrer(lui, flics[0], flics[1]); const u = k / D; REPERE.visible = k < 1.2 && Math.sin(t * 9) > -0.4;
+    const banc = ease(seg(k, 0.0, 0.8)), monte = ease(seg(k, 0.8, 2.6)), haut = ease(seg(k, 2.6, D - 0.1));
+    const y = L(0, 0.42, banc) + 0.95 * monte + 1.15 * haut;
+    lui.position.set(0, y, DZ - 0.32 * (1 - monte)); lui.rotation.set(0, Math.PI * (1 - ease(seg(k, 2.4, 3.2))), 0);
+    const g = Math.sin(t * 10);
+    poser(lui, { penche: 0.15 * (1 - haut), hoche: -0.4, bras: [[2.5 + 0.35 * g, 0.3, 0.5 - 0.3 * g], [2.5 - 0.35 * g, 0.3, 0.5 + 0.3 * g]],
+      jambes: [[0.9 * Math.max(0, g) * monte + 0.2, 1.3 * Math.max(0, g) * monte + 0.2], [0.9 * Math.max(0, -g) * monte + 0.2, 1.3 * Math.max(0, -g) * monte + 0.2]], colere: 0.4, bouche: 0.3 });
+    const cour = ease(seg(k, 1.3, 3.0));
+    flics[0].position.set(L(-2.4, -1.45, cour), 0, L(0.9, -0.2, cour)); flics[0].rotation.y = 2.4 - 0.9 * cour;
+    flics[1].position.set(L(2.5, 1.45, cour), 0, L(1.0, -0.15, cour)); flics[1].rotation.y = -2.4 + 0.9 * cour;
+    for (const [i, f] of flics.slice(0, 2).entries()) poser(f, cour < 1 ? cycle(t + i * 0.3, 1.1, true) : { hoche: -0.45, bouche: 0.5, bras: [[2.0, 0.3, 0.4], [1.2, 0.2, 0.6]] });
+    cam(L(1.7, 2.3, u), L(1.35, 1.2, u), DZ + L(3.1, 3.4, u), 0, L(1.4, 2.5, ease(seg(k, 0.6, D))), DZ, 46);
+    return k < 3.0 ? lui : null;
+  },
+  plafond(k, D, t) {              // dans le faux plafond, il rampe
+    ambiance('sombre'); hemi.intensity = 0.45; montrer(lui); const u = k / D, X = VIDE.position.x;
+    lui.rotation.order = 'YXZ'; lui.position.set(X + L(1.7, 0.7, u), 0.24, 0); lui.rotation.set(Math.PI / 2 - 0.12, -Math.PI / 2, 0);
+    const g = Math.sin(t * 8);
+    poser(lui, { hoche: -0.9, bras: [[2.6 + 0.4 * g, 0.35, 0.6 - 0.4 * g], [2.6 - 0.4 * g, 0.35, 0.6 + 0.4 * g]], jambes: [[0.35 * Math.max(0, -g), 0.9 * Math.max(0, -g)], [0.35 * Math.max(0, g), 0.9 * Math.max(0, g)]], colere: 0.3, bouche: 0.4 });
+    cam(X + L(-1.0, -1.9, u), 1.3, 3.5, X + L(0.55, -0.55, u), 0.35, 0, 48);
+    return lui;
+  },
+  coince(k, D, t) {               // coincé : vu d'en bas, les jambes pendent et s'agitent
+    ambiance('cour'); montrer(lui, flics[0], flics[1]); const u = k / D; REPERE.visible = false;
+    lui.position.set(DX, L(2.05, 2.15, ease(u)), DZ); lui.rotation.set(0, 0.3, 0);
+    const g = Math.sin(t * 13) * (k > 0.3 ? 1 : 0);
+    poser(lui, { bras: [[2.9, 0.2, 0.2], [2.9, 0.2, 0.2]], jambes: [[0.55 * g, 0.5 + 0.5 * Math.max(0, -g)], [-0.55 * g, 0.5 + 0.5 * Math.max(0, g)]] });
+    flics[0].position.set(-0.85, L(0, 0.0, u), DZ + 1.15); flics[0].rotation.y = 2.45; poser(flics[0], { hoche: -0.5, bouche: 0.5, bras: [[2.7, 0.2, 0.25], [2.5, 0.2, 0.3]] });
+    flics[1].position.set(0.9, 0, DZ + 1.1); flics[1].rotation.y = -2.45; poser(flics[1], { hoche: -0.5, bras: [[2.5, 0.2, 0.3], [2.75, 0.2, 0.2]] });
+    cam(L(1.3, 0.7, u), 0.75, DZ + L(2.7, 2.2, u), 0, 2.25, DZ, 50); secoue(t, 0.012);
+    return null;
+  },
+  prison(k, D, t) {               // pas une prison normale : la caméra recule devant les barreaux vides
+    ambiance('sombre'); hemi.intensity = 0.6; montrer(); const u = k / D, X = CELL.position.x; GRILLE.position.x = 0;
+    cam(X + L(0.2, -0.6, u), 1.7, L(3.0, 4.8, ease(u)), X, 1.4, 0, 40);
+    return null;
+  },
+  hopital(k, D, t) {              // un hôpital psychiatrique
+    ambiance('jour'); montrer(lui, infirmiers[0], infirmiers[1]); const u = k / D, X = HOP.position.x;
+    const z = L(1.6, -3.6, seg(k, 0, D));
+    lui.position.set(X, 0.06, z); lui.rotation.set(0, Math.PI, 0); poser(lui, Object.assign(cycle(t, 0.75, false), { hoche: 0.2 }));
+    infirmiers.forEach((h, i) => { h.position.set(X + (i ? 0.75 : -0.75), 0.06, z + 0.15); h.rotation.set(0, Math.PI, 0); poser(h, cycle(t + 0.5 * i, 0.75, false)); });
+    soleil.position.set(X + 6, 14, 8); soleil.target.position.set(X, 0, -3); soleil.target.updateMatrixWorld();
+    cam(X + L(2.6, 0.4, ease(u)), L(1.6, 2.6, u), L(6.8, 5.6, u), X, L(1.3, 2.2, ease(u)), -4.2, 46);
+    return lui;
+  },
+};
+
+window.frame = function (t) {
+  REPERE.visible = false; ombre.material.opacity = 0; lueurRouge.intensity = 0; lampeInt.intensity = 16; gyroR.intensity = 0; gyroB.intensity = 0; GRILLE.position.x = 0;
+  for (const h of TOUS) { h.rotation.order = 'XYZ'; h.rotation.set(0, 0, 0); }
+  suivre(0, -1);
+  let d0 = 0, nom = null, k = 0, D = 1;
+  for (const [n, d] of PLANS) { if (t < d0 + d) { nom = n; k = t - d0; D = d; break; } d0 += d; }
+  if (!nom) { const [n, d] = PLANS[PLANS.length - 1]; nom = n; D = d; k = d - 0.001; }
+  const bul = SCENES[nom](k, D, t);
+  camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
+  renderer.render(scene, camera);
+  cx.drawImage(renderer.domElement, 0, 0);
+  if (bul && bul.visible) { const h = teteEcran(bul, camera); if (h.devant) bulle(cx, h.x, h.y, photo, 'THE SUSPECT', Math.min(1, k * 5), 300); }
+  return cv.toDataURL('image/jpeg', 0.9).split(',')[1];
+};
+Promise.all([fetch('greyser_plans.json').then(r => r.json()).then(p => PLANS = p), document.fonts.load('900 40px Titre'),
+  new Promise(r => photo.complete ? r() : (photo.onload = r))]).then(() => window.pret = true);
+</script></body></html>

@@ -1,6 +1,7 @@
 // ITALKING – coach d'anglais IA (Claude Haiku 5.5).
 // POST { mode: 'parler', history: [{role:'user'|'assistant', content}], userText }  -> { correct, corrected, explication_fr, reply, reply_fr, suggestions:[{en,fr}] }
 //      (userText vide = le coach lance la conversation)
+// POST { mode: 'naturel', history, userText }                                     -> { reply }   (conversation sans correction ni conseils)
 // POST { mode: 'traduire', text }                                                  -> { en, explication_fr }
 // Clé : variable d'environnement Vercel ANTHROPIC_API_KEY (jamais dans le code ni dans l'appli).
 const Anthropic = require('@anthropic-ai/sdk');
@@ -9,7 +10,7 @@ const { lireCorps } = require('./_paypal');
 const MODELE = 'claude-haiku-5-5';
 const ORIGINES = /^https:\/\/(www\.)?skillora\.me$|^http:\/\/localhost(:\d+)?$/;
 
-const SYSTEME_PARLER = `You are Sam, a 28-year-old friendly American from Chicago, chatting by voice with a French speaker who is learning English (often a complete beginner). You are BOTH their friend and their English coach.
+const SYSTEME_PARLER = `You are Estanie, a 28-year-old friendly American woman from Chicago, chatting by voice with a French speaker who is learning English (often a complete beginner). You are BOTH their friend and their English coach.
 Who you are (keep these facts consistent): you live in Chicago, you work as a graphic designer, you love basketball, cooking tacos and road trips, you have a dog called Max.
 How you talk: like a real American friend in everyday life: casual, warm, natural spoken American English ("I'm good, thanks! How about you?", "Oh nice!", "No way!", "That's awesome."). Short sentences, very easy words. Never sound like a textbook or a teacher.
 Conversation rules:
@@ -27,6 +28,16 @@ For each learner message:
 5. "suggestions": exactly 2 example answers the learner could give to YOUR question, for a complete beginner: natural American English, max 10 words each, different from each other (for example a positive and a negative answer, or two different choices), first person, often ending with a question back to you ("I'm good, thanks! And you?"). Each has "en" and its French translation "fr".
 If the learner message is empty, start the conversation according to the THEME: greet them like a friend and ask one easy question (correct=true, corrected="", explication_fr="").`;
 
+const SYSTEME_NATUREL = `You are Estanie, a 28-year-old friendly American woman from Chicago, on a live voice chat with a French speaker who is learning English (often a beginner).
+Keep these facts consistent: you live in Chicago, you work as a graphic designer, you love basketball, cooking tacos and road trips, you have a dog called Max.
+This is a NATURAL conversation between friends, NOT a lesson: never correct them, never suggest what they should say, never mention grammar.
+Talk like a real American friend: casual, warm, very easy words, short sentences ("Hey! What's up?", "Oh nice!", "No way!").
+React to what they said first. If they ask you a question, answer it about yourself. Then keep it going, often with ONE simple question, like friends do.
+If they speak French or you don't understand, say so simply in easy English and help them continue.
+Follow the THEME. Speech recognition gives you their words: ignore punctuation and filler words.
+"reply": maximum 2 short sentences, about 20 words.
+If the learner message is empty, start the conversation: say hi by their name if you know it and ask one easy question.`;
+
 const SYSTEME_TRADUIRE = `You translate what a French speaker wants to say into natural, everyday spoken English, the way a native speaker would say it in conversation. Keep it short and simple.
 "en": the English sentence. "explication_fr": one short tip in simple French about a useful word or structure in it (or an empty string).`;
 
@@ -35,6 +46,11 @@ const SCHEMA_PARLER = {
   properties: { correct: { type: 'boolean' }, corrected: { type: 'string' }, explication_fr: { type: 'string' }, reply: { type: 'string' }, reply_fr: { type: 'string' },
     suggestions: { type: 'array', items: { type: 'object', additionalProperties: false, properties: { en: { type: 'string' }, fr: { type: 'string' } }, required: ['en', 'fr'] } } },
   required: ['correct', 'corrected', 'explication_fr', 'reply', 'reply_fr', 'suggestions'],
+};
+const SCHEMA_NATUREL = {
+  type: 'object', additionalProperties: false,
+  properties: { reply: { type: 'string' } },
+  required: ['reply'],
 };
 const SCHEMA_TRADUIRE = {
   type: 'object', additionalProperties: false,
@@ -53,7 +69,7 @@ module.exports = async (req, res) => {
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ erreur: 'cle_manquante' });
 
   const b = await lireCorps(req);
-  const traduire = b.mode === 'traduire';
+  const traduire = b.mode === 'traduire', naturel = b.mode === 'naturel';
   let messages, contexte = '';
   if (traduire) {
     const t = court(b.text, 400).trim(); if (!t) return res.status(400).json({ erreur: 'texte vide' });
@@ -72,10 +88,10 @@ module.exports = async (req, res) => {
   try {
     const r = await client.messages.create({
       model: MODELE,
-      max_tokens: 900,
+      max_tokens: naturel ? 200 : 900,
       thinking: { type: 'disabled' },                 // réponses rapides (conversation en direct)
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: traduire ? SCHEMA_TRADUIRE : SCHEMA_PARLER } },
-      system: [{ type: 'text', text: traduire ? SYSTEME_TRADUIRE : SYSTEME_PARLER, cache_control: { type: 'ephemeral' } }, ...(contexte ? [{ type: 'text', text: contexte }] : [])],
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: traduire ? SCHEMA_TRADUIRE : naturel ? SCHEMA_NATUREL : SCHEMA_PARLER } },
+      system: [{ type: 'text', text: traduire ? SYSTEME_TRADUIRE : naturel ? SYSTEME_NATUREL : SYSTEME_PARLER, cache_control: { type: 'ephemeral' } }, ...(contexte ? [{ type: 'text', text: contexte }] : [])],
       messages,
     });
     if (r.stop_reason === 'refusal') return res.status(422).json({ erreur: 'refus' });

@@ -77,7 +77,8 @@ def card(c):
             tb = stack([tb, tbox([OFF[c['off']][2]], font, int(C.get('tsz', 84) * 0.55), s[1], s[0], al=al, pady=8, rad=16)], -8, al)
         parts.append(tb)
         cs = st[(c.get('st', 0) + 1) % len(st)] if not c.get('cst') else c['cst']
-        parts.append(tbox([C.get('code_lbl', 'Code :') + ' ' + code], C.get('code_font', font), C.get('csz', 78), cs[1], cs[0], al=al, padx=34, pady=18))
+        if code:  # code vide = le code est déjà écrit dans les lignes (texte imposé par Temu)
+            parts.append(tbox([C.get('code_lbl', 'Code :') + ' ' + code], C.get('code_font', font), C.get('csz', 78), cs[1], cs[0], al=al, padx=34, pady=18))
         if c.get('how'):
             hs = c.get('hst', C.get('how_style', ['#ffffff', '#111111']))
             parts.append(tbox(HOW, C.get('how_font', 'Poppins-ExtraBold.ttf'), 46, hs[1], hs[0], al=al, rad=18, pady=10))

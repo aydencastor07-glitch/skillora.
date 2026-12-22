@@ -34,3 +34,24 @@ roblox_zetastory/ep02_city/frames720/
 roblox_zetastory/ep03_family/frames720/
 roblox_zetastory/*/frames720/
 roblox_zetastory/ep07_boing/frames720/
+
+# clipping: médias sources
+clipping/**/src/
+clipping/**/*.mp4
+clipping/**/*.mov
+clipping/**/out/
+clipping/**/tmp/
+styles_ref/*.mp4
+truecrime/**/*.mp4
+truecrime/moteur/node_modules/
+truecrime/moteur/*.mp4
+truecrime/moteur/*.jpg
+!truecrime/moteur/visage_gavin_v3.jpg
+
+# niche voiture : vidéos sources et rendus (trop lourds)
+voiture/**/src/
+voiture/**/*.mp4
+voiture/**/*.mov
+voiture/**/voix/*.wav
+voiture/**/tmp/
+truecrime/**/tmp/

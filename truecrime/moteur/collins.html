@@ -1,0 +1,339 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Film « Gavin Collins » : toutes les scènes animées (les extraits réels sont insérés au montage).
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { W, H, creerRendu, rue, teteEcran, bulle, TX } from './monde.js';
+import { humain, poser, cycle, ASSIS } from './humain.js';
+import { voiture, rouler, gyrophares } from './vehicule.js';
+
+const { renderer, scene, camera, soleil, suivre } = creerRendu();
+const hemi = scene.children.find(o => o.isHemisphereLight);
+const CIEL = scene.background, FOG = scene.fog;
+rue(scene, { de: -90, a: 120 });
+const m = (c, r = 0.8, me = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: me });
+function maille(geo, mat, x = 0, y = 0, z = 0, p = scene) { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; }
+const rb = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3));
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+const L = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+
+// ---------- personnages ----------
+const gavin = humain({ peau: '#c08e6a', barbe: '#2b211a', sourcils: '#2e211a', densiteBarbe: 0.72, bandes: '#efefef', zip: true });
+const proprio = humain({ peau: '#e9c4a4', cheveux: '#9a9a96', haut: '#7b7f86', bas: '#5c5346', chaussures: '#3a2a20', sourcils: '#8a8580', taille: 1.74, iris: '#4a6a7a' });
+const femme = humain({ peau: '#efcdb4', cheveux: '#5a3a22', longs: true, haut: '#9e2b3a', bas: '#2c3550', chaussures: '#1f1f1f', taille: 1.66, corpulence: 0.88, sourcils: '#4a3020', iris: '#3d5a40' });
+const terry = humain({ peau: '#efcfb8', cheveux: '#e8e6e0', casquette: '#8c7a5e', haut: '#c9b48e', bas: '#4d4a44', chaussures: '#2a2018', taille: 1.7, sourcils: '#d9d6cf', iris: '#5a6f7f' });
+const flic1 = humain({ peau: '#e6bd9c', cheveux: '#3a2a1e', haut: '#15171c', bas: '#15171c', chaussures: '#0e0e0e', gilet: true, casquette: '#101216' });
+const flic2 = humain({ peau: '#8d5b3e', cheveux: '#151110', haut: '#15171c', bas: '#15171c', chaussures: '#0e0e0e', gilet: true, casquette: '#101216' });
+const juge = humain({ peau: '#efcfb8', perruque: true, haut: '#a3161f', bas: '#a3161f', robe: '#a3161f', chaussures: '#111', taille: 1.72, sourcils: '#cfcac0' });
+for (const h of [gavin, proprio, femme, terry, flic1, flic2, juge]) scene.add(h);
+const canne = maille(new THREE.CylinderGeometry(0.014, 0.014, 0.9, 10), m('#3b2a1c', 0.6));
+terry.userData.bras[1].main.add(canne); canne.position.set(0, -0.42, 0.03);
+
+// ---------- voitures ----------
+const grise = voiture('#8b9198'); scene.add(grise);
+const rouge = voiture('#a3121c'); scene.add(rouge);
+const police = voiture('#f2f2f0', 'police'); scene.add(police);
+const garees = [];
+for (const [c, x, z] of [['#2c3e5c', -26, 2.9], ['#e9e9e6', -12, -2.9], ['#3f4a3a', 6, 2.9], ['#1c1c1e', 112, -2.9], ['#5d2f63', 48, 2.9], ['#a7a9ad', 70, -2.9], ['#7a1d22', 88, 2.9]]) {
+  const v = voiture(c); v.position.set(x, 0, z); v.rotation.y = z > 0 ? Math.PI : 0; scene.add(v); garees.push(v);
+}
+
+// ---------- couloir de la maison (intérieur, posé à x=300) ----------
+const COULOIR = new THREE.Group(); COULOIR.position.set(300, 0, 0); scene.add(COULOIR);
+const papier = m('#d9c9a8', 0.9), plinthe = m('#f2efe6', 0.6);
+maille(new THREE.BoxGeometry(2.4, 0.05, 7), m('#8a5a35', 0.55), 0, 0, 0, COULOIR);                     // parquet
+for (let i = 0; i < 12; i++) maille(new THREE.BoxGeometry(0.01, 0.052, 7), m('#6e4527', 0.6), -1.1 + i * 0.2, 0.001, 0, COULOIR);
+for (const s of [-1, 1]) { maille(new THREE.BoxGeometry(0.1, 2.7, 7), papier, s * 1.2, 1.35, 0, COULOIR); maille(new THREE.BoxGeometry(0.12, 0.15, 7), plinthe, s * 1.18, 0.075, 0, COULOIR); }
+maille(new THREE.BoxGeometry(2.4, 0.1, 7), m('#efece4', 0.9), 0, 2.72, 0, COULOIR);                    // plafond
+const fondCouloir = maille(new THREE.BoxGeometry(2.4, 2.7, 0.1), papier, 0, 1.35, -3.5, COULOIR);
+// mur de la porte d'entrée (z=+3.5) avec cadre et porte qui s'ouvre
+for (const [w, x] of [[0.65, -0.88], [0.65, 0.88]]) maille(new THREE.BoxGeometry(w, 2.7, 0.12), papier, x, 1.35, 3.5, COULOIR);
+maille(new THREE.BoxGeometry(1.1, 0.6, 0.12), papier, 0, 2.4, 3.5, COULOIR);
+const charniere = new THREE.Group(); charniere.position.set(-0.52, 0, 3.47); COULOIR.add(charniere);
+const porte = maille(rb(1.0, 2.08, 0.06, 0.01), m('#1d3b6b', 0.45), 0.5, 1.05, 0, charniere);
+maille(new THREE.BoxGeometry(0.4, 0.25, 0.065), new THREE.MeshStandardMaterial({ color: '#cfe0f0', emissive: '#cfe0f0', emissiveIntensity: 0.5 }), 0.5, 1.8, 0, charniere);
+maille(new THREE.SphereGeometry(0.035, 12, 8), m('#c9a227', 0.3, 0.9), 0.88, 1.0, -0.05, charniere);
+const lumiereDehors = maille(new THREE.PlaneGeometry(1.1, 2.1), new THREE.MeshBasicMaterial({ color: '#dfeefc' }), 0, 1.05, 3.6, COULOIR); lumiereDehors.rotation.y = Math.PI;
+// console + clés + miroir + escalier
+maille(rb(0.35, 0.05, 1.0, 0.01), m('#5a3a22', 0.5), 1.0, 0.85, 1.2, COULOIR);
+for (const dz of [-0.4, 0.4]) maille(new THREE.BoxGeometry(0.04, 0.85, 0.04), m('#4a2e1a', 0.5), 1.0, 0.42, 1.2 + dz, COULOIR);
+const cles = new THREE.Group(); cles.position.set(1.0, 0.885, 1.2); COULOIR.add(cles);
+maille(new THREE.TorusGeometry(0.025, 0.004, 8, 16), m('#cfd3d6', 0.2, 0.9), 0, 0, 0, cles).rotation.x = Math.PI / 2;
+for (const [dx, a] of [[0.04, 0.3], [0.03, -0.4]]) { const k = maille(new THREE.BoxGeometry(0.07, 0.004, 0.018), m('#c0c4c8', 0.25, 0.9), dx, 0, 0.01, cles); k.rotation.y = a; }
+maille(rb(0.05, 0.012, 0.03, 0.005), m('#111', 0.5), -0.05, 0, 0, cles);
+maille(new THREE.BoxGeometry(0.03, 0.8, 0.6), m('#c9b98a', 0.4, 0.5), 1.15, 1.6, 1.2, COULOIR);
+maille(new THREE.BoxGeometry(0.02, 0.72, 0.52), m('#b9c6cc', 0.05, 0.9), 1.13, 1.6, 1.2, COULOIR);
+for (let i = 0; i < 9; i++) maille(new THREE.BoxGeometry(0.9, 0.06, 0.3), m('#7a4e2c', 0.6), -0.7, 0.2 + i * 0.22, -1.2 - i * 0.26, COULOIR);
+const lampe = new THREE.PointLight('#ffe2b0', 6, 8); lampe.position.set(0, 2.5, 0); COULOIR.add(lampe);
+
+// ---------- arrêt de bus (x=60, trottoir nord) ----------
+const ABRI = new THREE.Group(); ABRI.position.set(60, 0.14, -6.2); scene.add(ABRI);
+const verreAbri = new THREE.MeshStandardMaterial({ color: '#c8d8e2', transparent: true, opacity: 0.25, roughness: 0.05 });
+maille(new THREE.BoxGeometry(3.2, 0.08, 1.4), m('#2e3338', 0.5, 0.5), 0, 2.45, 0, ABRI);
+for (const x of [-1.55, 1.55]) maille(new THREE.BoxGeometry(0.06, 2.45, 0.06), m('#2e3338', 0.5, 0.5), x, 1.22, -0.6, ABRI);
+maille(new THREE.BoxGeometry(3.1, 2.2, 0.02), verreAbri, 0, 1.2, -0.62, ABRI);
+maille(new THREE.BoxGeometry(0.02, 2.2, 1.2), verreAbri, -1.55, 1.2, 0, ABRI);
+maille(new THREE.BoxGeometry(1.8, 0.06, 0.3), m('#2e3338', 0.5, 0.5), 0.3, 0.5, -0.45, ABRI);
+const poteau = maille(new THREE.CylinderGeometry(0.04, 0.04, 2.8, 10), m('#5d6165', 0.5, 0.5), 2.3, 1.4, 0.4, ABRI);
+const panneau = maille(new THREE.CylinderGeometry(0.28, 0.28, 0.03, 24), m('#d81e24', 0.5), 2.3, 2.75, 0.4, ABRI); panneau.rotation.x = Math.PI / 2;
+maille(new THREE.BoxGeometry(0.5, 0.1, 0.035), m('#ffffff', 0.5), 2.3, 2.75, 0.42, ABRI);
+
+// ---------- scène de crime : rubalise + tente bleue ----------
+const CRIME = new THREE.Group(); CRIME.position.set(60, 0.14, -6.2); scene.add(CRIME);
+const tente = maille(new THREE.BoxGeometry(2.6, 2.1, 2.2), m('#2c5fc9', 0.7), -0.2, 1.05, -0.1, CRIME);
+const toitTente = maille(new THREE.ConeGeometry(1.9, 0.7, 4), m('#2c5fc9', 0.7), -0.2, 2.45, -0.1, CRIME); toitTente.rotation.y = Math.PI / 4;
+for (const [x0, z0, x1, z1] of [[-3.5, 2.6, 3.5, 2.6], [-3.5, 2.6, -3.5, -1.5], [3.5, 2.6, 3.5, -1.5]]) {
+  const Lr = Math.hypot(x1 - x0, z1 - z0); const n = Math.round(Lr / 0.3);
+  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; const b = maille(new THREE.BoxGeometry(0.3, 0.07, 0.01), m(i % 2 ? '#141414' : '#f5d90f', 0.6), L(x0, x1, t), 1.0 + 0.04 * Math.sin(i), L(z0, z1, t), CRIME); b.rotation.y = -Math.atan2(z1 - z0, x1 - x0); }
+}
+CRIME.visible = false;
+
+// ---------- tribunal (x=500) ----------
+const TRIB = new THREE.Group(); TRIB.position.set(500, 0, 0); scene.add(TRIB);
+const bois = m('#5a3720', 0.55), boisClair = m('#7a4d2c', 0.5);
+maille(new THREE.BoxGeometry(14, 0.05, 14), m('#3d2a1c', 0.7), 0, 0, 0, TRIB);
+maille(new THREE.BoxGeometry(14, 6, 0.2), boisClair, 0, 3, -5, TRIB);
+for (let i = -6; i <= 6; i++) maille(new THREE.BoxGeometry(0.08, 6, 0.24), bois, i, 3, -4.95, TRIB);
+maille(new THREE.BoxGeometry(5, 1.3, 1.2), bois, 0, 0.65 + 0.8, -3.6, TRIB);             // banc du juge (surélevé)
+maille(new THREE.BoxGeometry(5.2, 0.8, 2), bois, 0, 0.4, -3.8, TRIB);
+maille(new THREE.BoxGeometry(5.3, 0.08, 1.3), boisClair, 0, 2.14, -3.5, TRIB);
+const armes = maille(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 32), m('#c9a227', 0.35, 0.7), 0, 4.4, -4.85, TRIB); armes.rotation.x = Math.PI / 2;
+const marteau = new THREE.Group(); marteau.position.set(0.9, 2.2, -3.3); TRIB.add(marteau);
+maille(new THREE.CylinderGeometry(0.06, 0.06, 0.2, 16), bois, 0, 0, 0, marteau).rotation.z = Math.PI / 2;
+maille(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), bois, 0, 0.15, 0, marteau);
+maille(new THREE.BoxGeometry(2.6, 1.1, 0.1), bois, 2.5, 0.55, 2.2, TRIB);                // box des accusés
+maille(new THREE.BoxGeometry(0.1, 1.1, 1.6), bois, 1.2, 0.55, 1.4, TRIB);
+for (let i = 0; i < 6; i++) maille(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 8), m('#c9a227', 0.3, 0.8), 1.3 + i * 0.45, 1.6, 2.2, TRIB);
+maille(new THREE.BoxGeometry(2.6, 0.04, 0.04), m('#c9a227', 0.3, 0.8), 2.5, 2.1, 2.2, TRIB);
+const lustre = new THREE.PointLight('#ffd9a0', 30, 20); lustre.position.set(0, 5, 0); TRIB.add(lustre);
+
+// ---------- cellule (x=700) ----------
+const CELL = new THREE.Group(); CELL.position.set(700, 0, 0); scene.add(CELL);
+maille(new THREE.BoxGeometry(6, 0.05, 6), m('#77797c', 0.9), 0, 0, 0, CELL);
+for (const [w, x, z, ry] of [[6, 0, -2.5, 0], [6, -2.5, 0, Math.PI / 2], [6, 2.5, 0, Math.PI / 2]]) { const mu = maille(new THREE.BoxGeometry(w, 3.2, 0.15), m('#9a9c9e', 0.95), x, 1.6, z, CELL); mu.rotation.y = ry; }
+maille(new THREE.BoxGeometry(0.9, 0.45, 2), m('#5e6266', 0.7), -1.8, 0.23, -1.2, CELL);
+for (let i = 0; i < 13; i++) maille(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 10), m('#3d4044', 0.35, 0.8), -2.4 + i * 0.4, 1.55, 1.6, CELL);
+for (const y of [0.15, 2.9]) maille(new THREE.BoxGeometry(5, 0.08, 0.08), m('#3d4044', 0.35, 0.8), 0, y, 1.6, CELL);
+const neon = new THREE.PointLight('#dfe8ff', 12, 10); neon.position.set(0, 3, 0); CELL.add(neon);
+
+// ---------- briques qui volent (crash) : trajectoires précalculées ----------
+const BRIQUES = [];
+const matBrique = m('#a24a32', 0.9);
+let gr = 11; const rnd = () => { gr = (gr * 16807) % 2147483647; return gr / 2147483647; };
+for (let i = 0; i < 46; i++) { const b = maille(new THREE.BoxGeometry(0.22, 0.07, 0.11), matBrique); b.visible = false; BRIQUES.push({ b, v: [(rnd() - 0.2) * 5, 2 + rnd() * 4, -1.5 - rnd() * 3], w: [rnd() * 9, rnd() * 9, rnd() * 9], o: [(rnd() - 0.5) * 2.4, 0.3 + rnd() * 0.5, 0] }); }
+// fumée (pneus / crash)
+const FUMEE = []; const matFumee = new THREE.MeshStandardMaterial({ color: '#cfcfcf', transparent: true, opacity: 0.3, roughness: 1, depthWrite: false });
+for (let i = 0; i < 30; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), matFumee.clone()); f.visible = false; scene.add(f); FUMEE.push({ f, d: rnd(), a: rnd() * 6.28, h: rnd() }); }
+function fumee(x, y, z, t, dur = 1.5, force = 1) {
+  FUMEE.forEach((p, i) => { const tt = (t - p.d * 0.6); if (tt < 0 || tt > dur) { p.f.visible = false; return; } const k = tt / dur;
+    p.f.visible = true; p.f.position.set(x - k * 2 * force * (0.5 + p.h), y + k * 1.2 * p.h + 0.2, z + Math.cos(p.a) * k * 1.2); p.f.scale.setScalar(0.4 + k * 2.2 * force); p.f.material.opacity = 0.28 * (1 - k); });
+}
+function cacherFumee() { FUMEE.forEach(p => p.f.visible = false); }
+
+// ---------- 2D : photo, cartes, compteur ----------
+const photo = new Image(); photo.src = 'img/photo_collins.png';
+const mug = new Image(); mug.src = 'img/mugshot.png';
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+function etiquette(txt, x, y, fond = '#e01e2b', taille = 46) {
+  cx.font = `900 ${taille}px Titre`; const tw = cx.measureText(txt).width;
+  cx.fillStyle = fond; cx.beginPath(); cx.roundRect(x - tw / 2 - 22, y, tw + 44, taille * 1.45, 14); cx.fill();
+  cx.fillStyle = '#fff'; cx.textBaseline = 'top'; cx.fillText(txt, x - tw / 2, y + taille * 0.22);
+}
+function compteur(v, a) {
+  const x = 540, y = 800, r = 230; cx.save(); cx.globalAlpha = a;
+  cx.fillStyle = 'rgba(10,10,14,.78)'; cx.beginPath(); cx.arc(x, y, r + 30, 0, 7); cx.fill();
+  cx.lineWidth = 16; cx.strokeStyle = '#333'; cx.beginPath(); cx.arc(x, y, r, Math.PI * 0.75, Math.PI * 2.25); cx.stroke();
+  const f = Math.min(1, v / 140); cx.strokeStyle = v > 90 ? '#ff2a2a' : '#ffd21f'; cx.beginPath(); cx.arc(x, y, r, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * f)); cx.stroke();
+  for (let k = 0; k <= 14; k++) { const a2 = Math.PI * (0.75 + 1.5 * k / 14); cx.strokeStyle = '#ddd'; cx.lineWidth = k % 2 ? 3 : 6; cx.beginPath(); cx.moveTo(x + Math.cos(a2) * (r - 34), y + Math.sin(a2) * (r - 34)); cx.lineTo(x + Math.cos(a2) * (r - 12), y + Math.sin(a2) * (r - 12)); cx.stroke(); }
+  const an = Math.PI * (0.75 + 1.5 * f); cx.strokeStyle = '#ff3b30'; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + Math.cos(an) * (r - 40), y + Math.sin(an) * (r - 40)); cx.stroke();
+  cx.fillStyle = '#fff'; cx.font = '900 120px Titre'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(Math.round(v), x, y + 70);
+  cx.font = '900 44px Titre'; cx.fillText('MPH', x, y + 150); cx.textAlign = 'left'; cx.restore();
+}
+
+// ---------- helpers ----------
+function montrer(...objs) { for (const o of [gavin, proprio, femme, terry, flic1, flic2, juge, grise, rouge, police, COULOIR, TRIB, CELL, CRIME]) o.visible = objs.includes(o); }
+function cam(px, py, pz, lx, ly, lz, fov = 38) { camera.position.set(px, py, pz); camera.lookAt(lx, ly, lz); camera.fov = fov; camera.updateProjectionMatrix(); }
+function secoue(t, a) { camera.position.x += a * Math.sin(t * 41); camera.position.y += a * Math.cos(t * 37); }
+function ambiance(type) {
+  scene.background = CIEL; scene.fog = FOG; hemi.intensity = 1.0; soleil.intensity = 2.6; renderer.toneMappingExposure = 1.05; soleil.color.set('#fff3df');
+  if (type === 'orage') { scene.background = new THREE.Color('#40464f'); scene.fog = new THREE.Fog('#4b525c', 20, 80); hemi.intensity = 0.55; soleil.intensity = 1.0; renderer.toneMappingExposure = 0.9; }
+  if (type === 'soir') { scene.background = new THREE.Color('#283348'); scene.fog = new THREE.Fog('#2c3850', 15, 70); hemi.intensity = 0.45; soleil.intensity = 0.6; soleil.color.set('#ffb070'); }
+  if (type === 'interieur') { scene.background = new THREE.Color('#111'); scene.fog = null; hemi.intensity = 0.5; soleil.intensity = 0.0; }
+}
+const CONDUIT = (t, e = 0.6) => Object.assign({}, ASSIS, { bras: [[1.25, 0.25, 0.55 + 0.1 * Math.sin(t * 9)], [1.35, 0.25, 0.45]], penche: 0.12, bouche: e * (0.5 + 0.5 * Math.abs(Math.sin(t * 7))), colere: 1, tourneTete: -0.2 });
+function aBord(h, v, cote = -1) { v.add(h); h.position.set(-0.12, 0.04, cote * 0.4); h.rotation.y = Math.PI / 2; }
+function descendre(h) { if (h.parent !== scene) { scene.attach(h); } }
+
+// ======================================================================
+// PLANS (temps du montage final ; 0–4.4 et 18.54–19.94 = vraies images)
+// ======================================================================
+window.frame = function (t) {
+  let bul = null, ecran = '#000', over = [];
+  BRIQUES.forEach(p => p.b.visible = false); cacherFumee(); CRIME.visible = false;
+  gyrophares(police, t); grise.rotation.set(0, 0, 0); rouge.rotation.set(0, 0, 0);
+  for (const h of [gavin, proprio, femme, terry, flic1, flic2, juge]) { descendre(h); h.rotation.set(0, 0, 0); }
+
+  if (t < 4.4 || (t >= 18.54 && t < 19.94)) { ambiance('jour'); montrer(); cam(0, -50, 0, 0, -60, 0); }
+
+  else if (t < 6.1) {                      // S1 : vraie photo d'identité (carte) sur la rue floue
+    const k = t - 4.4; ambiance('jour'); montrer(gavin); gavin.position.set(0, 0.14, -5.6); poser(gavin, { colere: 0.3 });
+    cam(3 - k * 0.6, 1.6, -1, 0, 1.4, -5.6, 40); suivre(0, -5.6); ecran = 'mug';
+  }
+  else if (t < 9.1) {                      // S2 : Gavin dans la rue, le ciel s'assombrit, caméra qui tourne
+    const k = (t - 6.1) / 3; ambiance(k > 0.4 ? 'orage' : 'jour'); montrer(gavin);
+    gavin.position.set(0, 0.14, -5.6); gavin.rotation.y = 0.3;
+    poser(gavin, { colere: 0.8, hoche: -0.05, regard: [0.2, 0], bras: [[0.1, 0.15, 0.3], [0.1, 0.15, 0.3]], bouche: 0.1 + 0.15 * Math.sin(t * 3) });
+    const a = 0.9 - k * 1.2; cam(Math.sin(a) * 3.4, 1.55 - k * 0.3, -5.6 + Math.cos(a) * 3.4, 0, 1.55, -5.6, 34); suivre(0, -5.6); bul = gavin;
+  }
+  else if (t < 10.6) {                     // S3 : « the son of God » — bras levés, éclair
+    const k = (t - 9.1) / 1.5; ambiance('orage'); montrer(gavin);
+    gavin.position.set(0, 0.14, -5.6); gavin.rotation.y = 0.1;
+    const lv = ease(seg(k, 0, 0.35));
+    poser(gavin, { colere: 0.4, hoche: -0.35 * lv, bouche: 0.7 * lv, bras: [[2.9 * lv, 0.35, 0.15], [2.9 * lv, 0.35, 0.15]] });
+    cam(0.6, 0.5, -2.6 + k * 0.4, 0, 1.6, -5.6, 42); suivre(0, -5.6); bul = gavin;
+    if (t > 9.75 && t < 9.95) { scene.background = new THREE.Color('#e8eefc'); hemi.intensity = 3; }
+  }
+  else if (t < 12.35) {                    // S4 : il défonce la porte du couloir, le propriétaire recule
+    const k = t - 10.6; ambiance('interieur'); montrer(COULOIR, gavin, proprio);
+    const ouv = ease(seg(k, 0.1, 0.3)); charniere.rotation.y = -1.9 * ouv;
+    gavin.position.set(300 + 0.1, 0, L(4.3, 1.6, ease(seg(k, 0.15, 1.3)))); gavin.rotation.y = Math.PI;
+    poser(gavin, Object.assign(cycle(t, 1.0, true), { colere: 1, bouche: 0.6 }));
+    proprio.position.set(300 - 0.55, 0, L(-0.3, -1.1, ease(seg(k, 0.3, 1.2)))); proprio.rotation.y = 0.35;
+    poser(proprio, { penche: -0.15, bras: [[1.1, 0.4, 1.4], [1.1, 0.4, 1.4]], bouche: 0.7, colere: -0.6, hoche: 0.1 });
+    cam(300 + 0.95, 1.6, -2.9, 300 - 0.15, 1.25, 1.8, 50); if (k > 0.1 && k < 0.5) secoue(t, 0.03); bul = gavin;
+  }
+  else if (t < 13.3) {                     // S5 : gros plan, il attrape les clés
+    const k = (t - 12.35) / 0.95; ambiance('interieur'); montrer(COULOIR, gavin);
+    gavin.position.set(300 + 0.45, 0, 1.45); gavin.rotation.y = Math.PI / 2 + 0.55;
+    poser(gavin, { penche: 0.25, colere: 1, bouche: 0.3, regard: [0, -0.5], bras: [[0.2, 0.1, 0.2], [L(0.3, 1.1, ease(seg(k, 0, 0.45))), 0.05, 0.4]] });
+    if (k > 0.45) { const mn = gavin.userData.bras[1].main; mn.add(cles); cles.position.set(0, -0.12, 0.03); } else { COULOIR.add(cles); cles.position.set(1.0, 0.885, 1.2); }
+    cam(300 + 0.2, 1.65, -0.9, 300 + 0.75, 1.3, 1.35, 44); bul = gavin;
+  }
+  else if (t < 14.6) {                     // S6 : il démarre en trombe, fumée de pneus
+    const k = t - 13.3; ambiance('jour'); montrer(grise, gavin); aBord(gavin, grise); poser(gavin, CONDUIT(t, 1));
+    const d = 1.5 * k * k * 3; grise.position.set(-4 + d, 0, -2.9); rouler(grise, d);
+    fumee(-4 + d - 1.9, 0.2, -2.9, k, 1.6, 1);
+    cam(-8, 0.9, 1.5, -3 + d * 0.5, 0.9, -2.9, 38); suivre(-2, -2.9); bul = gavin;
+  }
+  else if (t < 16.6) {                     // S7a : travelling, il fonce dans la rue
+    const k = t - 14.6, d = 10 + k * 26, x = -40 + d; ambiance('jour'); montrer(grise, gavin); aBord(gavin, grise); poser(gavin, CONDUIT(t, 1));
+    grise.position.set(x, 0, -1.9); rouler(grise, d);
+    cam(x + 3.2 - k * 1.5, 0.7, 2.6, x, 0.9, -1.9, 44); secoue(t, 0.025); suivre(x, -1.9); bul = gavin;
+  }
+  else if (t < 18.54) {                    // S7b : caméra basse face à la voiture + compteur 120 mph
+    const k = t - 16.6, d = k * 30, x = 10 + d; ambiance('jour'); montrer(grise, gavin); aBord(gavin, grise); poser(gavin, CONDUIT(t, 1));
+    grise.position.set(x, 0, -1.9); rouler(grise, d);
+    cam(52, 0.45, -0.6, x, 0.8, -1.9, 40); secoue(t, 0.02); suivre(x, -1.9);
+    over.push(() => compteur(L(40, 120, ease(seg(k, 0, 1.4))), Math.min(1, k * 4)));
+  }
+  else if (t < 22.1) {                     // S8 : il s'encastre dans une maison (impact à 21.2)
+    const k = t - 19.94, ti = 1.25; ambiance('jour'); montrer(grise, gavin); aBord(gavin, grise); poser(gavin, CONDUIT(t, 1));
+    const xImp = 33, zMur = -8.2;
+    let px, pz, ry;
+    if (k < ti) { const u = k / ti; px = L(18, xImp, u); pz = L(-1.9, zMur + 1.9, u * u); ry = -0.5 * u; }
+    else { px = xImp; pz = zMur + 1.9; ry = -0.5 - 0.08 * Math.min(1, (k - ti) * 3); grise.rotation.z = 0.03; }
+    grise.position.set(px, 0, pz); grise.rotation.y = ry; rouler(grise, k < ti ? k * 25 : ti * 25);
+    if (k >= ti) { const tt = k - ti; BRIQUES.forEach(p => { p.b.visible = true; const g = 9.8;
+      const y = Math.max(0.05, p.o[1] + p.v[1] * tt - 0.5 * g * tt * tt); p.b.position.set(xImp + 2 + p.o[0] + p.v[0] * tt * 0.6, y, zMur + 0.2 + p.v[2] * tt * -0.5); p.b.rotation.set(p.w[0] * tt, p.w[1] * tt, p.w[2] * tt); });
+      fumee(xImp + 2, 0.6, zMur + 0.5, tt, 2.0, 1.4); }
+    cam(xImp - 7 + k * 0.6, 1.4, 2.5, xImp + 1, 0.9, zMur + 0.8, 42);
+    if (k > ti && k < ti + 0.5) secoue(t, 0.12 * (1 - (k - ti) / 0.5)); suivre(xImp, zMur); bul = gavin;
+  }
+  else if (t < 24.7) {                     // S9 : « Did that stop him? Not a chance. » — il sort de l'épave
+    const k = t - 22.1; ambiance('jour'); montrer(grise, gavin);
+    grise.position.set(33, 0, -6.3); grise.rotation.y = -0.58; grise.rotation.z = 0.03;
+    gavin.position.set(L(32.2, 31.2, ease(seg(k, 0, 1.2))), 0.14, -4.6); gavin.rotation.y = -0.35;
+    poser(gavin, Object.assign(k < 1.2 ? cycle(t, 0.7, false) : {}, { colere: 1, bouche: k > 1.4 ? 0.5 + 0.4 * Math.abs(Math.sin(t * 8)) : 0.2, regard: [0.3, 0], tourneTete: k > 1.2 ? 0.3 : 0 }));
+    BRIQUES.forEach(p => { p.b.visible = true; p.b.position.y = 0.05; });
+    fumee(35, 0.8, -7.7, 1.2 + k * 0.4, 2.5, 1.2);
+    cam(L(29.6, 30.0, k / 2.6), 1.65, L(-1.6, -2.4, k / 2.6), 31.5, 1.55, -4.6, 34); suivre(31, -4.6); bul = gavin;
+  }
+  else if (t < 27.35) {                    // S10 : carjacking au carrefour
+    const k = t - 24.7; ambiance('jour'); montrer(rouge, femme, gavin);
+    const xr = 44 + (k > 1.9 ? 1.5 * (k - 1.9) * (k - 1.9) * 4 : 0); rouge.position.set(xr, 0, 1.9); rouge.rotation.y = Math.PI; rouler(rouge, xr - 44);
+    if (k < 1.0) { aBord(femme, rouge, -1); poser(femme, Object.assign({}, ASSIS, { bras: [[1.2, 0.2, 0.5], [1.2, 0.2, 0.5]], bouche: k > 0.7 ? 0.8 : 0, colere: -0.5 })); }
+    else { femme.position.set(L(43.8, 49.0, ease(seg(k, 1.0, 2.6))), 0.14, L(3.0, 4.5, ease(seg(k, 1.0, 2.6)))); femme.rotation.y = 1.35; poser(femme, Object.assign(cycle(t, 1.1, true), { bouche: 0.8, colere: -0.7 })); }
+    if (k < 1.3) { gavin.position.set(L(40.5, 43.7, ease(seg(k, 0, 0.8))), 0.14, 3.4); gavin.rotation.y = Math.PI / 2 - 0.4; poser(gavin, Object.assign(cycle(t, 1.1, true), { colere: 1, bouche: 0.7, bras: [[1.3, 0.2, 0.2], [0.3, 0.1, 1]] })); }
+    else { aBord(gavin, rouge, -1); poser(gavin, CONDUIT(t, 1)); }
+    cam(39.0 + k * 0.6, 1.9, 6.4, 43.5, 1.0, 2.4, 44); suivre(44, 2.5); bul = gavin;
+    if (k > 1.9) fumee(xr + 2, 0.2, 1.9, k - 1.9, 1.2, 0.8);
+  }
+  else if (t < 29.6) {                     // S11 : l'arrêt de bus de Mansfield Woodhouse, le grand-père attend
+    const k = t - 27.35; ambiance('jour'); montrer(terry);
+    terry.position.set(60.4, 0.14, -5.4); terry.rotation.y = 0.15;
+    poser(terry, { penche: 0.08, hoche: 0.05 + 0.03 * Math.sin(t * 1.3), bras: [[0.05, 0.12, 0.2], [0.45, 0.12, 0.6]], regard: [0.4, 0] });
+    cam(L(54, 56, k / 2.25), 1.5, L(2.5, 1.2, k / 2.25), 60.2, 1.3, -5.6, 38); suivre(60, -5.6);
+    over.push(() => etiquette('MANSFIELD WOODHOUSE', 540, 330, '#1d4fbf', 50));
+    over.push(() => { const h = teteEcran(terry, camera); if (k > 0.5) etiquette('TERRY RADFORD, 87', h.x, h.y - 260, '#222', 40); });
+  }
+  else if (t < 32.05) {                    // S12 : la voiture rouge recule à toute vitesse vers le trottoir (coupe au noir)
+    const k = t - 29.6; ambiance('jour'); montrer(rouge, gavin, terry); aBord(gavin, rouge, -1); poser(gavin, Object.assign(CONDUIT(t, 1), { tourneTete: 1.4 }));
+    terry.position.set(60.4, 0.14, -5.4); terry.rotation.y = 0.15; poser(terry, { regard: [0.4, 0], bras: [[0.05, 0.12, 0.2], [0.45, 0.12, 0.6]] });
+    const d = 1.2 * k * k * 2.2; rouge.position.set(L(66, 66 - d * 0.7, 1), 0, L(0.5, 0.5 - d * 0.75, 1)); rouge.rotation.y = 0.85; rouler(rouge, -d);
+    cam(70.5, 1.3, 4.2, 63, 1.0, -3.5, 40); secoue(t, 0.015); suivre(64, -2); bul = gavin;
+    if (k > 2.25) ecran = 'noir';
+  }
+  else if (t < 35.07) {                    // S13 : rubalise, tente bleue, soirée (on ne montre rien de choquant)
+    const k = t - 32.05; ambiance('soir'); montrer(police, flic1, flic2); CRIME.visible = true;
+    police.position.set(52, 0, -2.9); police.rotation.y = 0.2;
+    flic1.position.set(57.5, 0.14, -3.6); flic1.rotation.y = 0.4; poser(flic1, { bras: [[0.1, 0.1, 0.2], [0.1, 0.1, 0.2]], hoche: 0.1 });
+    flic2.position.set(62.5, 0.14, -3.3); flic2.rotation.y = -0.6; poser(flic2, { bras: [[0.3, 0.2, 1.4], [0.3, 0.2, 1.4]] });
+    cam(L(66, 63, k / 3), 1.7, 6.5, 60, 1.1, -5.5, 40); suivre(60, -5);
+    over.push(() => etiquette('TERRY RADFORD, 87', 540, 330, '#222', 46));
+  }
+  else if (t < 37.7) {                     // S14 : il percute une voiture de police puis se fait arrêter
+    const k = t - 35.07, ti = 1.0; ambiance('jour'); montrer(rouge, police, gavin, flic1, flic2);
+    police.position.set(82, 0, -1.9); police.rotation.y = Math.PI;
+    if (k < ti) { const x = L(62, 79.6, k / ti); rouge.position.set(x, 0, -1.9); rouler(rouge, x); aBord(gavin, rouge, -1); poser(gavin, CONDUIT(t, 1)); }
+    else { rouge.position.set(79.6, 0, -1.9); rouge.rotation.z = 0.02; police.position.x = 82.25; }
+    if (k >= ti + 0.55) {
+      descendre(gavin); gavin.position.set(78.6, 0.14, 0.3); gavin.rotation.y = -0.25;
+      poser(gavin, { penche: 0.35, hoche: 0.2, colere: 1, bouche: 0.5, bras: [[-0.6, 0.15, 0.6], [-0.6, 0.15, 0.6]] });
+      flic1.position.set(78.0, 0.14, -0.05); flic1.rotation.y = 0.9; poser(flic1, { bras: [[1.2, 0.1, 0.6], [0.9, 0.1, 0.8]], penche: 0.2 });
+      flic2.position.set(79.25, 0.14, -0.1); flic2.rotation.y = -0.9; poser(flic2, { bras: [[1.0, 0.1, 0.6], [1.0, 0.1, 0.6]], penche: 0.2 });
+    } else { flic1.position.set(84, 0.14, 0.3); flic1.rotation.y = -1.5; poser(flic1, cycle(t, 1.1, true)); flic2.position.set(85, 0.14, -0.4); flic2.rotation.y = -1.6; poser(flic2, cycle(t + 0.3, 1.1, true)); }
+    cam(74 + k * 0.6, 1.5, 6.2, 79.5, 1.0, -0.8, 40); if (k > ti && k < ti + 0.45) secoue(t, 0.13); suivre(79, -1); bul = gavin;
+    if (k >= ti && k < ti + 1.2) fumee(81, 0.8, -1.9, k - ti, 1.4, 1);
+  }
+  else if (t < 41.3) {                     // S15 : tribunal — « Jailed for life… minimum of just 14 years »
+    const k = t - 37.7; ambiance('interieur'); montrer(TRIB, juge, gavin);
+    juge.position.set(500, 0.85, -3.95); juge.rotation.y = 0; poser(juge, { bras: [[0.9, 0.2, 0.9], [L(0.9, 1.6, Math.abs(Math.sin(Math.max(0, t - 38.1) * 7)) * (t > 38.1 && t < 38.6 ? 1 : 0)), 0.2, 0.9]], hoche: 0.15, bouche: k < 1.5 ? 0.3 * Math.abs(Math.sin(t * 9)) : 0 });
+    marteau.rotation.z = (t > 38.1 && t < 38.6) || (t > 39.7 && t < 40.1) ? -0.6 * Math.abs(Math.sin(t * 14)) : 0;
+    gavin.position.set(502.5, 0.05, 2.7); gavin.rotation.y = Math.PI + 0.2; poser(gavin, { colere: 0.2, hoche: 0.1, bras: [[-0.3, 0.12, 0.4], [-0.3, 0.12, 0.4]] });
+    if (k < 1.8) cam(500 + 2.4 - k * 0.3, 2.7, 0.2, 500, 2.55, -3.9, 34);
+    else cam(502.25, 1.72, 0.4, 502.5, 1.6, 2.7, 32);
+    bul = k >= 1.8 ? gavin : null;
+    over.push(() => { if (k > 0.4) etiquette('LIFE', 540, 1440, '#e01e2b', 90); if (t > 39.6) etiquette('MIN. 14 YEARS', 540, 1610, '#111', 70); });
+  }
+  else {                                   // S16 : derrière les barreaux — « Is that enough? »
+    const k = t - 41.3; ambiance('interieur'); montrer(CELL, gavin);
+    gavin.position.set(700.2, 0, 0.8); gavin.rotation.y = 0; poser(gavin, { colere: 0.6, hoche: 0.05, regard: [0, 0], bras: [[0.1, 0.12, 0.2], [0.1, 0.12, 0.2]] });
+    cam(700.2, 1.68, 3.9 - k * 0.5, 700.2, 1.62, 0.8, 30); bul = gavin;
+  }
+
+  camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
+  renderer.render(scene, camera);
+  cx.drawImage(renderer.domElement, 0, 0);
+  if (ecran === 'noir') { cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H); }
+  if (ecran === 'mug') {   // carte « photo d'identité » qui claque à l'écran
+    const k = t - 4.4, s = 1 + 0.25 * Math.max(0, 1 - k * 5);
+    cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(0, 0, W, H);
+    const w = 700 * s, h = 860 * s, x = 540 - w / 2, y = 290 - (h - 860) / 2;
+    cx.save(); cx.translate(540, 900); cx.rotate(-0.03); cx.translate(-540, -900);
+    cx.fillStyle = '#fff'; cx.fillRect(x - 16, y - 16, w + 32, h + 120);
+    cx.drawImage(mug, x, y, w, h);
+    cx.fillStyle = '#111'; cx.font = '900 64px Titre'; cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.fillText('GAVIN COLLINS, 39', 540, y + h + 18); cx.textAlign = 'left';
+    cx.restore();
+    if (k < 0.12) { cx.fillStyle = `rgba(255,255,255,${0.9 * (1 - k / 0.12)})`; cx.fillRect(0, 0, W, H); }
+  }
+  for (const f of over) f();
+  if (bul && bul.visible && ecran !== 'noir') { const h = teteEcran(bul, camera); bulle(cx, h.x, h.y, photo, 'GAVIN COLLINS', 1); }
+  return cv.toDataURL('image/jpeg', 0.9).split(',')[1];
+};
+Promise.all([document.fonts.load('900 40px Titre'), ...[photo, mug].map(i => new Promise(r => i.complete ? r() : (i.onload = r)))]).then(() => window.pret = true);
+</script></body></html>

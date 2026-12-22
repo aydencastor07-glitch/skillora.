@@ -85,7 +85,7 @@ maille(box(1.4, 2.4, 0.1), m('#2a1a10', 0.5), -1.4, 1.2, -4.95, EXT);
 maille(box(14, 0.06, 8), m('#2f3238', 0.9), 0, 0.03, -1.0, EXT);
 const lampadaire = new THREE.PointLight('#ffcf8a', 12, 12, 1.6); lampadaire.position.set(3.5, 4.2, -1.5); EXT.add(lampadaire);
 maille(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 10), m('#2a2d31', 0.5, 0.6), 3.5, 2.1, -1.5, EXT);
-const police = voiture('#f2f2f0', 'police'); police.position.set(2.9, 0.05, -1.9); police.rotation.y = 0.5; EXT.add(police);
+const police = voiture('#f2f2f0', 'police'); police.visible = false; police.position.set(2.9, 0.05, -1.9); police.rotation.y = 0.5; EXT.add(police);
 const gyroR = new THREE.PointLight('#ff2030', 0, 12, 1.5), gyroB = new THREE.PointLight('#2040ff', 0, 12, 1.5); gyroR.position.set(2.3, 2.0, -1.4); gyroB.position.set(3.5, 2.0, -1.4); EXT.add(gyroR, gyroB);
 
 // ======================================================================

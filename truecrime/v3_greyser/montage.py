@@ -63,21 +63,22 @@ def segments():
             sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
             vf = (f"{DELOGO},setpts=(PTS-STARTPTS)/{v},scale={sw}:{sh}:flags=lanczos,crop={W}:{H}:'min(max(0,{cx}*iw-ow/2),iw-ow)':'min(max(0,{cy}*ih-oh/2),ih-oh)',"
                   f"unsharp=5:5:0.7,eq=contrast=1.06:saturation=1.1,fps={FPS},tpad=stop_mode=clone:stop_duration=1")
-            ins = ['-ss', '%.3f' % s0, '-t', '%.3f' % (dur * v + 0.3), '-i', P('src', 'orig.mp4')]
+            ins = ['-ss', '%.3f' % s0, '-t', '%.3f' % (dur * v + 0.3), '-i', P('src', 'orig.mp4'), '-i', P('tmp', 'badge.png')]
+            vf = '[0:v][1:v]overlay=0:0,' + vf
         else:
             vf = f"fps={FPS},tpad=stop_mode=clone:stop_duration=1"
             ins = ['-ss', '%.3f' % off, '-i', P('anim3d.mp4')]
             off += round(dur, 3)
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-an', '-vf', vf, '-frames:v', str(n),
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-an', '-filter_complex' if s == 'r' else '-vf', vf, '-frames:v', str(n),
                         '-c:v', 'libx264', '-crf', '16', '-preset', 'fast', '-pix_fmt', 'yuv420p', f], check=True)
         liste.append(f)
     open(P('tmp', 'liste.txt'), 'w').write(''.join("file '%s'\n" % f for f in liste))
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', P('tmp', 'liste.txt'), '-c', 'copy', P('tmp', 'video.mp4')], check=True)
 
-def badge():                       # « CRIMINALS » seul, par-dessus l'ancien logo
-    im = Image.new('RGBA', (W, H)); dr = ImageDraw.Draw(im)
-    f = ImageFont.truetype(os.path.join(ICI, '..', '..', 'temu', 'fonts', 'BebasNeue-Regular.ttf'), 96)
-    x0, y0, x1, y1 = 154, 216, 468, 420
+def badge():                       # « CRIMINALS » seul, peint sur l'ancien logo dans la vidéo d'origine
+    im = Image.new('RGBA', (576, 1024)); dr = ImageDraw.Draw(im)
+    f = ImageFont.truetype(os.path.join(ICI, '..', '..', 'temu', 'fonts', 'BebasNeue-Regular.ttf'), 52)
+    x0, y0, x1, y1 = 83, 118, 250, 224
     dr.rectangle([x0, y0, x1, y1], fill=(8, 8, 8, 255))
     bb = f.getbbox('CRIMINALS'); dr.text(((x0 + x1 - (bb[2] - bb[0])) / 2 - bb[0], (y0 + y1 - (bb[3] - bb[1])) / 2 - bb[1]), 'CRIMINALS', font=f, fill=(255, 255, 255, 255))
     im.save(P('tmp', 'badge.png'))
@@ -95,16 +96,16 @@ SFX = [(S1, 'boom', 0.0, .5, 1.6), (S1, 'whoosh', 4.15, .4, 1.0), (S1, 'sirene',
        (S1, 'marteau', 60.85, .9, 1.4)]
 
 def mixage():
-    ins = ['-i', P('tmp', 'video.mp4'), '-i', P('tmp', 'st.mov'), '-i', P('tmp', 'badge.png'), '-i', P('audio', 'voix.mp3')]
-    fc = ['[0:v][2:v]overlay=0:0[b];[b][1:v]overlay=0:0:format=auto,format=yuv420p[v]', '[3:a]aresample=48000,apad,atrim=0:%.2f,asplit[voix][cle]' % FIN]
+    ins = ['-i', P('tmp', 'video.mp4'), '-i', P('tmp', 'st.mov'), '-i', P('audio', 'voix.mp3')]
+    fc = ['[0:v][1:v]overlay=0:0:format=auto,format=yuv420p[v]', '[2:a]aresample=48000,apad,atrim=0:%.2f,asplit[voix][cle]' % FIN]
     sx = []
-    for k, (dos, n, t, vol, dm) in enumerate(SFX, start=4):
+    for k, (dos, n, t, vol, dm) in enumerate(SFX, start=3):
         ins += ['-i', os.path.join(dos, n + '.mp3')]
         fc.append('[%d:a]aresample=48000,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.25,volume=%.2f,adelay=%d:all=1[s%d]' % (k, dm, max(0, dm - 0.25), vol, int(t * 1000), k))
         sx.append('[s%d]' % k)
     fc.append('%samix=inputs=%d:normalize=0[fx]' % (''.join(sx), len(sx)))
     fc.append('[fx][cle]sidechaincompress=threshold=0.04:ratio=3:attack=10:release=220[fxd]')
-    fc.append('[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,loudnorm=I=-14:TP=-2:LRA=11[a]' % (FIN, FIN - 0.05))
+    fc.append('[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,loudnorm=I=-14:TP=-2:LRA=11,volume=2dB,alimiter=limit=0.75:level=disabled[a]' % (FIN, FIN - 0.05))
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]',
                     '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-t', '%.2f' % FIN,
                     '-movflags', '+faststart', P('evasion_final.mp4')], check=True)
@@ -112,7 +113,7 @@ def mixage():
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'plans':
         ecrire_plans_3d(); sys.exit()
-    segments(); badge()
+    os.makedirs(P('tmp'), exist_ok=True); badge(); segments()
     ST.rendre(MOTS, FIN, P('tmp', 'st.mov'), 'mot', y=0.66, cles=CLES)
     mixage()
     print('OK', P('evasion_final.mp4'), FIN)

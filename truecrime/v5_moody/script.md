@@ -12,43 +12,41 @@ animations 3D les plus poussées possible (modèle Opus demandé par l'utilisate
 — May they die also.
 
 [NARRATEUR]
-That woman is not sorry. Not even a little.
+That woman is not sorry.
 So what did she do?
-And what gave her away was right in front of her eyes.
+And what got her caught was right in front of her.
 
 Her name is Christine Moody.
-She and her husband, Jeremy, were part of a racist skinhead gang.
-And they hunted sex offenders.
+She and her husband, Jeremy, were in a racist skinhead gang.
+They hunted sex offenders.
 
-Their target: Charles Parker. Fifty-nine. On the register.
+Their target: Charles Parker, on the register.
 
 July 2013. South Carolina.
 They pull up at his house and lift the bonnet.
-The car looks broken.
-It isn't.
+The car looks broken. It isn't.
 
 Charles comes out to help.
-Jeremy pulls a gun... and forces him inside.
+Jeremy pulls a gun and forces him inside.
 
 But Charles is not alone.
 His wife, Gretchen, is home.
-She is not on any register.
+She is on no register.
 That did not save her.
 Both are shot and stabbed.
 
-The next day, a customer arrives.
-The front door is wide open.
-No witness. No suspect.
+The next day, a customer finds the door wide open.
+No witness.
 
 But the Moodys missed one thing.
-A yellow sign with a smiley face:
+A yellow sign:
 "Smile, you're on camera."
 
 The camera saw them arrive.
 It even heard Jeremy say: "I'm not here to rob you."
 
 Three days later, they were arrested.
-Police say they already had another name.
+They already had another name.
 
 Two life sentences each.
 And she walked away smiling.

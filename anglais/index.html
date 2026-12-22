@@ -544,7 +544,7 @@ function vueIA() {
   <div class="fix" id="iaFix"><div class="l1" id="iaFixT"></div></div>
   <div class="bar"><button class="rond main" id="mic">🎤</button></div>
   <button class="ask" id="ask">💬 Comment on dit… ?</button>`, true);
-  $('#mic').onclick = () => { if (!ecoute) ecouterIA(); };
+  $('#mic').onclick = () => { if (!ecoute) { silence(); ecouterIA(); } };
   $('#ask').onclick = () => demander(false, repriseIA);
 }
 const THEMES = [['🤝', 'Entre amis', 'two friends chatting casually about their day, life, plans and hobbies'], ['👋', 'Rencontre', 'meeting someone new for the first time: names, where you are from, what you do, hobbies'],
@@ -572,13 +572,13 @@ function montrerReponse(j) {
   z.querySelectorAll('button').forEach(bt => bt.onclick = () => { stopSeance = false; dire(sg[+bt.dataset.k].en); });
   sg.forEach(x => urlEnLigne(x.en));
 }
-const conseils = j => { const sg = (j.suggestions || []).filter(x => x && x.en).slice(0, 2); return sg.length ? ['You can say:', sg[0].en, ...(sg[1] ? ['Or:', sg[1].en] : []), 'Your turn.'] : []; };
 async function repriseIA() {                         // retour au coach après un exercice ou « Comment on dit »
   quitter(); stopSeance = false; vueIA();
   if (!IA.dernier) return tourIA('');
-  montrerReponse(IA.dernier); await direSuite('Let us continue.', IA.dernier.reply, ...conseils(IA.dernier)); if (!stopSeance) ecouterIA();
+  montrerReponse(IA.dernier); await direSuite('Let us continue.', IA.dernier.reply); if (!stopSeance) ecouterIA();
 }
 async function ecouterIA() {
+  if (ecoute) return;                                   // tu l'as coupée avec 🎤 : on écoute déjà
   const t = await ecouterUneFois('en-US', x => { const o = $('#oui'); if (o) o.innerHTML = '<b>' + x + '</b>'; });
   if (stopSeance || !surIA()) return;
   if (!t) { $('#oui').innerHTML = 'Je n’ai rien entendu. Appuie sur 🎤 et parle.'; return; }

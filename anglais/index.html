@@ -92,6 +92,8 @@ select{background:#0b1a26;color:var(--t);border:1px solid var(--line);border-rad
 .sug{margin:14px auto 0;max-width:460px}.sug .k{font-family:Orbitron;font-size:11px;letter-spacing:2px;color:var(--ok);text-align:center;margin-bottom:8px}
 .sug button{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid rgba(52,245,164,.45);background:rgba(52,245,164,.07);color:var(--t);font-size:18px;font-weight:700}
 .sug button small{display:block;color:#bfe9ff;font-weight:500;font-size:14px;margin-top:3px}
+.modes{display:flex;gap:10px;margin:4px 0 14px}.modes button{flex:1;text-align:left;background:var(--glass);border:1px solid var(--line);border-radius:16px;color:var(--t);padding:12px;font-family:Inter}.modes button b{display:block;font-size:15px;margin-bottom:4px}.modes button small{color:var(--dim);font-size:12px;line-height:1.35}.modes button.on{border-color:var(--ok);box-shadow:0 0 22px rgba(52,245,164,.18) inset}
+.chat{display:flex;flex-direction:column;gap:10px;margin:12px 0}.msg{scroll-margin-bottom:140px;max-width:85%;padding:11px 14px;border-radius:18px;font-size:17px;line-height:1.4;border:1px solid var(--line)}.msg.sam{align-self:flex-start;background:rgba(26,163,255,.14);border-bottom-left-radius:6px}.msg.moi{align-self:flex-end;background:rgba(255,184,77,.14);border-color:rgba(255,184,77,.35);border-bottom-right-radius:6px}
 </style>
 </head>
 <body>
@@ -174,6 +176,14 @@ let NAT = null, audioEnCours = null;
 function chargerVoix() { NAT = null; if (R.voix === 'telephone') return; fetch(`audio/${R.voix}/index.json`).then(r => r.json()).then(j => { NAT = j; }).catch(() => {}); }
 const motPropre = t => t.replace(/[^A-Za-z' -]/g, '').replace(/^'+|'+$/g, '').toLowerCase();
 function fichier(txt, lent) { if (!NAT) return null; const f = lent ? NAT.l[motPropre(txt)] : NAT.n[txt]; return f ? `audio/${R.voix}/${f}` : null; }
+// un seul lecteur audio, débloqué au premier toucher : sinon le téléphone refuse le son et le texte reste muet
+const LECTEUR = new Audio(); let lecteurPret = false, couper = null;
+const RIEN = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+document.addEventListener('click', () => {
+  if (lecteurPret) return; lecteurPret = true;
+  try { LECTEUR.src = RIEN; LECTEUR.play().catch(() => { lecteurPret = false; });
+    if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}
+}, true);
 // voix en ligne (Google, via /api/voix) pour les phrases inventées par l'IA ; mémorisée pour ne pas la refaire
 const SONS = new Map(); let enLigneOK = true;
 function urlEnLigne(txt) {
@@ -182,7 +192,7 @@ function urlEnLigne(txt) {
   const p = fetch('/api/voix', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(VOIXF ? { text: txt, voix: 'f' } : { text: txt }) })
     .then(r => { if (r.status === 503 || r.status === 502) enLigneOK = false; return r.ok ? r.blob() : null; })
     .then(b => b ? URL.createObjectURL(b) : null).catch(() => null);
-  p.then(u => { if (!u) SONS.delete(txt); }); SONS.set(txt, p); return p;
+  p.then(u => { if (!u) SONS.delete(cle); }); SONS.set(cle, p); return p;
 }
 // mot seul prononcé lentement : voix Google (bien plus juste que les fichiers préparés), sinon fichier préparé
 const MOTS = new Map();
@@ -194,34 +204,51 @@ function urlMot(txt) {
     .then(b => b && b.size > 500 ? URL.createObjectURL(b) : null).catch(() => null).finally(() => clearTimeout(to));
   p.then(u => { if (!u) MOTS.delete(m); }); MOTS.set(m, p); return p;
 }
+let voixLentes = 0;
+const attendre = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 async function dire(txt, lent) {
   let url = null;
-  if (lent && !/\s/.test(txt.trim())) url = await urlMot(txt);
+  if (lent && !/\s/.test(txt.trim())) url = await attendre(urlMot(txt), 2000);
   if (!url && !VOIXF) url = fichier(txt, lent);
-  if (!url && !lent && txt.length > 1) url = await urlEnLigne(txt);
+  if (!url && !lent && txt.length > 1 && enLigneOK) {       // voix en ligne : 1,2 s maximum, sinon la voix du téléphone tout de suite
+    url = await attendre(urlEnLigne(txt), 1500);
+    if (url) voixLentes = 0; else if (++voixLentes >= 3) enLigneOK = false;
+  }
   if (stopSeance && !url) return;
   return jouer(url, txt, lent);
 }
 function jouer(url, txt, lent) {
-  if (url) return new Promise(res => {
-    let fait = false; const fin = () => { if (!fait) { fait = true; clearInterval(iv); coachParle = false; audioAnalyse = null; res(); } };
-    const a = new Audio(url); audioEnCours = a; a.playbackRate = lent ? 1 : R.vitesse / 0.95;
-    if (AC && AC.state === 'running') { try { AC.createMediaElementSource(a).connect(AN); audioAnalyse = a; } catch (e) { audioAnalyse = null; } } else audioAnalyse = null;
+  if (!url) return parlerTel(txt, lent);
+  return jouerFichier(url, txt, lent).then(ok => ok ? undefined : parlerTel(txt, lent));   // si le son ne part pas, le téléphone le dit
+}
+function jouerFichier(url, txt, lent) {
+  return new Promise(res => {
+    if (couper) couper();
+    let fait = false, parti = false;
+    const a = LECTEUR;
+    const fin = ok => { if (!fait) { fait = true; clearInterval(iv); coachParle = false; audioAnalyse = null; if (couper === arret) couper = null; res(ok); } };
+    const arret = () => fin(true); couper = arret;
+    a.src = url; audioEnCours = a; a.defaultPlaybackRate = a.playbackRate = lent ? 1 : R.vitesse / 0.95; audioAnalyse = null;
     const iv = setInterval(() => { if (!a.paused) pulse(0.18 + Math.random() * 0.25); }, 90);
-    a.onplay = () => { coachParle = true; }; a.onended = a.onerror = fin; a.onpause = () => { if (a.currentTime < a.duration - 0.05) fin(); };
-    a.play().catch(() => { fin(); });
-    setTimeout(fin, 3000 + txt.length * 160);
+    a.onplaying = () => { parti = true; coachParle = true; }; a.onended = () => fin(true); a.onerror = () => fin(parti);
+    a.onpause = () => { if (a.currentTime < a.duration - 0.05) fin(true); };
+    a.play().catch(() => fin(false));
+    setTimeout(() => { if (!parti && !fait) { try { a.pause(); } catch (e) {} fin(false); } }, 2500);
+    setTimeout(() => fin(true), 3000 + txt.length * 160);
   });
+}
+function parlerTel(txt, lent) {
   return new Promise(res => {
     if (!('speechSynthesis' in window)) return res();
     let fait = false; const fin = () => { if (!fait) { fait = true; coachParle = false; res(); } };
     const u = new SpeechSynthesisUtterance(txt); u.lang = voix ? voix.lang : 'en-US'; if (voix) u.voice = voix;
-    if (VOIXF) { const f = voixAnglaises().find(x => /female|samantha|zira|aria|jenny|google us english/i.test(x.name)); if (f) u.voice = f; u.pitch = 1.1; } u.rate = lent ? 0.62 : R.vitesse; u.pitch = 0.95;
+    u.rate = lent ? 0.62 : R.vitesse; u.pitch = 0.95;
+    if (VOIXF) { const f = voixAnglaises().find(x => /female|samantha|zira|aria|jenny|google us english/i.test(x.name)); if (f) u.voice = f; u.pitch = 1.1; }
     u.onboundary = () => pulse(0.35); u.onstart = () => { coachParle = true; }; u.onend = u.onerror = fin;
-    speechSynthesis.speak(u); setTimeout(fin, 2500 + txt.length * 140);
+    speechSynthesis.resume(); speechSynthesis.speak(u); setTimeout(fin, 2500 + txt.length * 140);
   });
 }
-function silence() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (audioEnCours) { try { audioEnCours.pause(); } catch (e) {} audioEnCours = null; } }
+function silence() { if ('speechSynthesis' in window) speechSynthesis.cancel(); if (audioEnCours) { try { audioEnCours.pause(); } catch (e) {} audioEnCours = null; } if (couper) couper(); }
 async function direSuite(...l) { silence(); for (const x of l) { if (stopSeance) return; Array.isArray(x) ? await dire(x[0], x[1]) : await dire(x); } }
 
 // ================= TEXTE -> MOTS =================
@@ -343,12 +370,12 @@ function jourFait() { const k = new Date().toISOString().slice(0, 10), j = store
 function quitter() { stopSeance = true; arreter(); silence(); }
 
 function accueil() {
-  quitter(); etat('idle', 'en ligne');
+  quitter(); etat('idle', 'en ligne'); VOIXF = false;
   const h = new Date().getHours(); const salut = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   ecran(`<div class="hello"><h2>${salut}</h2><p>Parle. Je t’arrête à la moindre erreur.</p></div>
   <div class="alerte" id="alerte">Ouvre ce site dans <b>Google Chrome</b> pour que je puisse t’entendre.</div>
   <div class="tiles">
-    <button class="tile big" id="tIA" style="border-color:rgba(52,245,164,.6);box-shadow:0 0 30px rgba(52,245,164,.12) inset"><span class="k" style="color:var(--ok)">PARLER AVEC SAM</span><b>Conversation avec un ami américain</b><small>Entre amis, rencontre, travail, voyage… Il te montre quoi dire et te corrige.</small></button>
+    <button class="tile big" id="tIA" style="border-color:rgba(52,245,164,.6);box-shadow:0 0 30px rgba(52,245,164,.12) inset"><span class="k" style="color:var(--ok)">PARLER AVEC ESTANIE</span><b>Conversation avec une amie américaine</b><small>Mode naturel ou mode entraînement. Entre amis, rencontre, travail, voyage…</small></button>
     <button class="tile big" id="tLive"><span class="k">LIVE COACH</span><b>Conversation en direct</b><small>Je te pose une question, tu réponds, je corrige.</small></button>
     <button class="tile" id="tLec"><span class="k">PHRASES</span><b>Leçons</b><small>110 phrases du quotidien</small></button>
     <button class="tile big" id="tAsk" style="border-color:rgba(255,184,77,.55)"><span class="k" style="color:#ffb84d">DEMANDER</span><b>Comment on dit… ?</b><small>Dis-le en français, je te donne l’anglais et on le répète.</small></button>
@@ -508,9 +535,10 @@ async function appelIA(corps) {
   const r = await fetch('/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps) });
   const j = await r.json().catch(() => ({ erreur: 'reseau' })); if (!r.ok || j.erreur) throw j; return j;
 }
-const IA = { hist: [], dernier: null };
+const IA = { hist: [], dernier: null, mode: store.get('modeSam', 'naturel') };
+const surIA = () => $('#iaEn') || $('#chat');
 function vueIA() {
-  ecran(`<h3 style="color:var(--ok)">SAM · ${(IA.titre || 'ENTRE AMIS').toUpperCase()}</h3>
+  ecran(`<h3 style="color:var(--ok)">ESTANIE · ${(IA.titre || 'ENTRE AMIS').toUpperCase()}</h3>
   <div class="coach"><div class="en" id="iaEn">…</div>${R.fr ? '<div class="fr" id="iaFr"></div>' : ''}</div>
   <div class="oui" id="oui"></div>
   <div class="fix" id="iaFix"><div class="l1" id="iaFixT"></div></div>
@@ -524,12 +552,16 @@ const THEMES = [['🤝', 'Entre amis', 'two friends chatting casually about thei
   ['🍔', 'Restaurant / café', 'ordering food and drinks at a restaurant or a coffee shop, then chatting'], ['🛍️', 'Shopping', 'shopping in a store: sizes, prices, asking for help'],
   ['❤️', 'Sortir / dating', 'a relaxed first date or hanging out: tastes, music, movies, going out'], ['🎲', 'Sujet libre', 'any topic the learner likes; ask them what they want to talk about']];
 function ecranIA() {
-  quitter(); stopSeance = false; IA.hist = []; IA.dernier = null; etat('idle', 'coach ia');
-  ecran(`<h3 style="color:var(--ok)">PARLER AVEC SAM</h3><p style="color:var(--dim);margin:6px 2px 4px">Sam est ton ami américain. Il discute avec toi, te montre quoi répondre et te corrige. Choisis un sujet :</p>
+  quitter(); stopSeance = false; VOIXF = true; IA.hist = []; IA.dernier = null; etat('idle', 'coach ia');
+  ecran(`<h3 style="color:var(--ok)">PARLER AVEC ESTANIE</h3><p style="color:var(--dim);margin:6px 2px 8px">Estanie est ton amie américaine. Choisis le mode, puis un sujet :</p>
+  <div class="modes"><button data-m="naturel"><b>🗣️ Naturel</b><small>Comme avec une amie. Rien à lire : tu réfléchis et tu parles.</small></button><button data-m="entrainement"><b>🏋️ Entraînement</b><small>Elle te propose des réponses et te corrige.</small></button></div>
   <div class="liste">${THEMES.map((t, k) => `<button class="row" data-k="${k}"><span class="i">${t[0]}</span><span style="flex:1"><b>${t[1]}</b></span>›</button>`).join('')}
   <button class="row" id="thAutre"><span class="i">🎤</span><span style="flex:1"><b>Autre sujet…</b><small>Écris le sujet que tu veux</small></span>›</button></div>`, true);
-  document.querySelectorAll('.row[data-k]').forEach(b => b.onclick = () => { IA.theme = THEMES[+b.dataset.k][2]; IA.titre = THEMES[+b.dataset.k][1]; vueIA(); tourIA(''); });
-  $('#thAutre').onclick = () => { const t = prompt('De quoi veux-tu parler ? (en français ou en anglais)'); if (!t) return; IA.theme = 'the learner chose this topic: ' + t; IA.titre = t; vueIA(); tourIA(''); };
+  const choisir = m => { IA.mode = m; store.set('modeSam', m); document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); };
+  document.querySelectorAll('.modes button').forEach(b => b.onclick = () => choisir(b.dataset.m)); choisir(IA.mode);
+  const lancer = () => { IA.mode === 'naturel' ? vueNaturel() : vueIA(); tourIA(''); };
+  document.querySelectorAll('.row[data-k]').forEach(b => b.onclick = () => { IA.theme = THEMES[+b.dataset.k][2]; IA.titre = THEMES[+b.dataset.k][1]; lancer(); });
+  $('#thAutre').onclick = () => { const t = prompt('De quoi veux-tu parler ? (en français ou en anglais)'); if (!t) return; IA.theme = 'the learner chose this topic: ' + t; IA.titre = t; lancer(); };
 }
 function montrerReponse(j) {
   $('#iaEn').textContent = j.reply; const f = $('#iaFr'); if (f) f.textContent = j.reply_fr || '';
@@ -548,11 +580,12 @@ async function repriseIA() {                         // retour au coach après u
 }
 async function ecouterIA() {
   const t = await ecouterUneFois('en-US', x => { const o = $('#oui'); if (o) o.innerHTML = '<b>' + x + '</b>'; });
-  if (stopSeance || !$('#iaEn')) return;
+  if (stopSeance || !surIA()) return;
   if (!t) { $('#oui').innerHTML = 'Je n’ai rien entendu. Appuie sur 🎤 et parle.'; return; }
   tourIA(t);
 }
 async function tourIA(userText) {
+  if (IA.mode === 'naturel') return tourNaturel(userText);
   texteEtat = 'réfléchit…'; $('#iaFix').style.display = 'none';
   let j;
   try { j = await appelIA({ mode: 'parler', history: IA.hist, userText, theme: IA.theme || '', nom: PROFIL.name || '' }); }
@@ -574,8 +607,37 @@ async function tourIA(userText) {
     return seance('ia', [{ you: j.corrected, yfr: j.explication_fr }], repriseIA);   // on répète la bonne phrase, puis on continue
   }
   if (userText) etat('ok', 'correct');
-  montrerReponse(j); await direSuite(j.reply, ...conseils(j));
+  montrerReponse(j); await direSuite(j.reply);          // les réponses proposées sont seulement écrites (touche-les pour les écouter)
   if (!stopSeance && $('#iaEn')) ecouterIA();
+}
+// ---- mode naturel : on parle comme avec une amie ; seuls ce qu'Estanie dit et ce que tu dis sont écrits
+function bulleChat(role, txt) {
+  const c = $('#chat'); if (!c) return; const d = document.createElement('div'); d.className = 'msg ' + (role === 'user' ? 'moi' : 'sam'); d.textContent = txt; c.appendChild(d);
+  d.scrollIntoView({ block: 'end', behavior: 'smooth' });
+}
+function vueNaturel() {
+  ecran(`<h3 style="color:var(--ok)">ESTANIE · ${(IA.titre || 'ENTRE AMIS').toUpperCase()} · NATUREL</h3>
+  <div class="chat" id="chat"></div><div class="oui" id="oui"></div>
+  <div class="bar"><button class="rond main" id="mic">🎤</button></div>`, true);
+  $('#mic').onclick = () => { if (!ecoute) { silence(); ecouterIA(); } };
+  IA.hist.forEach(m => bulleChat(m.role, m.content));
+}
+async function tourNaturel(userText) {
+  texteEtat = 'réfléchit…'; const o = $('#oui'); if (o) o.innerHTML = '';
+  if (userText) bulleChat('user', userText);
+  let j;
+  try { j = await appelIA({ mode: 'naturel', history: IA.hist, userText, theme: IA.theme || '', nom: PROFIL.name || '' }); }
+  catch (e) {
+    const msg = e && (e.erreur === 'cle_manquante' || e.erreur === 'cle_invalide') ? 'Le coach IA n’est pas encore activé : la clé Anthropic manque dans Vercel.' : e && e.erreur === 'requete' ? 'Le coach IA ne répond pas (crédit épuisé ?).' : 'Problème de connexion. Appuie sur 🎤 pour réessayer.';
+    if ($('#oui')) $('#oui').innerHTML = msg; texteEtat = 'hors ligne'; return;
+  }
+  texteEtat = 'coach ia';
+  if (stopSeance || !$('#chat')) return;
+  if (userText) IA.hist.push({ role: 'user', content: userText });
+  IA.hist.push({ role: 'assistant', content: j.reply });
+  bulleChat('assistant', j.reply);
+  await direSuite(j.reply);
+  if (!stopSeance && $('#chat')) ecouterIA();
 }
 
 // ================= « COMMENT ON DIT … ? » =================
@@ -585,9 +647,11 @@ function ecouterUneFois(lang, live) {
   return new Promise(res => {
     if (!SR) return res('');
     const r = new SR(); r.lang = lang; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1; let fin = '';
-    r.onresult = e => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; fin = t; dernierRes = performance.now(); live && live(t); };
+    let silenceFin = null;
+    r.onresult = e => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; fin = t; dernierRes = performance.now(); live && live(t);
+      clearTimeout(silenceFin); silenceFin = setTimeout(() => { try { r.stop(); } catch (er) {} }, e.results[e.results.length - 1].isFinal ? 450 : 1100); };
     r.onspeechstart = () => { userParle = true; }; r.onspeechend = () => { userParle = false; };
-    r.onend = () => { ecoute = false; userParle = false; majBtn(); res(fin.trim()); }; r.onerror = () => {};
+    r.onend = () => { clearTimeout(silenceFin); ecoute = false; userParle = false; majBtn(); res(fin.trim()); }; r.onerror = () => {};
     ecoute = true; r.start(); majBtn();
   });
 }
@@ -694,9 +758,9 @@ function intro(force) {
   en.textContent = ''; fr.textContent = ''; oui.textContent = '';
   bt.innerHTML = '<button class="btn" id="inGo">TOUCHE POUR RÉVEILLER ESTANIE</button><button class="btn" id="inSkip" style="border-color:var(--line);color:var(--dim)">PASSER</button>';
   $('#inSkip').onclick = () => fin('');
+  VOIXF = true; urlEnLigne('Hello! My name is Estanie.'); urlEnLigne("And you? What's your name?");
   $('#inGo').onclick = async () => {
     bt.innerHTML = ''; initAudio(); stopSeance = false; VOIXF = true;
-    urlEnLigne('Hello! My name is Estanie.'); urlEnLigne("And you? What's your name?");
     await dit('Hello! My name is Estanie.', 'Bonjour ! Je m’appelle Estanie.');
     await dit("And you? What's your name?", 'Et toi, comment tu t’appelles ?');
     let nom = '';

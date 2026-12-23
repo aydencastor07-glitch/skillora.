@@ -385,7 +385,7 @@ def pluie(C,t,t0,t1,n,seed,avant=False,monte=False):  # billets 3D qui tombent
     if t<t0: return C
     r=random.Random(seed); L=nseq('billet')
     for _ in range(n):
-        x=(r.choice([r.uniform(-40,120),r.uniform(W-120,W+40)]) if avant else r.uniform(-60,W+60)); d=t0+r.uniform(0,.9 if avant else .6); v=r.uniform(820,1500)*(1.35 if avant else 1); k=r.uniform(1.0,1.5) if avant else r.uniform(.42,.75); ph=r.uniform(0,32); w=r.uniform(9,22); s=r.uniform(-90,90); y0=-260
+        x=(r.choice([r.uniform(-90,50),r.uniform(W+20,W+130)]) if avant else r.uniform(-60,W+60)); d=t0+r.uniform(0,.9 if avant else .6); v=r.uniform(820,1500)*(1.35 if avant else 1); k=r.uniform(1.0,1.5) if avant else r.uniform(.42,.75); ph=r.uniform(0,32); w=r.uniform(9,22); s=r.uniform(-90,90); y0=-260
         if t<d: continue
         a=t-d; y=y0+v*a+60*math.sin(a*3+ph); y=H-y if monte else y
         if -300<y<H+300: pose(C,seq('billet',L[int(ph+a*w)%len(L)]),x+(.2 if avant else 1)*(s*a+70*math.sin(a*2.4+ph)),y,k,.5*math.sin(a*2+ph),1-ease((t-t1)/.25),flou=5 if avant else 0)

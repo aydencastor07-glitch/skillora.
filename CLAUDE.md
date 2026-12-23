@@ -56,3 +56,13 @@
 
 ## Vidéos virales (toutes les vidéos sauf cartes de codes Temu)
 - Lire et appliquer `GUIDE_VIRAL.md` avant chaque script et chaque montage : ne jamais montrer/dire le résultat avant la fin, accroche = question, relance toutes les ~10 s, paiement à la fin, > 60 s si l'objectif est le Creator Rewards TikTok.
+
+## Clips (clipping de vlogs / sport, dossier `clipping/`) — retour utilisateur
+- Texte à l'écran : JAMAIS sur le visage du personnage ; il disparaît au bout de 3 secondes maximum.
+- Sous-titres professionnels : une seule ligne, taille modeste, sur le torse (pas de gros texte qui prend l'écran).
+- Le personnage principal doit rester bien visible : ne pas remplacer toute la vidéo par des animations.
+- Beaucoup d'animations stylées FUSIONNÉES avec la vraie vidéo : balle 3D qui part de la vraie balle, caméra qui la suit, vitesse affichée, ralentis, objets 3D derrière / devant lui, animations qui illustrent ce qu'il dit pendant qu'il parle. Moteur : `clipping/ep2/moteur.py`.
+- Clips de 20 s minimum (≈ 30 s), 5 par vidéo, moments à fort potentiel viral. Chiffres absents de la source (vitesse, hauteur) = toujours marqués « EST. ».
+
+## Effets sonores (TOUTES les vidéos)
+- Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

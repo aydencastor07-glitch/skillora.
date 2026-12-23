@@ -718,5 +718,148 @@
     "d": 5.2
    }
   ]
+ },
+ "v6_teckel": {
+  "font": "Anton-Regular.ttf",
+  "code_font": "Poppins-ExtraBold.ttf",
+  "tsz": 90,
+  "csz": 62,
+  "code_lbl": "Code:",
+  "offers": {
+   "main": [
+    [
+     "Search code rfc256421",
+     "for $100 Coupon Bundle",
+     "in TEMU app"
+    ],
+    ""
+   ],
+   "cta": [
+    [
+     "Search my code NOW",
+     "to unlock a $100",
+     "Coupon Bundle on Temu!"
+    ],
+    "rfc256421"
+   ],
+   "0": [
+    [
+     "$0 Gifts"
+    ],
+    "rfa098428",
+    "for app users"
+   ],
+   "30": [
+    [
+     "30% Off"
+    ],
+    "rfc256421",
+    "new & reinstalled users"
+   ],
+   "all": [
+    [
+     "$100 Coupon",
+     "Bundle"
+    ],
+    "afb111823",
+    "for all app users"
+   ],
+   "prix": [
+    [
+     "Affordable",
+     "Prices"
+    ],
+    "rfc140349"
+   ]
+  },
+  "how": [
+   "1. Download the Temu app",
+   "2. Open the app",
+   "3. Type the code in",
+   "the search bar"
+  ],
+  "disc": [
+   "New App Users only. Limited to 1 per user.",
+   "Coupons cannot be combined in a single order.",
+   "T&Cs apply."
+  ],
+  "how_style": [
+   "#ffffff",
+   "#111111"
+  ],
+  "zoom": 0.08,
+  "logo_h": 120,
+  "img": "/home/user/skillora./temu/compte_rfc256421/animaux/img/teckel_marche.jpg",
+  "focus": [
+   0.5,
+   0.5
+  ],
+  "styles": [
+   [
+    "#1f5c3a",
+    "#ffffff"
+   ],
+   [
+    "#ffffff",
+    "#7a1630"
+   ],
+   [
+    "#e8a317",
+    "#111111"
+   ]
+  ],
+  "entry": "pop",
+  "sfx": "pop",
+  "seed": 149,
+  "bpm": 106,
+  "key": 53,
+  "intro": [
+   "Even my dog",
+   "knows this code!"
+  ],
+  "disc_y": 0.905,
+  "pan": [
+   0,
+   0.0
+  ],
+  "cards": [
+   {
+    "k": "intro",
+    "y": 0.5,
+    "st": 0,
+    "d": 2.8
+   },
+   {
+    "k": "offre",
+    "off": "main",
+    "y": 0.51,
+    "st": 1,
+    "d": 3.4,
+    "logo": true
+   },
+   {
+    "k": "offre",
+    "off": "30",
+    "y": 0.82,
+    "st": 2,
+    "d": 2.4,
+    "al": "r"
+   },
+   {
+    "k": "offre",
+    "off": "0",
+    "y": 0.5,
+    "st": 0,
+    "d": 2.4,
+    "al": "l"
+   },
+   {
+    "k": "offre",
+    "off": "cta",
+    "y": 0.545,
+    "st": 1,
+    "d": 5.2
+   }
+  ]
  }
 }

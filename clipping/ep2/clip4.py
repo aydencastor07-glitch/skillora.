@@ -26,16 +26,17 @@ def vD(C,t,X): return alarme(C,t,15.12,17.05,.5)
 c.plans.append(Plan(15.1,16.05,[(15.1,idx(988.06)),(16.05,idx(989.01))],[(15.1,480,340,680),(16.05,500,340,640)],devant=vD))
 c.plans.append(Plan(16.05,17.08,[(16.05,idx(989.01)),(17.08,idx(990.0))],[(16.05,520,340,560),(17.08,510,330,480)],devant=vD))
 # le vrai salto, décomposé
-S0=int(idx(1730.05)); SL=[S0+q for q in (3,8,13,18,23,28)]; T1,T2=17.08,19.75
+S0=int(idx(1730.05)); SC=41496; SL=[S0+q for q in (3,8,12)]; SL2=[SC+q for q in (1,4,7,10,13)]; TC=18.32; T1,T2=17.08,19.75
 def dS(C,t,X):
-    C=sombre(C,1-.35*ease((t-17.1)/.3),1-.55*ease((t-17.1)/.3)); return clones(C,X,SL,FIL,.60)
+    C=sombre(C,1-.35*ease((t-17.1)/.3),1-.55*ease((t-17.1)/.3)); return clones(C,X,SL if X.fi<SC else SL2,FIL,.60)
 def vS(C,t,X): return etiquette(C,t,17.35,19.6,W/2,1560,"COACH RAC'S IRON LOTUS",ta=58)
-c.plans.append(Plan(T1,T2,[(T1,S0),(T2,int(idx(1731.44)))],suivi(T1,T2,S0,idx(1731.40),FIL,560,560,345,400,pas=4),FIL,dS,vS))
+c.plans.append(Plan(T1,TC,[(T1,S0),(TC,SC-1)],suivi(T1,TC,S0,SC-1,FIL,500,430,345,360,pas=4),FIL,dS,vS,net=True))
+c.plans.append(Plan(TC,T2,[(TC,SC),(T2,SC+15)],suivi(TC,T2,SC,SC+15,FIL,620,560,370,400,pas=3),FIL,dS,vS,net=True)); c.flash.append((TC,.35,.14,(1,1,1)))
 R0=int(idx(1731.50)); GF=R0+13
 def vR(C,t,X):
     P=X.e(590,140); a=t-20.42
     return C
-c.plans.append(Plan(T2,20.75,[(T2,R0+1),(20.75,R0+22)],suivi(T2,20.75,R0+1,R0+22,FIL2,600,600,350,385,pas=3),FIL2,lambda C,t,X:clones(sombre(C,.62,.4),X,[R0+q for q in (2,6,10,14,18)],FIL2,.6)))
+c.plans.append(Plan(T2,20.75,[(T2,R0+1),(20.75,R0+22)],suivi(T2,20.75,R0+1,R0+22,FIL2,600,600,350,385,pas=3),FIL2,lambda C,t,X:clones(sombre(C,.62,.4),X,[R0+q for q in (2,6,10,14,18)],FIL2,.6),net=True))
 c.plans.append(Plan(20.75,21.60,[(20.75,idx(1734.0)),(21.60,idx(1734.85))],[(20.75,640,400,600),(21.6,640,395,560)],gr=dict(expo=.74)))
 # la chute : pas de 10 000 $
 def dZ(C,t,X): return pluie(sombre(C,.5,.35),t,22.9,99,24,31,monte=True)
@@ -51,4 +52,4 @@ c.flash+=[(1.23,.4,.14,(.5,.5,1)),(9.93,.7,.16,(.8,1,.85)),(T2,.7,.18,(1,1,1)),(
 c.son('compteur',.2,-10,d=.8); c.son('boom',1.23,-3,tot=1); c.son('whoosh',2.62,-9); c.son('riser',4.5,-12,d=2.4,fo=.05); c.son('whoosh',6.85,-5); c.son('slowmo',6.95,-7,d=1.9,fo=.4); c.son('whoosh',8.76,-7); c.son('boom',9.93,0,tot=1); c.son('compteur',9.95,-8); c.son('casier',11.5,1,d=2.9,fo=.5); c.son('whoosh',13.95,-8)
 c.son('danger',15.12,-5); c.son('scratch',14.98,-9); c.son('riser',14.9,-9,fo=.05); c.son('slowmo',T1,-2,d=2.9); c.son('coeur',T1,-4); c.son('balle_passe',T2-.5,-6); c.son('gant',20.2,2,tot=1); c.son('foule',20.1,-1,fi=.1,d=2.2,fo=1.); c.son('scratch',21.45,-4); c.son('lourd',22.95,0,tot=1); c.son('balle_passe',23.2,-9)
 c.st_y=[(11.5,14.05,1560),(17.08,19.8,1400)]
-CLONES=[(SL,FIL),([R0+q for q in (2,6,10,14,18)],FIL2)]
+CLONES=[(SL+SL2,FIL),([R0+q for q in (2,6,10,14,18)],FIL2)]

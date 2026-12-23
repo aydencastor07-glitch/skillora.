@@ -14,6 +14,9 @@ if __name__=='__main__':
         cv2.imwrite(sys.argv[3],np.vstack([np.hstack(I[i:i+6]) for i in range(0,len(I),6)]))
     else:
         t0=time.time(); os.makedirs('out',exist_ok=True); N=int(round(c.dur*FPS)); d=TMP+'/seg_'+n; os.makedirs(d,exist_ok=True); pas=24; J=[(n,i,min(N,i+pas),f'{d}/{i:05d}.mp4') for i in range(0,N,pas)]
-        with ProcessPoolExecutor(4) as P: L=list(P.map(boulot,J))
+        Z=[tuple(map(float,z.split('-'))) for z in os.environ.get('SEUL','').split(',') if z]  # SEUL=20-22,25-27 : ne refait que ces secondes
+        F=[q for q in J if not Z or not os.path.exists(q[3]) or any(q[1]/FPS<b and q[2]/FPS>a for a,b in Z)]
+        with ProcessPoolExecutor(4) as P: list(P.map(boulot,F))
+        L=[q[3] for q in J]
         open(d+'/l.txt','w').write(''.join(f"file '{p}'\n" for p in L)); c.audio(d+'/a.wav')
         subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',d+'/l.txt','-i',d+'/a.wav','-map','0:v','-map','1:a','-c:v','libx264','-preset','medium','-crf','18','-maxrate','14M','-bufsize','20M','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','-shortest',f'out/{c.nom}.mp4'],check=True); print('OK',c.nom,N,'images',round(time.time()-t0),'s')

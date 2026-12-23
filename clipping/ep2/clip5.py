@@ -23,7 +23,7 @@ def vS(C,t,X):
     if X.fi>46952.6: x,y=X.e(*lin([(46952.6,430,430),(46954.5,*PT)],X.fi)); trainee(C,[(x-170,y-20),(x,y)],20,(150,230,255),.7); balle(C,x,y,6.5*X.k,t*20)
     return flouradial(C,*X.e(*PT),.04*ease((t-9.3)/.3))
 GS=dict(gamma=1.10,sat=1.12)
-c.plans.append(Plan(8.42,CT,[(8.42,46949),(9.1,46951.6),(CT,46954.5)],[(8.42,830,430,500),(CT,790,430,440)],BS,lambda C,t,X:sombre(C,1-.35*ease((t-8.6)/.6),1-.4*ease((t-8.6)/.6)),vS,gr=GS))
+c.plans.append(Plan(8.42,CT,[(8.42,46950),(9.1,46952.1),(CT,46954.5)],[(8.42,830,430,500),(CT,790,430,440)],BS,lambda C,t,X:sombre(C,1-.35*ease((t-8.6)/.6),1-.4*ease((t-8.6)/.6)),vS,gr=GS))
 c.plans.append(Plan(CT,TE,[(CT,46954.5),(TE,46960)],[(CT,790,430,440),(CT+.1,790,430,415),(TE,770,420,470)],BS,imp_derriere(CT,PT),imp_devant(CT,TE,PT,-60,-760,7,lambda C,t:vitesse(C,t,CT+.16,.98,640,1190,98.4)),gr=GS))
 # tout droit dans le ciel
 TF=13.70
@@ -59,3 +59,6 @@ c.flash+=[(BT,.5,.12,(1,1,1)),(3.24,.5,.14,(.5,.8,1)),(CT,1,.16,(1,1,1)),(TE,.75
 c.son('balle_passe',BT-.5,-8); c.son('lourd',BT,3,tot=1); c.son('boom',BT,-2,tot=1); c.son('boom',3.24,-2,tot=1); c.son('boom',4.45,-5,tot=1); c.son('whoosh',5.18,-8); c.son('whoosh',7.06,-6); c.son('slowmo',7.1,-4); c.son('coeur',7.2,-2); c.son('riser',CT-2.42,-6,fo=.03)
 c.son('bat_crack',CT,3,tot=1); c.son('boom',CT+.02,1,tot=1); c.son('compteur',CT+.16,-13); c.son('balle_passe',TE-.7,-2); c.son('vol',TE,-4,d=3.,fi=.1,fo=.5); c.son('vol',TF,-9,d=1.6,fi=.1,fo=.1,vit=.8); c.son('gant',CB,2,tot=1); c.son('whoosh',15.82,-7); c.son('foule',16.0,-6,fi=.6,d=3.6,fo=.8); c.son('whoosh',19.38,-8); c.son('balle_passe',21.05,-6); c.son('boom',24.2,-3,tot=1); c.son('foule',23.6,-4,fi=.3,ss=.5,d=1.34,fo=.04)
 c.st_y=[(CT,TF,1520)]
+
+for p in c.plans:  # images limites : jamais d'image du plan voisin
+    p.bornes={5.26:(0,45060),8.42:(46950,1e9),15.90:(47141,1e9)}.get(p.t0,(0,1e9))

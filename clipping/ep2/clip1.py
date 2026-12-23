@@ -63,12 +63,12 @@ def dG(C,t,X):
 c.plans.append(Plan(TF,TG,[(TF,idx(1716.36)),(TG,idx(1718.42))],[(TF,560,360,720),(TG,640,350,690)],(200,200,1280,720),dG))
 # --- H : vraie fête
 c.plans.append(Plan(TG,20.32,[(TG,idx(1705.50)),(20.32,idx(1706.6))],[(TG,650,330,640),(20.32,720,330,600)],gr=dict(gamma=1.45,sat=1.1)))
-c.plans.append(Plan(20.32,21.5,[(20.32,idx(1708.30)),(20.9,idx(1709.1)),(21.5,idx(1709.75))],[(20.32,600,330,640),(20.9,600,340,640),(21.5,600,350,620)],gr=dict(gamma=1.45,sat=1.1)))
+c.plans.append(Plan(20.32,21.5,[(20.32,idx(1708.68)),(21.5,idx(1709.62))],[(20.32,560,340,680),(21.5,540,340,680)],gr=dict(gamma=1.65,sat=1.1)))
 # --- I : tournant de la saison (courbe qui remonte en or)
 def dI(C,t,X):
     C=sombre(C,1-.34*ease((t-22.7)/.3),.75); o=fen(t,22.75,25.0,.2,.2); Z=C.copy(); grille(Z,X,.4); courbe(Z,X,sortie((t-22.85)/1.5),OR,420,810,60,260,V=[.2,.18,.17,.175,.2,.19,.225,.24,.27,.31]); return C*(1-o)+Z*o
 c.plans.append(Plan(21.5,24.95,[(21.5,idx(1718.69)),(24.95,idx(1722.14))],[(21.5,612,330,560),(24.95,600,300,470)],(250,40,970,720),dI))
-c.plans.append(Plan(24.95,c.dur,[(24.95,idx(1723.24)),(c.dur,idx(1724.9))],[(24.95,650,228,330),(c.dur,614,220,290)],(250,40,970,720),lambda C,t,X:sombre(C,.82,.85)))
+c.plans.append(Plan(24.95,c.dur,[(24.95,idx(1723.24)),(c.dur,idx(1724.9))],suivi(24.95,c.dur,idx(1723.24),idx(1724.9),(250,40,970,720),340,300,230,222,ymax=280,pas=4),(250,40,970,720),lambda C,t,X:sombre(C,.82,.85)))
 c.coup(CT,1.7,.6); c.coup(TE,.6,.3); c.coup(TG,.5,.3); c.coup(.82,.4,.25)
 c.flash+=[(CT,1.,.16,(1,1,1)),(TE,.75,.22,(1,1,1)),(TG,.8,.3,(.75,.92,1)),(20.32,.35,.15,(1,1,1))]; c.fouet+=[(1.92,170),(5.20,-150),(21.5,170)]
 c.son('boom',.80,-7,tot=1); c.son('whoosh',1.80,-7); c.son('slowmo',5.05,-6); c.son('coeur',5.7,-3); c.son('coeur',7.5,-2); c.son('riser',CT-2.42,-7,fo=.03); c.son('bat_crack',CT,3,tot=1); c.son('boom',CT+.02,1,tot=1)

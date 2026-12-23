@@ -63,3 +63,6 @@ c.son('whoosh',7.3,-8); c.son('scratch',8.36,-4); c.son('lourd',CF,0,tot=1); c.s
 [c.son('bat_crack',d,-7+.6*k,tot=1,d=.7) for k,d in enumerate(D7)]; c.son('boom',D7[-1],-2,tot=1); c.son('foule',20.0,-3,fi=.2,ss=.6,d=1.5,fo=.04)
 c.st_y=[(TE-1.3,TE,1540)]
 CLONES=[([int(idx(2032))],(440,150,780,700))]
+
+for p in c.plans:  # images limites : jamais d'image du plan voisin
+    p.bornes={0:(8464,8511),7.86:(8615,1e9),9.28:(8649,1e9)}.get(p.t0,(0,1e9))

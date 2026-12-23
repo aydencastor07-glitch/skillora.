@@ -32,9 +32,16 @@ def dE(C,t,X):
     a=t-CA; C=sombre(C,1-.50*fen(t,CA,TE,.15,.4),1-.7*fen(t,CA,TE,.15,.4)); x,y=X.e(*GL); lueur(C,x,y,700,(90,200,255),1.1*(1-ease(a/.5))); return clones(C,X,FL,BC,.62*(1-ease((t-TE+.5)/.5)))
 def vE(C,t,X):
     a=t-CA; x,y=X.e(*GL); C=onde(C,x,y,a,2000,40); etincelles(C,x,y,a,70,8,1500); return aberr(C,12*(1-cl(a/.3)))
-c.plans.append(Plan(CA,TE,[(CA,F0),(TE-.25,F0+17),(TE,F0+19)],[(CA,752,372,470),(10.6,715,385,520),(TE,672,378,500)],BC,dE,vE,gr=dict(gamma=1.12,sat=1.14)))
+c.plans.append(Plan(CA,TE,[(CA,F0),(TE-.25,F0+17),(TE,F0+19)],[(CA,752,372,470),(10.6,715,385,520),(TE,672,378,500)],BC,dE,vE,net=True,gr=dict(gamma=1.12,sat=1.14)))
 # F : le stade explose
-c.plans.append(Plan(TE,15.72,[(TE,F0+19),(15.72,idx(2040.1))],[(TE,672,378,500),(13.7,690,340,570),(15.72,690,318,590)],gr=dict(gamma=1.14,sat=1.14)))
+def eclats(C,t,X):  # flashs d'appareils photo dans le public
+    r=random.Random(int((t-TE)*9)*7+3)
+    for _ in range(3): x,y=X.e(r.uniform(530,880),r.uniform(60,250)); f=((t-TE)*9)%1; lueur(C,x,y,r.uniform(110,230),(255,255,255),1.5*(1-f)); lueur(C,x,y,34,(255,255,255),3*(1-f))
+    return C
+TG_=13.86
+c.plans.append(Plan(TE,TG_,[(TE,F0+19),(TG_,idx(2039.2))],[(TE,672,378,500),(TG_,690,330,600)],devant=eclats,gr=dict(gamma=1.14,sat=1.14)))
+c.plans.append(Plan(TG_,15.72,[(TG_,idx(2039.2)),(15.72,idx(2040.15))],[(TG_,700,420,400),(15.72,703,432,330)],devant=eclats,gr=dict(gamma=1.14,sat=1.14)))
+c.flash.append((TG_,.45,.18,(1,1,1))); c.coup(TG_,.5,.25)
 # G : la balle tourne autour de lui
 def oG(av):
     def f(C,t,X):
@@ -55,5 +62,5 @@ c.son('whoosh',TX-.1,-6); c.son('xray',TX,4,d=2.0,fo=.4); c.son('coeur',.2,-5); 
 c.son('vol',6.3,-5,d=3.05,fi=.3,fo=.1); c.son('coeur',7.0,-3); c.son('riser',CA-2.42,-9,fo=.03); c.son('gant',CA,3,tot=1); c.son('boom',CA+.02,0,tot=1); c.son('slowmo',CA+.1,-4); c.son('foule',TE-.25,1,fi=.2,d=4.6,fo=1.8); c.son('flashs',TE+.35,-7); c.son('flashs',13.9,-9)
 for q in (16.5,17.9,19.4): c.son('balle_passe',q,-8)
 c.son('riser',c.dur-2.45,-8,fo=.03); c.son('balle_passe',c.dur-.85,-2,fo=.02)
-c.st_y=[(TX,4.02,1500),(5.76,9.3,1420),(9.3,TE+.6,1520)]
+c.st_y=[(TX,4.02,1500),(5.76,9.3,1420),(9.3,TG_,1520),(TG_,15.72,1580)]
 CLONES=[(FL,BC)]

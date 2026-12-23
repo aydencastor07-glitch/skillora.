@@ -214,15 +214,15 @@ def entre(nom,f,L):  # image 3D intermédiaire fluide
 # ---------- plans ----------
 class Plan:
     """t0,t1 (sortie) ; temps=[(t,image source)] ; cam=[(t,cx,cy,h)] en px source ; boite = zone de détourage (None = pas de détourage)"""
-    def __init__(s,t0,t1,temps=None,cam=None,boite=None,derriere=None,devant=None,gr=None,fond=None,seq3d=None,doux=True,roulis=None,parallaxe=0,entree=None,flou_bas=None):
-        s.__dict__.update(t0=t0,t1=t1,temps=temps,cam=cam,boite=boite,derriere=derriere,devant=devant,gr=gr or {},fond=fond,seq3d=seq3d,doux=doux,roulis=roulis,parallaxe=parallaxe,entree=entree)
+    def __init__(s,t0,t1,temps=None,cam=None,boite=None,derriere=None,devant=None,gr=None,fond=None,seq3d=None,doux=True,roulis=None,parallaxe=0,entree=None,flou_bas=None,net=False):
+        s.__dict__.update(t0=t0,t1=t1,temps=temps,cam=cam,boite=boite,derriere=derriere,devant=devant,gr=gr or {},fond=fond,seq3d=seq3d,doux=doux,roulis=roulis,parallaxe=parallaxe,entree=entree,net=net)
     def rend(s,t,secx=0,secy=0):
         if s.seq3d:
             nom,a,b=s.seq3d; L=nseq(nom); f=a+(b-a)*cl((t-s.t0)/(s.t1-s.t0)) if not callable(a) else a(t); A=entre(nom,f,L); k=1.03; C=cv2.resize(A,(W,H),interpolation=cv2.INTER_CUBIC); bl=cv2.GaussianBlur(C,(0,0),1.6); C=cv2.addWeighted(C,1.5,bl,-.5,0).astype(np.float32)/255
             if secx or secy: C=cv2.warpAffine(C,np.float32([[k,0,secx-W*(k-1)/2],[0,k,secy-H*(k-1)/2]]),(W,H),borderMode=cv2.BORDER_REFLECT)
             X=Ctx(t,s,None,1,None); X.fi=f
         else:
-            fi=float(lin(s.temps,t)[0]); I=image(fi); cx,cy,h=interp(s.cam,t); k=H/h; r=s.roulis(t) if s.roulis else 0; c_,s_=math.cos(r)*k,math.sin(r)*k
+            fi=float(lin(s.temps,t)[0]); fi=math.floor(fi)+ease((fi-math.floor(fi)-.32)/.36) if s.net else fi; fi=cl(fi,*getattr(s,'bornes',(0,1e9))); I=image(fi); cx,cy,h=interp(s.cam,t); k=H/h; r=s.roulis(t) if s.roulis else 0; c_,s_=math.cos(r)*k,math.sin(r)*k
             M=np.float32([[c_,-s_,W/2-c_*cx+s_*cy+secx],[s_,c_,H/2-s_*cx-c_*cy+secy]]); C8=cv2.warpAffine(I,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
             b=cv2.GaussianBlur(C8,(0,0),2.2); C8=cv2.addWeighted(C8,1.55,b,-.55,0); C=C8.astype(np.float32)/255; al=None; P=C
             if s.boite:

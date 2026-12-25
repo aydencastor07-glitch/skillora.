@@ -21,7 +21,7 @@ PLANS = [
     (4.72, 'r', 0.05, 1.10, .5, .45),                  # He even walked outside,
     (6.60, 'r', 8.55, 1.10, .5, .5),                   # covered in her blood...
     (7.80, 'retour'), (9.20, 'ambu0'), (12.28, 'nom'), (14.25, 'date'), (18.58, 'drogue'), (21.32, 'magasin'), (24.36, 'lisa'),
-    (25.66, 'r', 22.6, 1.16, .5, .3),                  # Her family called her a beautiful soul.
+    (25.66, 'r', 22.6, 1.78, .28, .335),                  # Her family called her a beautiful soul.
     (28.14, 'bouteille'), (29.42, 'rentrer'), (30.86, 'porte'), (32.42, 'ombre'), (34.48, 'camera'),
     (37.52, 'r', 6.78, 1.25, .5, .42),                 # He comes out.
     (38.50, 'rentre'),
@@ -53,7 +53,7 @@ def segments():
         if s == 'r':
             s0, z, cx, cy = p[2:]
             demi = 0.5 / (z * 1.10)                       # le badge (masque de l'ancien logo) reste entier à l'écran
-            cx, cy = max(cx, 0.87 - demi), min(cy, 0.105 + demi)
+            if z < 1.5: cx, cy = max(cx, 0.87 - demi), min(cy, 0.105 + demi)   # sauf la victime : recadrée sans badge, visage dégagé
             sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
             zz = f"(1+0.10*max(0,1-t/0.25)+0.07*t/{dur:.3f})"
             vf = (f"fps={FPS},setpts=PTS-STARTPTS,scale={sw}:{sh}:flags=lanczos,crop={W}:{H}:'min(max(0,{cx}*iw-ow/2),iw-ow)':'min(max(0,{cy}*ih-oh/2),ih-oh)',"
@@ -94,15 +94,15 @@ def mixage():
         sx.append('[s%d]' % k)
     fc.append('%samix=inputs=%d:normalize=0[fx]' % (''.join(sx), len(sx)))
     fc.append('[fx][cle]sidechaincompress=threshold=0.04:ratio=3:attack=10:release=220[fxd]')
-    fc.append('[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,loudnorm=I=-14:TP=-2:LRA=11,volume=2dB,alimiter=limit=0.75:level=disabled[a]' % (FIN, FIN - 0.05))
+    fc.append('[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,loudnorm=I=-14:TP=-2:LRA=11,volume=3.2dB,alimiter=limit=0.75:level=disabled[a]' % (FIN, FIN - 0.05))
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]',
-                    '-c:v', 'libx264', '-crf', '21', '-maxrate', '7M', '-bufsize', '14M', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', '%.2f' % FIN,
+                    '-c:v', 'libx264', '-crf', '21', '-maxrate', '7M', '-bufsize', '14M', '-preset', 'fast', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', '%.2f' % FIN,
                     '-movflags', '+faststart', P('pead_final.mp4')], check=True)
 
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'plans':
         ecrire_plans_3d(); sys.exit()
     os.makedirs(P('tmp'), exist_ok=True); segments()
-    ST.rendre([list(x) for x in NARR], FIN, P('tmp', 'st.mov'), 'mot', y=0.68, cles=CLES)
+    if not (os.environ.get('REPRISE') and os.path.exists(P('tmp', 'st.mov'))): ST.rendre([list(x) for x in NARR], FIN, P('tmp', 'st.mov'), 'mot', y=0.68, cles=CLES)
     mixage()
     print('OK', P('pead_final.mp4'), FIN)

@@ -1,0 +1,235 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// True crime v6 (Kevin Pead) : reconstitution 3D. Rendu : noyau.js ; acteurs : pead_acteurs.js ; décors : pead_decor.js.
+// Aucune violence, aucun sang, aucun corps : l'agression est seulement suggérée (porte, rideau, horloge, lit vide).
+import * as THREE from 'three';
+import { V, W, H, PI, sin, cos, abs, clamp, L, seg, E, LV, etat, renderer, scene, camera, pFin, image, pt, sp, so, he, grade, PT, spot, J, va, cam, plans, secoue, parle, yaw, IDLE, REPOS, MARCHE, BRAS, CYCLE, FULL, local, dl, dos } from './noyau.js';
+import { distribution } from './pead_acteurs.js';
+import { textures, ciel, voiture, rouler, gyro } from './moody_decor.js';
+import { textures2, quartier, rideau, superette, ambulance, moniteur, hopital, tribunal, ecranAudio, onde, cellule, objets } from './pead_decor.js';
+
+await document.fonts.load('900 40px Titre'); textures(); textures2();
+const photo = await new THREE.TextureLoader().loadAsync('pead_img/portrait.jpg'); photo.colorSpace = THREE.SRGBColorSpace;
+const Q = quartier(scene), M = superette(scene), B = ambulance(scene), HO = hopital(scene), TR = tribunal(scene), CE = cellule(scene), OB = objets(scene, photo);
+const pm = new THREE.PMREMGenerator(renderer), CIEL = {}; for (const c of ['jour', 'soir', 'matin', 'nuit']) { const t = ciel(c); CIEL[c] = { t, env: pm.fromEquirectangular(t).texture }; }
+const { pead, gris, lisa, flic1, flic2, ambu, avocat, mere } = await distribution(scene), ACT = [pead, gris, lisa, flic1, flic2, ambu, avocat, mere];
+// voiture de police britannique : damier jaune et bleu, gyrophares bleus
+const damier = (c, X, Y, px) => { c.fillStyle = '#eef0f0'; c.fillRect(0, 0, px, 1024); const n = 16, w = px / n; for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { c.fillStyle = (i + r) % 2 ? '#d9ea1e' : '#143a9c'; c.fillRect(i * w, Y(0.86) + r * 74, w + 1, 74); } c.fillStyle = '#143a9c'; c.font = '900 60px Titre'; c.textAlign = 'center'; c.fillText('POLICE', X(0.2), Y(0.9)); };
+const police = voiture('berline', '#eef0f0', { dessin: damier, rampe: true, sale: 0.3 }), police2 = voiture('berline', '#eef0f0', { dessin: damier, rampe: true, sale: 0.3 }), passante = voiture('berline', '#3f5f7a', { sale: 0.5 });
+for (const v of [police, police2, passante]) scene.add(v); for (const v of [police, police2]) for (const m of v.userData.gyro) { m.color.set('#16309a'); m.emissive.set('#2450ff'); }
+
+// ---------- lieux et lumières ----------
+let DESSUS = null, secousse = 1; const LIEUX = { q: Q.G, m: M.G, b: B.G, ho: HO.G, tr: TR.G, ce: CE.G, h: OB.horloge };
+const lieu = n => { for (const k in LIEUX) LIEUX[k].visible = k === n; };
+const interieur = (n, env = 'nuit', k = 0.4) => { lieu(n); scene.background = new THREE.Color('#040405'); scene.environment = CIEL[env].env; scene.environmentIntensity = k; scene.fog = null; so('#fff', 0, V(0, 1, 0), V(0, 0, 0)); };
+function dehors(n, C = V(0, 0, 8), R = 18) {
+  lieu('q'); const c = CIEL[n]; scene.background = c.t; scene.environment = c.env; const nuit = n === 'nuit', soir = n === 'soir';
+  for (const m of Q.lampes) m.emissiveIntensity = nuit ? 7 : soir ? 4 : 0; Q.vitrine.emissiveIntensity = nuit ? 1.6 : 0.8; Q.enseigne.emissiveIntensity = nuit ? 1.8 : 0.7; Q.fen.forEach((f, i) => f.userData.v.emissiveIntensity = (nuit || soir) && i % 3 !== 1 ? 0.9 : 0.02); Q.fenR.forEach((f, i) => f.userData.v.emissiveIntensity = (nuit || soir) && (i * 7) % 5 < 3 ? 1.1 : 0.02);
+  if (n === 'jour') { scene.environmentIntensity = 0.75; scene.backgroundIntensity = 0.95; scene.fog = new THREE.Fog('#c5d3da', 45, 170); so('#ffe2b4', 3.9, V(0.62, 0.62, 0.8), C, R); he('#cfe0f2', '#6c6a50', 0.55); grade({ e: 0.84, s: 1.02, o: [0.95, 1, 1.06], l: [1.03, 1, 0.94], v: 0.45 }); rideau(Q, 0.12, 0, 0, 0); }
+  if (soir) { scene.environmentIntensity = 0.55; scene.backgroundIntensity = 0.75; scene.fog = new THREE.Fog('#5a4a5c', 26, 140); so('#ff9a5c', 1.3, V(0.9, 0.24, 0.6), C, R); he('#6a6fa8', '#3a2c26', 0.5); grade({ e: 1.02, s: 0.88, o: [0.93, 0.98, 1.1], l: [1.04, 0.99, 0.94], v: 0.55, h: 0.3 }); }
+  if (nuit) { scene.environmentIntensity = 0.55; scene.backgroundIntensity = 0.9; scene.fog = new THREE.Fog('#0b1120', 18, 90); so('#8fa8e0', 0.7, V(0.5, 0.8, 0.7), C, R); he('#3a4a78', '#14141a', 0.55); grade({ e: 1.25, s: 1, o: [0.88, 0.96, 1.2], l: [1.02, 1, 0.98], v: 0.6, h: 0.5 }); }
+}
+function magasin() { interieur('m', 'jour', 0.35); he('#eef4f6', '#8f8b80', 1.0); so('#f4f8ff', 1.1, V(0.25, 1, 0.3), V(200, 0, 0), 8); pt(0, '#dff0ff', 3, 199.5, 1.6, -4.6, 6); pt(1, '#fff4e4', 3, 203.6, 2.4, 3.6, 7); grade({ e: 0.92, s: 1.06, o: [0.96, 1.0, 1.03], l: [1, 1.01, 0.98], v: 0.5, h: 0.25 }); }
+function dansAmbu(t) { interieur('b', 'nuit', 0.45); he('#dfeaf0', '#5a5f60', 0.55); pt(0, '#eaf6ff', 2.6, 299.6, 1.85, -0.9, 5); pt(1, '#eaf6ff', 2.2, 300.35, 1.85, 0.7, 5); const b = sin(t * 14) > 0; pt(2, '#2a5aff', b ? 9 : 0.6, 299.6, 1.5, 2.3, 4); pt(3, '#ffb060', 1.6 * clamp(sin(t * 3.1)), 300.6, 1.5, 2.3, 4); B.dehors.offset.x = t * 0.55; B.led.emissiveIntensity = Math.floor(t * 2.6) % 2 ? 9 : 0.4; B.poche.rotation.z = 0.12 * sin(t * 4.1); moniteur(B, t, 0, 0.75); grade({ e: 0.98, s: 0.9, o: [0.9, 0.98, 1.12], l: [1.0, 1.02, 0.97], v: 0.62, h: 0.35 }); }
+function cour(k = 1) { interieur('tr', 'soir', 0.3); he('#f0e4cf', '#4a342a', 0.6 * k); sp('#ffe6c0', 60 * k, V(498.2, 4.3, -1.5), V(500, 1.2, 2.4), 0.75, 0.8, 14); pt(0, '#ffd9a4', 7 * k, 497, 3.6, -3, 10); pt(1, '#ffd9a4', 6 * k, 503, 3.6, 1, 10); pt(2, '#a9c4ff', 3.5 * k, 504.5, 2.6, 4.5, 8); grade({ e: 0.98, s: 0.94, o: [0.95, 0.98, 1.06], l: [1.04, 1, 0.94], v: 0.6, h: 0.3 }); }
+function prison() { interieur('ce', 'nuit', 0.3); he('#cdd9d6', '#3a3f3c', 0.4); pt(0, '#e6f4f2', 7, 600, 2.6, 1.7, 7); pt(1, '#e6f4f2', 5, 600, 2.6, 4.2, 7); pt(2, '#9fc0ff', 2.6, 600, 2.1, -3.1, 5); sp('#f0fbff', 14, V(600.3, 2.75, 2.2), V(600, 1.1, 0), 0.7, 0.7, 8); grade({ e: 0.95, s: 0.72, o: [0.92, 1, 1.05], l: [1, 1.02, 0.97], v: 0.68, h: 0.3 }); }
+
+TR.pc.position.set(0.17, 0.9, -0.68);
+// ---------- gestes ----------
+const course = (d, clip = 'run2') => { const v = 3.38, c = 0.7667; const f = d / (v * c) * 2 * PI, o = {}; for (const [s, q, e] of [['r', -1, 1], ['l', 1, -1]]) { const x = q * cos(f - 1.5); o[s + 'X'] = 0.1 + 0.72 * x; o[s + 'Z'] = -e * 0.16; o[s + 'El'] = -(1.25 - 0.25 * x); o[s + 'Curl'] = 0.85; } return { mo: [{ clip, mode: 'abs', t: ((d / v) % c + c) % c, k: 1, w: { ...FULL, arms: 0 } }], ...o }; };
+const ASSIS = (t, ph, pos, ry, o = {}) => { const P = local(pos, ry), D2 = dl(ry), b = 0.006 * sin(t * 2 + ph); const m = s => ({ p: P(s * 0.15, 0.69 + b, 0.4), f: D2(-s * 0.18, -0.3, 1), n: D2(0, -1, -0.25), doigts: [0.3, 0.34, 0.4, 0.46], pouce: [0.3, 0.2], coude: D2(s * 0.8, -0.5, -0.6) }); return { mo: [{ clip: 'idle', mode: 'abs', t: 2.5 + 0.5 * sin(t * 0.8 + ph), k: 1, w: { legs: 0, arms: 0, spineAbs: 0.35, pelvis: 0, root: 0 } }], sit: 1, sitH: 0.52, lHip: -1.42, rHip: -1.42, lKnee: 1.42, rKnee: 1.42, lHipZ: 0.1, rHipZ: -0.1, spineX: 0.2, lMain: m(1), rMain: m(-1), ...o }; };
+// saisir / pousser : la main part du repos et rejoint sa cible en douceur
+const poser = (u, p, f, n, doigts = [0.3, 0.32, 0.36, 0.42], coude) => ({ p, f, n, doigts, pouce: [0.35, 0.2], k: u, ...(coude ? { coude } : {}) });
+function marche(a, P0, P1, k, t0, t1, t, o = {}) { return va(a, P0, P1, k, t0, t1, t, { clip: 'slowwalk', ...o }); }
+const porte = a => { Q.porte.rotation.y = -a; };   // battant vers l'extérieur, charnière à gauche
+
+// ---------- habillages ----------
+function hudCam(k, heure, nom = 'CAM 02 - ENTRANCE') { cx.save(); cx.font = '700 42px "DejaVu Sans Mono", monospace'; cx.textBaseline = 'top'; cx.shadowColor = '#000'; cx.shadowBlur = 8; cx.fillStyle = '#f2f5f0'; const T0 = heure + k, p = n => String(Math.floor(n)).padStart(2, '0'); cx.fillText('2025-12-29', 64, 420); cx.fillText(`${p(T0 / 3600)}:${p(T0 / 60 % 60)}:${p(T0 % 60)}`, 64, 474); cx.textAlign = 'right'; cx.fillText('REC', W - 64, 420); if (Math.floor(k * 2.4) % 2 === 0) { cx.fillStyle = '#ff2a1e'; cx.beginPath(); cx.arc(W - 192, 441, 15, 0, 7); cx.fill(); } cx.fillStyle = '#f2f5f0'; cx.font = '700 32px "DejaVu Sans Mono", monospace'; cx.fillText(nom, W - 64, 480); cx.strokeStyle = 'rgba(240,245,240,.8)'; cx.lineWidth = 5; const m = 44, l = 80; for (const [x, y, a, b] of [[m, 372, 1, 1], [W - m, 372, -1, 1], [m, 1640, 1, -1], [W - m, 1640, -1, -1]]) { cx.beginPath(); cx.moveTo(x + a * l, y); cx.lineTo(x, y); cx.lineTo(x, y + b * l); cx.stroke(); } cx.restore(); }
+function vueCam(t, z = 1, c = { x: 0.5, y: 0.5 }) { camera.position.set(0.98, 2.95, 5.5); camera.up.set(0, 1, 0); camera.lookAt(0.0, 0.72, 1.6); camera.fov = 60; pFin.uniforms.ouv.value = 0; secousse = 0; const f = pFin.uniforms; f.cctv.value = 1; f.zz.value = z; f.zc.value.set(c.x, c.y); f.gr.value = 0.02; Q.cam.visible = false; }
+function titre(k, lignes, y, coul = '#e01b24') { cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; for (const [txt, t0, taille, dy, plein] of lignes) { const a = E(k, t0, t0 + 0.14); if (a <= 0) continue; const s = 1 + 0.55 * (1 - a) * (1 - a); cx.save(); cx.translate(W / 2, y + dy); cx.scale(s, s); cx.globalAlpha = a; cx.font = `900 ${taille}px Titre`; const w = cx.measureText(txt).width; if (plein) { cx.fillStyle = coul; cx.fillRect(-w / 2 - 30, -taille * 0.64, w + 60, taille * 1.26); } else { cx.shadowColor = 'rgba(0,0,0,.9)'; cx.shadowBlur = 26; } cx.fillStyle = '#fff'; cx.fillText(txt, 0, taille * 0.03); cx.restore(); } cx.restore(); }
+function grandeOnde(k, y = 400) { const n = 74, w = 900, x0 = (W - w) / 2; cx.save(); cx.fillStyle = 'rgba(0,0,0,.55)'; cx.beginPath(); cx.roundRect(x0 - 30, y - 120, w + 60, 240, 22); cx.fill(); for (let i = 0; i < n; i++) { const q = k - (n * 0.62 - i) * 0.026, a = q > k || q < 0 ? 0.03 : onde(q) * (0.45 + 0.55 * abs(sin(i * 12.9 + 1) * cos(i * 4.1))), h2 = 6 + a * 190; cx.fillStyle = q > k ? 'rgba(255,255,255,.28)' : '#fff'; cx.beginPath(); cx.roundRect(x0 + i * w / n, y - h2 / 2, 6.6, h2, 3); cx.fill(); } cx.fillStyle = '#ff2a1e'; cx.fillRect(x0 + 0.62 * w, y - 106, 4, 212); if (Math.floor(k * 2.5) % 2 === 0) { cx.beginPath(); cx.arc(x0 + 4, y - 88, 11, 0, 7); cx.fill(); } cx.restore(); }
+const flash = (k, d = 0.1) => { const a = 1 - seg(k, 0, d); if (a > 0) { cx.fillStyle = `rgba(255,255,255,${0.7 * a})`; cx.fillRect(0, 0, W, H); } };
+
+const SCENES = {
+  // « 45 minutes » : l'horloge s'emballe, le secteur rouge se remplit
+  horloge(k, D, t) {
+    interieur('h', 'nuit', 0.35); const u = E(k, 0.1, D - 0.35), mn = 45 * u, a = PI / 2 - mn / 60 * 2 * PI; OB.m.rotation.z = -mn / 60 * 2 * PI; OB.h.rotation.z = -(4.2 + mn / 60) / 12 * 2 * PI; OB.s.rotation.z = -k * 13; const n = 60, P = [0, 0, 0], I = []; for (let i = 0; i <= n; i++) { const b = PI / 2 + (a - PI / 2) * i / n; P.push(cos(b) * 0.44, sin(b) * 0.44, 0); if (i) I.push(0, i, i + 1); } OB.sect.geometry.dispose(); const g = OB.sect.geometry = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    sp('#ffdcae', 20, V(699.0, 1.3, 1.6), V(700, 0, 0), 0.55, 0.7, 6); pt(0, '#5f86d8', 3, 701.3, -0.6, 1.3, 5); he('#53618a', '#1a1510', 0.35); grade({ e: 1.05, s: 1, o: [0.9, 0.97, 1.12], l: [1.05, 1, 0.94], v: 0.7, h: 0.35 }); cam(V(L(699.35, 700.5, k / D), L(-0.62, 0.12, k / D), L(1.35, 1.75, k / D)), V(700, L(0.05, 0, k / D), 0), 44, 0.008); camera.rotation.z += L(-0.16, 0.05, k / D); DESSUS = () => { titre(k, [['45 MINUTES', 0.95, 118, 0, true]], 520); };
+  },
+  // il rentre, la porte claque
+  retour(k, D, t) {
+    dehors('jour', V(0, 0, 3), 9); const [i, s, d] = plans(k, [0, 0.8]);
+    if (i === 0) { porte(1.15); marche(pead, V(0.05, 0, 2.5), V(0.0, 0, 0.7), s, -0.1, 1.0, t, { ph: 0.4 }); cam(V(L(0.35, 0.2, s / d), L(1.25, 1.35, s / d), L(5.2, 4.1, s / d)), V(0, 1.15, 0.8), 44, 0.004); secoue(t, 0.004); }
+    else { const u = 1 - Math.pow(1 - seg(s, 0, 0.2), 2); porte(1.15 * (1 - u)); cam(V(L(0.75, 0.6, s / d), 0.75, L(1.75, 1.45, s / d)), V(-0.05, 1.15, 0.05), 50, 0.006); if (s > 0.18) secoue(t, 0.016 * (1 - seg(s, 0.18, 0.5))); }
+  },
+  // accroche : ce qu'il dit dans l'ambulance
+  ambu0(k, D, t) {
+    const [i, s, d] = plans(k, [0, 0.95, 2.05]);
+    if (i === 0) return SCENES.route(k, d, t); dansAmbu(t); const pos = V(300.66, 0, -0.35), ry = -PI / 2;
+    if (i === 1) { J(pead, pos, ry, t, ASSIS(t, 0, pos, ry, { spineX: 0.38, headX: 0.25 }), { angry: 0.3 }, V(299.6, 0.6, 0.0)); cam(V(L(299.45, 299.62, s / d), L(1.5, 1.42, s / d), L(1.25, 0.75, s / d)), V(300.5, 1.18, -0.35), 44, 0.008); secoue(t, 0.004); }
+    else { cam(V(L(300.0, 300.2, s / d), L(1.46, 1.56, s / d), L(-1.25, -1.55, E(s / d))), V(300.31, 1.6, -1.98), 42, 0.012); secoue(t, 0.0018); }
+  },
+  // l'ambulance roule de nuit, gyrophares bleus
+  route(k, D, t) {
+    dehors('nuit', V(0, 0, 26), 16); Q.garees.slice(3).forEach(v => v.visible = false); const v = B.veh, x = -6 + 11 * k; v.visible = true; v.position.set(x, 0, 26.6); v.rotation.y = 0; for (const r of B.roues) r.rotation.z = -x / 0.38; const b = sin(t * 15) > 0; B.gyro.forEach((m, i) => m.emissiveIntensity = (i % 2 ? b : !b) ? 14 : 0.4); pt(0, '#2a5aff', b ? 60 : 14, x + 1, 3.3, 25, 16); pt(1, '#2a5aff', b ? 14 : 60, x - 2.6, 3.3, 28.4, 16); pt(2, '#fff0cc', 18, x + 5.2, 0.9, 26.6, 9); cam(V(x + L(8.4, 6.2, k / D), L(0.55, 0.9, k / D), L(24.5, 24.7, k / D)), V(x + 0.6, 1.55, 26.6), 46, 0.002); secoue(t, 0.02);
+  },
+  // « This is Kevin Pead. » : il marche vers nous, arrêt sur image et nom
+  nom(k, D, t) {
+    dehors('jour', V(-8, 0, 25), 14); const g = 0.95, q = k < g ? k : g + (k - g) * 0.12, d = 1.28 * q, P = V(-9 + d, 0, 23.4); J(pead, P, PI / 2, q + t - k, { mo: MARCHE(d + 0.3, 'walk2'), ...BRAS(d + 0.3, 'walk2'), headX: 0.05 }, { angry: 0.55, squint: 0.3 }, V(P.x + 4, 1.4, 23.3)); const z = E(k, g, g + 0.18); pt(0, '#fff0dc', 2.5, P.x + 1.6, 1.8, 22.4, 5);
+    cam(V(P.x + L(L(3.4, 2.7, k / g), 1.75, z) - 0.05 * (k - g) * (k > g), L(0.75, 1.35, z), 23.4 - L(0.5, 0.34, z)), V(P.x, L(1.12, 1.55, z), 23.4), L(40, 38, z), 0.012); if (k > g) { pFin.uniforms.sat.value = L(1, 0.35, z); pFin.uniforms.vig.value = 0.8; } else secoue(t, 0.006); DESSUS = () => { if (k > g) flash(k - g); titre(k, [['KEVIN PEAD', g + 0.02, 132, 0, true]], 400); };
+  },
+  // 29 décembre 2025, Southampton : drone, la rue, l'immeuble
+  date(k, D, t) {
+    const [i, s, d] = plans(k, [0, 1.5, 2.95]); dehors('jour', i === 2 ? V(2, 0, 10) : V(4, 0, 26), i === 2 ? 15 : 34); passante.visible = true; passante.position.set(-22 + 9 * k, 0, 29.6); passante.rotation.y = 0; rouler(passante, 9 * k);
+    if (i === 0) { const u = E(s / d); cam(V(L(-34, -16, u), L(30, 17, u), L(2, 11, u)), V(L(2, 6, u), 0, 27), 46); }
+    else if (i === 1) { const x = L(8, 10.2, s / d); marche(pead, V(12, 0, 23.4), V(15.2, 0, 23.4), s, -0.1, d + 0.1, t, { clip: 'walk2' }); cam(V(L(7.4, 10.6, s / d), L(3.4, 1.5, E(s / d)), L(18.6, 21.6, E(s / d))), V(L(16, 17.5, s / d), 1.35, L(27, 24.6, s / d)), 46, 0.002); }
+    else { const u = E(s / d); cam(V(L(-6.6, 1.6, u), L(7.5, 2.6, u), L(19, 12.6, u)), V(L(1, 0.3, u), L(3.2, 1.5, u), 1), 46); }
+    DESSUS = () => titre(k, [['29 DECEMBER 2025', 0.12, 88, 0, true], ['SOUTHAMPTON, ENGLAND', 2.5, 62, 112, false]], 400);
+  },
+  // drogué : pas instables, regard vide, monde qui tangue
+  drogue(k, D, t) {
+    dehors('soir', V(8, 0, 25), 14); const [i, s, d] = plans(k, [0, 0.9, 1.85]), tg = 0.09 * sin(k * 5.2), d0 = 0.95 * k, P = V(3 + d0, 0, 23.4 + 0.1 * sin(k * 4)); const p = { mo: MARCHE(d0, 'slowwalk'), ...BRAS(d0, 'slowwalk', 0.24), spineZ: 0.12 * sin(k * 4.4), spineX: 0.14, headZ: 0.14 * sin(k * 3.3 + 1), headX: 0.12 };
+    J(pead, P, PI / 2 + 0.12 * sin(k * 3.7), t, p, { wide: 0.85, open: 0.22, browUp: 0.2 }, V(P.x + 3, 1.2 + 0.2 * sin(k * 3), 23.4 + 0.8 * sin(k * 2.6))); pt(0, '#ffc890', 6, P.x + 1.4, 2.4, 22.2, 7); pt(1, '#7aa0ff', 4, P.x - 0.6, 1.8, 24.6, 5);
+    if (i === 0) cam(V(P.x + 1.35, 0.16, 22.75), V(P.x + 0.1, 0.42, 23.4), 52, 0.01); else if (i === 1) { cam(V(P.x + L(1.05, 0.72, s / d), 1.62, 23.4 - 0.22), V(P.x, 1.6, 23.4), 38 + 4 * sin(k * 6), 0.012); } else { pead.visible = false; cam(V(P.x + 5, 1.6, 24.2), V(24.2, 1.8 + 0.35 * sin(k * 4), 34 + 1.4 * sin(k * 3.1)), 50 + 9 * sin(k * 5), 0.03, 2.2); pFin.uniforms.sat.value = 1.35; } camera.rotation.z += tg * 1.5;
+  },
+  // la supérette : il entre, elle est là
+  magasin(k, D, t) {
+    magasin(); const [i, s, d] = plans(k, [0, 0.95, 1.95]), PL = V(200 - 0.35, 0, -2.9);
+    if (i === 0) { const p = marche(pead, V(199.6, 0, 3.4), V(199.6, 0, 1.9), s, -0.1, d + 0.1, t, { clip: 'slowwalk', look: V(199.6, 1.5, -3), f: { squint: 0.2 } }); cam(V(L(200.5, 200.25, s / d), 1.35, L(-0.3, -0.75, s / d)), V(199.62, 1.3, p.z), 42, 0.01); }
+    else if (i === 1) { const u = E(s, 0.1, 0.8), ry = L(PI, 0.1, u); J(lisa, PL, ry, t, { headY: 0 }, { smile: 0.2 * u }, u > 0.35 ? V(199.6, 1.65, 0) : null); marche(pead, V(199.62, 0, 0.2), V(199.6, 0, -1.55), s, -0.1, 0.95, t, {}); cam(V(L(200.72, 200.5, s / d), 1.6, L(1.55, 0.75, s / d)), V(199.66, 1.36, -2.4), 42, 0.009, 4.0); }
+    else { J(pead, V(199.55, 0, -1.55), PI, t, {}, {}, V(199.6, 1.5, -3)); J(lisa, PL, 0.1, t, { headZ: 0.08 * sin(t * 1.6) }, { smile: 0.55 * E(s, 0.05, 0.4), open: 0.35 * parle(t) }, V(199.6, 1.7, -1.4)); pt(2, '#fff0e0', 1.4, 200.2, 1.8, -1.6, 3); cam(V(L(200.18, 200.05, s / d), 1.66, L(-1.05, -1.3, s / d)), V(199.68, 1.46, -2.9), 36, 0.012); }
+  },
+  lisa(k, D, t) {
+    magasin(); const PL = V(199.65, 0, -2.9); J(lisa, PL, 0.1, t, { headZ: 0.07 * sin(t * 1.8), headY: 0.1 * sin(t) }, { smile: 0.75, open: 0.1 }, V(L(199.2, 199.9, k / D), 1.6, -1.2)); pt(2, '#fff0e0', 1.8, 199.9, 1.8, -1.5, 3); const a = L(-0.55, 0.42, k / D); cam(V(199.65 + sin(a) * 0.95, 1.55, -2.9 + cos(a) * 0.95), V(199.66, 1.49, -2.88), 36, 0.014); DESSUS = () => titre(k, [['LISA-MARIE, 34', 0.1, 92, 0, false]], 400);
+  },
+  // la bouteille glisse sur le comptoir
+  bouteille(k, D, t) {
+    magasin(); const b = M.bout, u = E(k, 0.12, 0.6), x = L(203.35, 203.95, u), z = 2.5, y = 0.995; b.visible = true; b.position.set(x, y, z); b.rotation.y = 0.5 + u; const pos = V(203.75, 0, 3.12), P = V(x - 0.02, y + 0.13, z + 0.045); J(pead, pos, PI + 0.12, t, { spineX: 0.14, lMain: poser(1, P, V(0.35, -0.12, -1), V(0.95, 0.0, 0.3), [[0.5, 0.7, 0.4], [0.55, 0.75, 0.45], [0.6, 0.8, 0.5], [0.7, 0.85, 0.5]], V(-0.6, -0.8, 0.5)) }, {}, V(x, 1.1, z)); pt(2, '#ffe2b0', 1.7, x + 0.3, 1.5, 2.0, 3); cam(V(L(204.75, 204.5, k / D), L(1.32, 1.2, k / D), L(1.6, 1.72, k / D)), V(L(203.7, 203.9, k / D), 1.13, 2.55), 40, 0.014);
+  },
+  // ils rentrent chez elle, par la ruelle
+  rentrer(k, D, t) {
+    dehors('soir', V(0, 0, 5), 10); porte(0); const [i, s, d] = plans(k, [0, 0.72]); pt(0, '#ffcf98', 6, 0.1, 2.3, 1.7, 6);
+    if (i === 0) { pt(1, '#ffd2a4', 11, -0.2, 2.1, 5.9, 8); marche(lisa, V(0.75, 0, 9.4), V(0.45, 0, 7.9), s, -0.1, d + 0.1, t, { clip: 'walk2', ph: 0.5, look: V(0, 1.4, 0), f: { smile: 0.3 } }); marche(pead, V(-0.05, 0, 10.0), V(-0.15, 0, 8.6), s, -0.1, d + 0.1, t, { clip: 'walk2', look: V(0.5, 1.5, 7) }); cam(V(L(-0.35, 0.0, s / d), 1.1, L(5.7, 5.2, s / d)), V(0.25, 1.2, 9), 44, 0.008); }
+    else { marche(lisa, V(0.12, 0, 3.4), V(0.08, 0, 2.1), s, -0.05, d + 0.1, t, { ph: 0.3 }); marche(pead, V(-0.1, 0, 4.7), V(-0.05, 0, 3.4), s, -0.05, d + 0.1, t, {}); cam(V(L(0.2, 0.1, s / d), L(2.2, 1.9, s / d), L(7.6, 6.7, s / d)), V(0, 1.1, 1.5), 40, 0.006, 3.5); }
+  },
+  porte(k, D, t) {
+    dehors('soir', V(0, 0, 3), 9); const [i, s, d] = plans(k, [0, 0.95]); pt(0, '#ffcf98', 5, 0.2, 2.3, 1.6, 5);
+    if (i === 0) { const u = seg(s, 0.2, 0.92); porte(1.5 * (1 - u * u)); Q.noir.color.set('#070405'); marche(pead, V(0.1, 0, 1.1), V(0.08, 0, 0.4), s, -0.1, 0.5, t, {}); if (s > 0.55) pead.visible = false; cam(V(L(0.35, 0.18, s / d), L(1.5, 1.35, s / d), L(4.4, 2.6, E(s / d))), V(0, 1.15, 0), 44, 0.006); }
+    else { porte(0); Q.poignee.rotation.x = 0; cam(V(L(0.62, 0.52, s / d), 1.12, L(0.78, 0.55, s / d)), V(0.36, 1.07, 0.08), 40, 0.014); secoue(t, 0.012 * (1 - seg(s, 0, 0.3))); }
+  },
+  // « he turns on her » : rideau, une silhouette se retourne, la lumière s'éteint
+  ombre(k, D, t) {
+    dehors('nuit', V(2, 0, 5), 10); porte(0); const f = k < 1.45 ? 1 + 0.06 * sin(t * 9) : k < 1.52 ? 0.25 : k < 1.6 ? 0.9 : k < 1.68 ? 0.12 : 0.0; rideau(Q, 0.95 * f, L(0.68, 0.45, E(k, 0, 1.2)), L(0.8, 1.28, E(k, 0.55, 1.4)), sin(E(k, 0.3, 0.95) * PI) * 1.0); Q.rideauM.emissiveIntensity = 1.5; pt(0, '#ffb870', 9 * f, 3.5, 1.7, 0.9, 6); pt(1, '#7a96e0', 3, 1.8, 3.4, 5, 8); const u = E(k / D); cam(V(L(5.4, 3.7, u), L(1.75, 1.7, u), L(6.2, 2.75, u)), V(3.5, 1.72, 0), 42, 0.006); if (k > 1.45) secoue(t, 0.006);
+  },
+  // la caméra a tout vu
+  camera(k, D, t) {
+    dehors('jour', V(0, 0, 5), 9); porte(0); const [i, s, d] = plans(k, [0, 1.35]); Q.camT.rotation.y = 0.42 * (1 - E(k, 0.05, 0.75)) + 0.16; Q.camT.rotation.x = -0.32; Q.led.emissiveIntensity = Math.floor(k * 4) % 2 ? 12 : 1; const w = Q.camT.localToWorld(V(0, 0, -0.16)), n = V(0, 0, -1).applyQuaternion(Q.camT.getWorldQuaternion(new THREE.Quaternion()));
+    if (i === 0) { const u = Math.pow(s / d, 1.7), a = w.clone().add(V(-0.75, -0.25, -0.95)), b = w.clone().addScaledVector(n, 0.075); pt(0, '#ffffff', 0.7, w.x - 0.4, w.y + 0.2, w.z - 0.6, 3); cam(LV(a, b, u), w, L(40, 46, u), 0.012 * (1 - u)); }
+    else { vueCam(t, L(1.0, 1.28, E(s / d)), { x: L(0.5, 0.47, s / d), y: L(0.5, 0.56, s / d) }); DESSUS = () => { flash(s, 0.12); hudCam(s, 15 * 3600 + 41 * 60 + 8); }; }
+  },
+  rentre(k, D, t) {
+    dehors('jour', V(0, 0, 3), 9); const u = seg(k, 0.86, 1.08); porte(1.3 * (1 - u * u)); marche(pead, V(0.15, 0, 2.1), V(0.0, 0, 0.55), k, -0.1, 0.86, t, { ph: 0.2 }); if (k > 0.9) pead.visible = false; vueCam(t, 1.25, { x: 0.47, y: 0.55 }); DESSUS = () => hudCam(k, 15 * 3600 + 52 * 60 + 40);
+  },
+  // « each time, he leaves her there » : trois sorties, l'heure avance, puis la porte entrouverte
+  laisse(k, D, t) {
+    const [i, s, d] = plans(k, [0, 0.55, 1.1]);
+    if (i < 2) { dehors(i ? 'soir' : 'jour', V(0, 0, 3), 9); porte(1.3); if (i) pt(0, '#ffcf98', 9, 0.2, 2.2, 1.7, 6); marche(pead, V(0, 0, 0.9 + i * 0.5), V(0.1, 0, 1.75 + i * 0.6), s, -0.1, d + 0.1, t, { ph: i * 0.6, look: V(0.2, 0.9, 4), p: {} }); vueCam(t, 1.3 + i * 0.2, { x: 0.47, y: 0.54 - i * 0.04 }); DESSUS = () => { flash(s, 0.08); hudCam(s, (i ? 16 * 3600 + 9 * 60 + 12 : 15 * 3600 + 58 * 60 + 3)); }; }
+    else { dehors('soir', V(0, 0, 3), 9); porte(0.62 + 0.05 * sin(t * 1.5)); Q.noir.color.set('#000'); pt(0, '#ffcf98', 3.5, 0.5, 2.3, 1.9, 5); const u = E(s / d); cam(V(L(0.5, 0.12, u), L(1.25, 1.3, u), L(3.8, 1.35, u)), V(0.12, 1.12, 0), 42, 0.006); }
+  },
+  // la police arrive, court dans la ruelle, frappe
+  police(k, D, t) {
+    dehors('nuit', V(1, 0, i0(k) ? 24 : 6), 14); const [i, s, d] = plans(k, [0, 1.0, 2.0]); const b = gyro(police, t); gyro(police2, t + 0.1);
+    if (i === 0) { Q.garees.slice(3).forEach(v => v.visible = false); const u = 1 - Math.pow(1 - seg(s, 0, 0.85), 2), x = L(-13, -1.2, u); police.visible = police2.visible = true; police.position.set(x, 0, 26.2); police.rotation.set(0, 0, -0.014 * sin(seg(s, 0.4, 0.95) * PI)); rouler(police, x); police2.position.set(x - 9 + 2 * u, 0, 26.9); police2.rotation.y = 0.05; rouler(police2, x); police.userData.phares.emissiveIntensity = police2.userData.phares.emissiveIntensity = 5; pt(0, '#2a55ff', b ? 60 : 18, x - 0.2, 2.2, 25, 15); pt(1, '#2a55ff', b ? 18 : 60, x - 6.6, 2.2, 25.6, 15); pt(2, '#fff0d0', 16, x + 4, 0.8, 26.2, 8); cam(V(L(5.4, 4.6, s / d), 0.55, L(24.4, 24.7, s / d)), V(x + 0.6, 0.95, 26.3), 44, 0.004); secoue(t, 0.012); }
+    else { const bl = sin(t * 15) > 0; pt(0, '#2a55ff', bl ? 34 : 6, 2.4, 2.8, 9.5, 15); pt(1, '#2a55ff', bl ? 5 : 26, -0.2, 3.2, 8.2, 14); pt(2, '#ffcf98', 5, 0.2, 2.3, 1.7, 5);
+      if (i === 1) { for (const [a, x, z, ph] of [[flic1, 0.05, 9.4, 0], [flic2, 0.6, 11.0, 1.1]]) { const dd = 3.38 * s; pt(2, '#e8f0ff', 14, -0.3, 1.9, 4.4 - s, 9); J(a, V(x, 0, z - dd), PI, t, { ...course(dd + ph) }, { angry: 0.3 }, V(0, 1.4, 0)); } cam(V(L(-0.55, -0.35, s / d), 0.8, L(3.2, 2.7, s / d)), V(0.2, 1.15, 7.2 - s), 50, 0.006); secoue(t, 0.012); }
+      else { porte(0); const fr = Math.pow(abs(sin(s * 9.5)), 0.7), pos = V(0.05, 0, 0.82); J(flic1, pos, PI, t, { spineX: 0.06, rMain: poser(1, V(0.12, 1.5, 0.12 + 0.11 * fr), V(0, 0.75, -0.65), V(0, -0.6, -0.8), [1.3, 1.35, 1.35, 1.3], V(1, -0.7, 0.4)), lMain: poser(1, V(-0.2, 1.22, 0.42), V(0.1, 0.3, -1), V(1, 0, 0), [1.2, 1.2, 1.2, 1.2]) }, { angry: 0.4, open: parle(t) }, V(0.1, 1.6, 0)); J(flic2, V(0.72, 0, 1.5), PI + 0.35, t, {}, {}, V(0, 1.4, 0)); sp('#f4f8ff', 12, V(-1.6, 2.4, 3.2), V(0.1, 1.2, 0), 0.5, 0.8, 8); cam(V(L(-0.6, -0.42, s / d), 1.62, L(2.3, 2.05, s / d)), V(0.12, 1.38, 0.5), 46, 0.007); if (fr < 0.25) secoue(t, 0.008); } }
+  },
+  // elle est encore en vie : les secours entrent, le tracé est faible
+  vivante(k, D, t) {
+    const [i, s, d] = plans(k, [0, 1.3]);
+    if (i === 0) { dehors('nuit', V(0, 0, 4), 10); porte(1.35); Q.noir.color.set('#ffdca8'); const bl = sin(t * 15) > 0; pt(0, '#2a55ff', bl ? 30 : 6, 2.2, 2.8, 8.6, 14); pt(1, '#ffd9a0', 16, 0.1, 1.5, 0.35, 6); pt(2, '#dfe8ff', 7, 0.9, 2.2, 5.6, 7); J(flic2, V(0.78, 0, 1.55), PI + 1.9, t, {}, {}, V(0, 1.3, 4)); const dd = 2.6 * s; J(ambu, V(-0.05, 0, 4.3 - dd), PI, t, { ...course(dd + 0.4) }, {}, V(0, 1.1, 0)); cam(V(L(0.55, 0.3, s / d), L(1.0, 1.25, s / d), L(6.6, 5.0, s / d)), V(0.02, 1.15, 0.5), 44, 0.006, 3.6); secoue(t, 0.008); }
+    else { dansAmbu(t); B.arret = 1e9; moniteur(B, t, 0, L(0.8, 0.35, s / d)); pt(0, '#3dff9a', 0.6, 299.6, 1.2, -0.95, 2); cam(V(L(300.05, 299.78, E(s / d)), L(1.3, 1.22, s / d), L(-0.45, -0.8, s / d)), V(299.31, 1.18, -0.95), 40, 0.01); secoue(t, 0.002); }
+  },
+  // l'ambulancier questionne, il se tait
+  ambu1(k, D, t) {
+    dansAmbu(t); const [i, s, d] = plans(k, [0, 1.0, 1.95]), pos = V(300.66, 0, -0.35), ry = -PI / 2, pa = V(299.86, 0, 0.72), ra = 2.45; const det = i === 2 ? E(s, 0.1, 0.5) : 0;
+    J(pead, pos, ry, t, ASSIS(t, 0, pos, ry, { spineX: 0.26, headX: 0.1 }), { angry: 0.35 }, i === 2 ? LV(V(299.9, 1.5, 0.7), V(299.7, 0.95, -1.6), det) : V(299.9, 1.2, 0.4)); const P = local(pa, ra), D2 = dl(ra), g = sin(t * 3.4); J(ambu, pa, ra, t, { spineX: 0.2, rMain: poser(1, P(-0.2 + 0.03 * g, 1.16 + 0.05 * g, 0.36), D2(0.1, 0.35, 1), D2(0.5, 0.8, -0.2), [0.18, 0.2, 0.26, 0.34], D2(-0.6, -1, -0.2)), lMain: poser(1, P(0.14, 1.06, 0.3), D2(-0.7, 0.1, 0.7), D2(0, 0.95, 0), [0.4, 0.4, 0.45, 0.5]) }, { open: parle(t) * 0.8, browUp: 0.3 }, V(300.5, 1.35, -0.35));
+    if (i === 0) cam(V(L(300.45, 300.35, s / d), 1.62, L(1.85, 1.7, s / d)), V(300.3, 1.25, -0.3), 50, 0.006); else if (i === 1) cam(V(L(300.75, 300.62, s / d), 1.5, L(-1.35, -1.25, s / d)), V(299.95, 1.42, 0.55), 42, 0.01); else cam(V(L(299.66, 299.76, s / d), 1.16, L(-0.05, -0.2, s / d)), V(300.5, 1.27, -0.36), 42, 0.012); secoue(t, 0.0035);
+  },
+  // « he does tell them something else » : il relève les yeux, l'enregistreur tourne
+  ambu2(k, D, t) {
+    dansAmbu(t); const [i, s, d] = plans(k, [0, 1.35]), pos = V(300.66, 0, -0.35), ry = -PI / 2; pt(1, '#eaf6ff', 0.9, 300.35, 1.85, 0.7, 5); pt(0, '#eaf6ff', 1.4, 299.6, 1.85, -0.9, 5);
+    if (i === 0) { const u = E(s, 0.05, 0.5); J(pead, pos, ry, t, ASSIS(t, 0, pos, ry, { spineX: 0.2, headX: L(0.22, -0.06, u) }), { angry: 0.7, smile: 0.35 * E(s, 0.8, 1.2), open: 0.45 * parle(t) * E(s, 0.7, 0.9) }, LV(V(299.9, 0.7, -0.35), V(299.3, 1.36, -0.25), u)); cam(V(L(299.7, 299.9, E(s / d)), 1.14, L(-0.1, -0.26, s / d)), V(300.45, 1.28, -0.35), 38, 0.013); }
+    else cam(V(L(300.62, 300.4, s / d), L(1.5, 1.56, s / d), L(-1.32, -1.55, s / d)), V(300.31, 1.6, -1.96), 42, 0.012); secoue(t, 0.002);
+  },
+  // six jours : le ciel défile, puis la ligne plate
+  hopital(k, D, t) {
+    interieur('ho', 'nuit', 0.35); const j = clamp(k / 1.75) * 6, n = Math.min(6, 1 + Math.floor(j)), ph = j % 1, jour = k < 1.75 ? 0.5 - 0.5 * cos(ph * 2 * PI) : 0.12; const c = new THREE.Color('#10182e').lerp(new THREE.Color('#bcd6f2'), jour); HO.ciel.color.copy(c); HO.arret = t - k + 1.55; moniteur(HO, t, 0, L(0.8, 0.3, k / 1.9)); if (k > 1.95) { HO.arret = -1e9; moniteur(HO, t, 1); } const pl = k > 1.95; he('#a9bdd0', '#46525a', 0.25 + 0.4 * jour); sp(jour > 0.4 ? '#fff0d6' : '#7d98d8', 16 * (0.25 + jour), V(398.6 + 0.8 * cos(ph * 6.28), 2.6, -2.2), V(400.6, 0.6, -1.0), 0.7, 0.6, 8); pt(0, pl ? '#ff4a3a' : '#3dff9a', pl ? 2.4 : 1.3, 401.45, 1.45, -1.5, 3.5); pt(1, '#cfe2f0', 2.2, 400.5, 2.4, 0.6, 5); grade({ e: 1.02, s: 0.85, o: [0.92, 0.99, 1.08], l: [1, 1.01, 0.98], v: 0.6, h: 0.35 }); const u = E(k, 0, D);
+    cam(V(L(399.0, 400.75, u), L(1.75, 1.5, u), L(1.4, -0.75, u)), V(L(400.5, 401.78, u), L(1.05, 1.4, u), L(-1.6, -1.85, u)), 48, 0.006); DESSUS = () => { if (k < 1.8) titre(1, [[`DAY ${n}`, 0, 120, 0, false]], 440); else titre(k, [['4 JANUARY 2026', 1.95, 92, 0, true]], 440); };
+  },
+  // tribunal : le box vitré
+  tribunal(k, D, t) {
+    cour(); const pos = V(500, 0.35, 2.55); J(gris, pos, PI, t, {}, { sad: 0.3 }, V(500, 1.4, -4)); J(flic2, V(501.05, 0.35, 3.1), PI - 0.2, t, {}, {}, V(500, 1.6, 0)); J(avocat, V(499.2, 0, -0.1), PI, t, {}, {}, V(500, 1.6, -4)); const u = E(k / D); cam(V(L(496.4, 501.3, u), L(3.5, 1.75, u), L(-3.0, -1.75, u)), V(L(500, 500.0, u), L(1.3, 1.72, u), 2.4), L(54, 38, u), 0.004);
+  },
+  dock(k, D, t) {
+    cour(); const [i, s, d] = plans(k, [0, 1.45]), pos = V(500, 0.35, 2.4), P = local(pos, PI), D2 = dl(PI); const non = 0.26 * sin(s * 7.5) * E(s, 0.1, 0.3);
+    J(flic2, V(501.05, 0.35, 3.1), PI - 0.2, t, {}, {}, V(500, 1.6, 0)); if (i === 0) { J(gris, pos, PI, t, { headY: non, lMain: poser(1, P(0.22, 1.0, 0.56), D2(-0.2, -0.05, 1), D2(0, -1, 0)), rMain: poser(1, P(-0.22, 1.0, 0.56), D2(0.2, -0.05, 1), D2(0, -1, 0)) }, { sad: 0.55, browUp: 0.4, open: 0.55 * parle(t) }, V(499.4, 1.7, -1)); cam(V(L(499.0, 499.5, s / d), 1.95, L(0.55, 0.75, s / d)), V(500, 1.88, 2.4), 36, 0.008); }
+    else { J(gris, pos, PI, t, { headY: 0.05 }, { sad: 0.3 }, V(499.2, 1.7, -0.2)); const pa = V(499.68, 0, 0.0), ra = 0.15, Pa = local(pa, ra), Da = dl(ra), g = E(s, 0.15, 0.6), o = 0.03 * sin(s * 6); J(avocat, pa, ra, t, { spineX: 0.05, rMain: poser(g, Pa(-0.24, 1.32 + o, 0.45), Da(0.1, 0.25, 1), Da(1, 0.2, 0), [0.05, 0.9, 1.1, 1.2], Da(-0.7, -1, 0)) }, { angry: 0.5, open: parle(t) }, V(500, 1.9, 2.4)); cam(V(L(500.5, 500.38, s / d), 1.62, L(-2.4, -2.2, s / d)), V(499.88, 1.62, 0.6), 40, 0.008, 2.4); }
+  },
+  // la preuve : il appuie sur lecture
+  preuve(k, D, t) {
+    cour(0.85); ecranAudio(TR, clamp(k - 1.25, 0, 5)); const u = E(k, 0.15, 1.05), a = E(k, 1.08, 1.2), cible = V(500.21, 0.915 - 0.008 * a, -0.655), dep = V(499.95, 1.15, -0.45), pos = V(500.0, 0, -0.34); const p = LV(dep, cible, u); J(avocat, pos, PI - 0.1, t, { spineX: 0.34, rMain: poser(1, p.clone().add(V(0.0, 0.078, 0.075)), V(0.0, -0.62, -0.8), V(0, -0.8, 0.6), [[0.08, 0.12, 0.1], [0.7, 0.9, 0.6], [0.9, 1, 0.7], [1, 1.1, 0.7]], V(1, -0.6, 0.6)) }, {}, V(500.25, 1, -1)); pt(3, '#5fd0ff', 0.35, 500.25, 1.12, -1.0, 1.5); if (k < 0.85) cam(V(L(501.75, 501.35, k / 0.85), L(1.75, 1.55, k / 0.85), L(-2.3, -1.9, k / 0.85)), V(500.12, 1.2, -0.6), 42, 0.008); else { const w = seg(k, 0.85, D); cam(V(L(500.82, 500.68, w), L(1.24, 1.18, w), L(-0.26, -0.34, w)), V(500.12, 1.0, -0.65), 40, 0.012); }
+  },
+  ecoute(k, D, t) {
+    cour(0.7); ecranAudio(TR, k + 0.4); pt(3, '#5fd0ff', 1.1, 500.25, 1.1, -0.8, 1.6); J(gris, V(500, 0.35, 2.4), PI, t, {}, { wide: 0.5 }, V(500.2, 1, -1)); const u = E(k / D); cam(V(L(500.64, 500.22, u), L(1.3, 1.1, u), L(0.02, -0.28, u)), V(500.17, 1.03, -0.79), 40, 0.012); secoue(t, 0.0015);
+  },
+  // ses mots exacts : l'onde, l'ambulance, son visage, la salle
+  mots(k, D, t) {
+    const [i, s, d] = plans(k, [0, 1.35, 2.75, 3.75]); const pos = V(500, 0.35, 2.4);
+    if (i === 0) { dansAmbu(t); const p2 = V(300.66, 0, -0.35); J(pead, p2, -PI / 2, t, ASSIS(t, 0, p2, -PI / 2, { spineX: 0.24 }), { angry: 0.6, open: 0.7 * parle(t) }, V(299.6, 1.3, 0.5)); camera.position.set(299.35, 1.8, 1.5); camera.up.set(0, 1, 0); camera.lookAt(300.5, 1.05, -0.4); camera.fov = 48; pFin.uniforms.ouv.value = 0; pFin.uniforms.cctv.value = 1; pFin.uniforms.zz.value = L(1.05, 1.25, s / d); }
+    else if (i === 1) { cour(0.75); J(gris, pos, PI, t, { headX: 0.12 * E(s, 0.4, 1.2) }, { wide: 0.4 * (1 - s / d), sad: 0.4, browUp: 0.3 }, V(500.1, 1.5, -1)); J(flic2, V(501.05, 0.35, 3.1), PI + 0.5, t, {}, {}, V(500, 1.8, 2.4)); cam(V(L(500.55, 500.32, s / d), 1.92, L(0.55, 1.0, E(s / d))), V(500, 1.97, 2.4), 36, 0.01); }
+    else if (i === 2) { cour(0.75); const pm2 = V(498.9, -0.02, 4.42), P = local(pm2, PI), D2 = dl(PI), u = E(s, 0.1, 0.6); pt(3, '#ffdcb0', 2.6, 498.4, 2.1, 3.2, 4); J(mere, pm2, PI, t, { ...ASSIS(t, 1, pm2, PI), spineX: 0.12 + 0.12 * u, headX: 0.35 * u, rMain: poser(1, LV(P(-0.12, 0.75, 0.3), P(-0.02, 1.2, 0.2), u), D2(0.35, 0.9, 0.1), D2(0, 0, -1), [0.25, 0.25, 0.3, 0.35]) }, { sad: 1, browUp: 0.5, closed: 0.8 * E(s, 0.5, 0.8) }, V(499.6, 1.2, 1)); cam(V(L(497.2, 497.4, s / d), 1.72, L(3.15, 3.25, s / d)), V(498.88, 1.18, 4.35), 38, 0.01); }
+    else { cour(0.6); ecranAudio(TR, k); J(gris, pos, PI, t, { headX: 0.3 }, { sad: 0.6 }, V(500, 0.9, 1)); cam(V(L(500.25, 500.1, s / d), 1.95, L(1.05, 1.3, s / d)), V(500, 1.98, 2.4), 36, 0.012); } DESSUS = () => { if (i === 0) hudAmb(s); grandeOnde(k); };
+  },
+  coupable(k, D, t) { cour(0.8); const u = E(k, 0, 0.16); J(gris, V(500, 0.35, 2.4), PI, t, { headX: 0.3 * E(k, 0.2, 0.7) }, { closed: E(k, 0.3, 0.55), sad: 0.7 }, V(500, 1.75, 0)); cam(V(500 + 0.03 * sin(k * 5), 1.92, L(-1.2, 1.05, u) + 0.12 * k), V(500, 1.86, 2.4), 36, 0.01); secoue(t, 0.012 * (1 - seg(k, 0.12, 0.45))); DESSUS = () => { flash(k - 0.1, 0.12); titre(k, [['GUILTY', 0.1, 190, 0, true]], 370); }; },
+  // on l'emmène
+  descente(k, D, t) {
+    prison(); CE.porte.rotation.y = -1.7; const z = L(4.3, 3.05, k / D), pj = V(600, 0, z), ry = PI, d = 1.15 * k; J(gris, pj, ry, t, { mo: MARCHE(d, 'slowwalk'), ...dos(pj, ry), spineX: 0.12, headX: 0.25 }, {}, null); for (const [a, s, ph] of [[flic1, 1, 0.5], [flic2, -1, 0.9]]) { const pa = V(600 + s * 0.52, 0, z + 0.22), h = V(600 + s * 0.24, 1.12, z + 0.02); J(a, pa, PI + s * 0.1, t, { mo: MARCHE(d + ph, 'slowwalk'), ...BRAS(d + ph, 'slowwalk'), [s > 0 ? 'lMain' : 'rMain']: poser(1, h, V(-s * 0.75, -0.1, -0.6), V(-s * 0.55, 0, 0.8), [0.7, 0.75, 0.8, 0.85], V(s, -0.6, 0.6)) }, {}, V(600, 1.4, 0)); } cam(V(L(600.55, 600.3, k / D), L(0.9, 1.5, k / D), L(1.3, 0.55, k / D)), V(600, 1.25, z), 46, 0.006); secoue(t, 0.004);
+  },
+  // 23 ans minimum : la porte de cellule
+  cellule(k, D, t) {
+    prison(); const [i, s, d] = plans(k, [0, 1.05]); const u = seg(s, 0.2, 0.95);
+    if (i === 0) { CE.porte.rotation.y = -1.75 * (1 - u * u); J(gris, V(600.05, 0, -1.35), 0.05, t, { spineX: 0.1 }, { sad: 0.5 }, V(600.3, 1.5, 2)); cam(V(L(600.9, 600.4, s / d), L(1.7, 1.55, s / d), L(3.3, 2.5, s / d)), V(600, 1.2, 0), 46, 0.005); }
+    else { CE.porte.rotation.y = 0; CE.verrou.position.x = 0.9 + 0.09 * E(s, 0.08, 0.22); cam(V(L(601.0, 600.85, s / d), 1.25, L(1.0, 0.82, s / d)), V(600.36, 1.06, 0.12), 42, 0.012); secoue(t, 0.012 * (1 - seg(s, 0, 0.35))); } DESSUS = () => titre(k, [['23 YEARS MINIMUM', 0.75, 88, 0, true]], 440);
+  },
+  // sa mère, l'hommage devant l'immeuble
+  mere(k, D, t) {
+    dehors('soir', V(1, 0, 9), 8); OB.hommage.visible = true; pead.visible = false; OB.flammes.forEach((f, i) => { const n = 1 + 0.25 * sin(t * 11 + i * 2.1) + 0.15 * sin(t * 23 + i); f.scale.set(1, 2.3 * n, 1); f.position.x += 0; }); const H0 = OB.hommage.position, w = 1 + 0.12 * sin(t * 12) + 0.08 * sin(t * 19); pt(0, '#ff9a48', 3.4 * w, H0.x, 0.42, H0.z + 0.42, 4.5); pt(1, '#ff9a48', 1.2 * w, H0.x - 0.4, 0.34, H0.z + 0.3, 3); const pm2 = V(H0.x + 0.12, 0, H0.z + 1.35), P = local(pm2, PI), D2 = dl(PI); J(mere, pm2, PI, t, { spineX: 0.16, headX: 0.32, lMain: poser(1, P(0.03, 1.02, 0.2), D2(-0.75, 0.0, 0.5), D2(0, 0.1, -1), [0.4, 0.45, 0.5, 0.55]), rMain: poser(1, P(-0.03, 1.0, 0.24), D2(0.75, 0.0, 0.5), D2(0, 0.1, -1), [0.4, 0.45, 0.5, 0.55]) }, { sad: 1 }, V(H0.x, 0.4, H0.z)); const u = E(k / D); cam(V(H0.x + L(-1.35, -0.42, u), L(1.75, 0.72, u), H0.z + L(3.3, 1.35, u)), V(H0.x + L(0.38, 0, u), L(0.85, 0.4, u), H0.z + L(0.5, -0.1, u)), 42, 0.008);
+  },
+  // il ne sortira plus : ses yeux derrière les barreaux, la caméra recule
+  fin(k, D, t) {
+    prison(); CE.porte.rotation.y = 0; const u = E(k / D); J(gris, V(600, 0, -0.34), 0, t, { spineX: 0.02, headX: 0.06 }, { sad: 0.4, squint: 0.2 }, V(600.05, 1.6, 3)); pt(3, '#fff2e0', 1.6, 600.2, 1.75, 0.55, 2); cam(V(L(600.06, 600.0, u), L(1.62, 1.35, u), L(0.72, 3.6, u)), V(600, L(1.6, 1.3, u), 0), L(34, 46, u), 0.008, L(0.95, 3.5, u));
+  },
+};
+const i0 = k => k < 1.0;
+function hudAmb(k) { cx.save(); cx.font = '700 40px "DejaVu Sans Mono", monospace'; cx.fillStyle = '#f2f5f0'; cx.shadowColor = '#000'; cx.shadowBlur = 8; cx.textAlign = 'left'; cx.fillText('AMBULANCE  29-12-2025', 70, 690); cx.restore(); }
+
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+let PLANS = await (await fetch('pead_plans.json')).json();
+window.scenes = () => { let d = 0; return PLANS.map(([n, x]) => { const r = [n, +d.toFixed(3), x]; d += x; return r; }); };
+window.frame = function (t) {
+  for (const a of ACT) a.visible = false; for (const v of [police, police2, passante, B.veh, M.bout, OB.hommage]) v.visible = false; Q.cam.visible = true; porte(0); Q.noir.color.set('#020203'); Q.rideauM.emissiveIntensity = 1; police.rotation.set(0, 0, 0); police2.rotation.set(0, 0, 0); CE.verrou.position.x = 0.9; Q.camT.rotation.set(-0.3, 0.16, 0); Q.portillon.rotation.y = 1.25; Q.garees.forEach(v => v.visible = true);
+  PT.forEach(p => p.intensity = 0); spot.intensity = 0; DESSUS = null; secousse = 1; const f = pFin.uniforms; f.cctv.value = 0; f.zz.value = 1; f.zc.value.set(0.5, 0.5); f.ouv.value = 0; f.cmax.value = 0.016;
+  let d0 = 0, nom = null, k = 0, D = 1; for (const [n, d] of PLANS) { if (t < d0 + d - 1e-4) { nom = n; k = t - d0; D = d; break; } d0 += d; } if (!nom) { const [n, d] = PLANS[PLANS.length - 1]; nom = n; D = d; k = d - 0.001; } k = Math.max(0, k); etat.D = D;
+  SCENES[nom](k, D, t);
+  if (window.CAM) { const [a, b, fv] = window.CAM(V); cam(a, b, fv); }
+  if (secousse) { camera.rotation.z += 0.006 * sin(t * 2.7); camera.rotation.x += 0.0022 * sin(t * 5.1) + 0.0012 * sin(t * 11.3); camera.rotation.y += 0.0022 * sin(t * 4.3 + 1); }
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld(); scene.updateMatrixWorld(true); image(t);
+  cx.drawImage(renderer.domElement, 0, 0); if (DESSUS) DESSUS(); return cv.toDataURL('image/jpeg', 0.95).split(',')[1];
+};
+window.pret = true;
+</script></body></html>

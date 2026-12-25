@@ -1,24 +1,23 @@
-# True crime v6 — Kevin Pead (à valider avant voix et montage)
+# True crime v6 — Kevin Pead (hook brut demandé par l'utilisateur, puis nom + date + action en 3D)
 
-Boucle : accroche = il ressort plusieurs fois + « une phrase qu'il ne pourra jamais effacer » → la phrase n'est révélée qu'à la fin.
+Boucle : accroche = l'acte brut + « ce qu'il a dit dans l'ambulance est encore pire » → la phrase n'est révélée qu'à la fin.
 Image : vraies images de caméra en MIROIR, sang assombri et visage flouté (compte déjà averti une fois par TikTok) ; l'agression n'est
 jamais montrée (porte fermée, horloge, ombre) ; 3D pour tout le reste.
 
 ## Script (anglais, une seule partie)
-Watch this man.
-He walks out of a woman's flat. Then he goes back in.
-And every time he comes out, there is more blood.
-Later, in an ambulance, he says one sentence he can never take back.
+This man beat a woman to death. It took him forty-five minutes.
+He even walked outside, covered in her blood... then he went back in.
+And what he said in the ambulance is even worse.
 
-December 29th, 2025. Southampton.
-His name is Kevin Pead. He has taken a large amount of crack cocaine.
+This is Kevin Pead. December 29th, 2025. Southampton, England.
+He has taken a large amount of crack cocaine.
 At a local shop, he meets Lisa-Marie Hopkins.
 She is thirty-four. Her family called her a beautiful soul.
 He buys alcohol. They go back to her flat.
 The door closes.
 
-Inside, he turns on her. It lasts forty-five minutes.
-But outside, a camera is watching that door.
+Inside, he turns on her.
+But outside, a camera is filming everything.
 He comes out. He goes back in. He comes out again.
 And each time, he leaves her there.
 

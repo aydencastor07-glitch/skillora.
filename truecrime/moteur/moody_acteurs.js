@@ -334,4 +334,4 @@ export async function distribution(scene, clips = ['idle', 'walk', 'walk2', 'slo
   for (const a of Object.values(A)) { if (!a.root) continue; scene.add(a.root); a.visible = false; }
   return A;
 }
-export { RealHuman };
+export { RealHuman, planter, boucle, brinDroit, poil, changer, garder, parPartie, grossir, teinte, lum, mix, ss, estPeau, peindre };

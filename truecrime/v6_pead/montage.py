@@ -48,6 +48,8 @@ def segments():
         t0, s = p[0], p[1]
         f = P('tmp', 'p%02d.mp4' % i)
         n = int(round((t0 + dur) * FPS)) - int(round(t0 * FPS))       # nombre d'images exact (pas de dérive)
+        if os.environ.get('REPRISE') and os.path.exists(f):           # reprise : garder les plans déjà faits
+            off += round(dur, 3) if s != 'r' else 0; liste.append(f); continue
         if s == 'r':
             s0, z, cx, cy = p[2:]
             demi = 0.5 / (z * 1.10)                       # le badge (masque de l'ancien logo) reste entier à l'écran

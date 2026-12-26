@@ -79,7 +79,7 @@ const SCENES = {
     piece('matin'); S.porte.rotation.y = -1.75; S.dehors.visible = true; pt(0, '#fff6e8', 3.4, 0.3, 1.9, -1.2, 5); pt(2, '#eaf2ff', 2.2, -0.5, 1.95, -3.1, 4); VA.regle(0.55, 1.0, -0.9, 0, 1); const [i, s, d] = plans(k, [0, 1.12]), ps = V(-0.42, 0, -0.95), u = E(k, 0.95, 1.35) - 0.35 * E(k, 1.9, 2.2);
     J(flic1, V(-0.72, 0, -2.05), 0.12, t, { rMain: poser(1, V(-0.86, 1.13, -1.72), V(0.8, 0.1, 0.6), V(0.3, 0.7, -0.5), [0.5, 0.6, 0.7, 0.7]) }, { angry: 0.3 }, V(-0.42, 1.55, -0.95)); J(flic2, V(-0.16, 0, -2.42), -0.1, t, {}, { angry: 0.2 }, V(-0.42, 1.5, -0.95));
     const P = local(ps, PI), D2 = dl(PI), m = q => poser(1, P(q * L(0.2, 0.36, u), L(0.95, 1.16, u), L(0.18, 0.3, u)), LV(D2(0, -0.6, 1), D2(q * 0.75, 0.15, 0.7), u), LV(D2(-q, 0, 0), D2(0, 1, 0.1), u), [0.2, 0.2, 0.25, 0.3], D2(q * 0.6, -1, -0.3)); J(sarah, ps, PI, t, { lMain: m(1), rMain: m(-1), lClav: 0.2 * u, headZ: 0.12 * u }, { browUp: 0.7 * u, open: 0.7 * parle(t), smile: 0.2 }, V(-0.6, 1.62, -2.1));
-    if (i === 0) cam(V(L(0.25, 0.1, s / d), 1.62, L(0.25, 0.0, s / d)), V(-0.5, 1.36, -2.2), 44, 0.006, 2.2); else cam(V(L(-0.72, -0.6, s / d), L(1.58, 1.52, s / d), L(-2.0, -1.88, s / d)), V(-0.28, 1.28, -0.6), 48, 0.007, 1.0);
+    if (i === 0) cam(V(L(0.25, 0.1, s / d), 1.62, L(0.25, 0.0, s / d)), V(-0.5, 1.36, -2.2), 44, 0.006, 2.2); else { flic1.visible = flic2.visible = false; cam(V(L(-0.72, -0.6, s / d), L(1.58, 1.52, s / d), L(-1.95, -1.85, s / d)), V(-0.3, 1.34, -0.6), 48, 0.007, 1.0); }
   },
   // le téléphone s'allume dans le noir : la vraie vidéo
   tel(k, D, t) {
@@ -118,7 +118,7 @@ const SCENES = {
   },
   // elle lève le téléphone et filme
   filme(k, D, t) {
-    piece('soir'); VA.regle(-0.05, -0.8, -1.15, 0, 1); const ps = V(0.1, 0, 0.95), u = E(k, 0, 0.35); TE.dessine(k, 'rec'); const p = filme(sarah, ps, PI, t, { h: L(1.05, 1.34, u), lum: 0.05 }, { smile: 0.45 }); const [i, s, d] = plans(k, [0, 0.66]);
+    piece('soir'); VA.regle(-0.05, -0.8, -1.15, 0, 1); const ps = V(0.1, 0, 0.95), u = E(k, 0, 0.35); TE.dessine(k, 'rec'); const p = filme(sarah, ps, PI, t, { h: L(1.3, 1.34, u), lum: 0.05 }, { smile: 0.45 }); const [i, s, d] = plans(k, [0, 0.66]);
     if (i === 0) cam(p.clone().add(V(L(0.12, 0.05, s / d), L(0.12, 0.08, s / d), L(0.44, 0.33, s / d))), LV(p, V(-0.05, 0.3, -0.8), 0.12), 44, 0.012, 0.42); else cam(V(L(-0.35, -0.2, s / d), 0.95, L(-0.55, -0.4, s / d)), V(0.08, 1.42, 0.8), 40, 0.007);
   },
   // dans la valise : « he can't breathe »
@@ -166,7 +166,7 @@ const SCENES = {
   // quinze ans proposés
   offre(k, D, t) {
     bureau(); IN.gob.visible = false; const pa = V(200, 0, -0.82), pi = V(200.0, 0, 0.82), u = 1 - Math.pow(1 - seg(k, 0.12, 0.75), 3), pp = V(200, 0.7655, L(0.28, -0.12, u)); IN.papier.visible = true; IN.papier.position.copy(pp).sub(IN.G.position); IN.papier.rotation.y = PI + L(0.5, 0.06, u); J(marine, pa, 0, t, ASSIS(t, 0, pa, 0, { headX: 0.25 }), {}, pp); J(avocat, pi, PI, t, ASSIS(t, 1, pi, PI, { spineX: 0.28, rMain: poser(1, pp.clone().add(V(-0.05, 0.02, 0.17)), V(0.1, -0.12, -1), V(0, -1, 0), [0.1, 0.1, 0.14, 0.2], V(0.9, -0.1, 0.5)) }), {}, pp); const [i, s, d] = plans(k, [0, 1.05]);
-    if (i === 0) cam(V(L(200.34, 200.2, s / d), L(1.42, 1.3, s / d), L(-0.62, -0.5, s / d)), V(200, 0.77, L(0.0, -0.08, s / d)), 40, 0.006); else cam(V(L(200.02, 200.0, s / d), L(1.2, 1.06, s / d), L(-0.42, -0.32, s / d)), V(200, 0.77, -0.1), 36, 0.005);
+    if (i === 0) cam(V(L(200.34, 200.2, s / d), L(1.42, 1.3, s / d), L(-0.62, -0.5, s / d)), V(200, 0.77, L(0.0, -0.08, s / d)), 40, 0.006); else cam(V(L(200.02, 200.0, s / d), L(1.2, 1.06, s / d), L(-0.42, -0.32, s / d)), V(200, 0.77, -0.165), 36, 0.005);
   },
   // « She says no »
   non(k, D, t) {
@@ -189,7 +189,7 @@ const SCENES = {
   },
   // la main se retire, le rabat retombe
   recule(k, D, t) {
-    piece('nuit'); pt(0, '#ffc890', 6, 1.2, 1.4, 1.3, 4.5); const u = E(k, 0.25, 0.95), ps = V(0.42, 0, -0.95); VA.regle(0, 0, 0.1, L(0.15, 0.0, E(k, 0.45, 1.15)), L(0.34, 0.8, E(k, 1.0, 1.6))); if (u < 1) enBoule(t, { pel: [0.2, 0.19, -0.12], lM: [-0.03, L(0.4, 0.3, u), L(0.4, 0.05, u), 0, L(0.2, 0.0, u), 1, 0.1, -1, 0.25, [0.5, 0.55, 0.6, 0.6]] }, { sad: 0.8 }); const q = batte(V(0.62, 0.86, -0.62), V(0.12, -1, 0.35), sarah); J(sarah, ps, 0.1, t, { rMain: null, lMain: poser(1, q(0.12).add(V(0, 0.02, -0.02)), V(-0.1, -0.3, 1), V(-1, 0, 0), PRISE) }, { angry: 0.4 }, V(0, 0.4, 0.2)); const g = VA.w(-0.02, 0.38, 0.32); cam(V(L(0.7, 0.55, k / D), L(0.62, 0.78, k / D), L(1.15, 1.75, k / D)), V(L(0, 0.32, k / D), L(0.38, 0.72, k / D), 0.1), L(42, 48, k / D), 0.005, L(1.0, 1.9, k / D));
+    piece('nuit'); pt(0, '#ffc890', 6, 1.2, 1.4, 1.3, 4.5); const u = E(k, 0.25, 0.95), ps = V(0.42, 0, -0.95); VA.regle(0, 0, 0.1, L(0.15, 0.0, E(k, 0.45, 1.15)), L(0.34, 0.8, E(k, 1.0, 1.6))); if (u < 1) enBoule(t, { pel: [0.2, 0.19, -0.12], lM: [-0.03, L(0.4, 0.3, u), L(0.4, 0.05, u), 0, L(0.2, 0.0, u), 1, 0.1, -1, 0.25, [0.5, 0.55, 0.6, 0.6]] }, { sad: 0.8 }); const q = batte(V(0.62, 0.86, -0.62), V(0.12, -1, 0.35), sarah); J(sarah, ps, 0.1, t, { rMain: null, lMain: poser(1, q(0.12).add(V(0, 0.02, -0.02)), V(-0.1, -0.3, 1), V(-1, 0, 0), PRISE) }, { angry: 0.4 }, V(0, 0.4, 0.2)); const g = VA.w(-0.02, 0.38, 0.32); cam(V(L(0.7, 0.55, k / D), L(0.62, 0.78, k / D), L(1.15, 2.0, k / D)), V(L(0, 0.3, k / D), L(0.38, 0.88, k / D), 0.1), L(42, 54, k / D), 0.005, L(1.0, 1.9, k / D));
   },
   // GUILTY
   coupable(k, D, t) {

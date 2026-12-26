@@ -3,7 +3,13 @@
 import * as THREE from 'three';
 import { RealHuman, Acteur, V, fbm, brinDroit, poil, changer, parPartie, grossir, lum, mix, ss, accrocher } from './moody_acteurs.js';
 const PI = Math.PI;
-export async function heros({ dense = 1 } = {}) {
+export function colMontant(h, col) {
+  // col montant du blouson, ouvert devant, avec doublure jaune
+    const nk = h.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)), P = [], C = [], I = [], S = 90, R = 9, jn = new THREE.Color(col ? col[0] : '#1c1d20'), jj = new THREE.Color(col ? col[1] : '#d79c10'), o = 0.27;
+    for (let i = 0; i <= S; i++) { const t = o + (2 * PI - 2 * o) * i / S, av = Math.cos(t); for (let j = 0; j <= R; j++) { const w = j / R * 2, ext = w <= 1, y = ext ? w : 2 - w, hh = 0.062 - 0.012 * av, rr = (0.088 - 0.019 * y + (ext ? 0.0045 : -0.0035) + 0.006 * Math.max(0, av) * y); P.push(nk.x + Math.sin(t) * rr * 1.06, nk.y - 0.020 + y * hh - 0.026 * Math.max(0, av), nk.z + 0.012 + Math.cos(t) * rr * 1.02); const c = ext ? (y > 0.82 ? jj : jn) : jn; C.push(c.r, c.g, c.b); if (i < S && j < R) { const q = i * (R + 1) + j; I.push(q, q + R + 1, q + 1, q + 1, q + R + 1, q + R + 2); } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; accrocher(h, m, 'Bip01_Spine2');
+}
+export async function heros({ dense = 1, peindre = null, col = null } = {}) {
   const h = await RealHuman.create('./jeu2/models/dad.glb', { heightM: 1.8, seed: 3 });
   // implantation dessinée à la main dans l'espace de la texture (a = distance à l'axe du visage, v = hauteur)
   const PTS = [[0.60, 0.292], [0.655, 0.292], [0.668, 0.205], [0.70, 0.19], [0.75, 0.168], [0.79, 0.152], [0.815, 0.135], [0.829, 0.105], [0.837, 0.06], [0.841, 0]];
@@ -31,20 +37,17 @@ export async function heros({ dense = 1 } = {}) {
   }, (g, S) => { for (const [u, v, r, k] of TR) { if (Math.hypot((Math.abs(u - 0.5) - 0.068) / 0.034, (v - 0.715) / 0.018) < 1 || (Math.abs(u - 0.5) < 0.05 && Math.abs(v - 0.592) < 0.018)) continue; const q = g.createRadialGradient(u * S, v * S, 0, u * S, v * S, r * S * 1.5); q.addColorStop(0, `rgba(158,84,46,${k})`); q.addColorStop(0.6, `rgba(166,92,54,${k * 0.7})`); q.addColorStop(1, 'rgba(170,96,58,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(u * S, v * S, r * S * 1.5, r * S * 1.2, u * 40, 0, 7); g.fill(); } });
   // blouson : cuir noir, empiècements jaunes, liserés blancs
   const JAU = [236, 178, 20], NOI = [30, 31, 34], BLA = [226, 226, 222];
-  changer(h, 'body', 2048, (r, g, b, u, v) => { const a = Math.abs(u - 0.5), l = lum(r, g, b), n = 0.86 + 0.28 * fbm(u * 70, v * 70), bras = a > 0.195, tissu = Math.min(1.3, 0.62 + l / 230);
+  changer(h, 'body', 2048, peindre || ((r, g, b, u, v) => { const a = Math.abs(u - 0.5), l = lum(r, g, b), n = 0.86 + 0.28 * fbm(u * 70, v * 70), bras = a > 0.195, tissu = Math.min(1.3, 0.62 + l / 230);
     if (a < 0.18 && v > 0.14) { const av = v < 0.525, y = av ? v : 1.045 - v, ch = y - 0.33 - Math.max(0, 0.13 - a) * 0.55; if (a < 0.0045 && av) return [150, 152, 156]; if (av && a < 0.011) return [14, 14, 16]; let c = NOI; if (ch > 0 && ch < 0.062) c = JAU; else if (ch >= 0.068 && ch < 0.078) c = BLA; if (y < 0.165) c = [20, 20, 22]; return [c[0] * tissu * n, c[1] * tissu * n, c[2] * tissu * n]; }
     if (bras && v < 0.142 && (u < 0.215 || u > 0.785) || v < 0.137 && a < 0.19 && v < 0.137) { const k = 0.55 + l / 330; return [34 * k, 35 * k, 38 * k]; }                                     // gants
     if (bras && v < 0.565 && (u < 0.31 || u > 0.69) ) { let c = NOI; const ax = Math.abs((u < 0.5 ? u : 1 - u) - 0.15); if (ax < 0.03 && v > 0.16) c = JAU; else if (ax > 0.036 && ax < 0.043 && v > 0.16) c = BLA; else if (v > 0.27 && v < 0.31) c = [54, 55, 60]; if (v < 0.165) c = [18, 18, 20]; const k = 0.8 + 0.3 * fbm(u * 30, v * 60); return c.map(x => x * k * n); }
     if (bras && v > 0.575) return [l * 0.42 + 8, l * 0.44 + 9, l * 0.5 + 13];                                                                           // jean sombre
-  });
+  }));
   parPartie(h, 'body', m => { if (!m.userData.r) { m.userData.r = 1; m.metalness = 0; m.roughness = 1;
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), id = g.createImageData(S, S), d = id.data; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, bras = Math.abs(u - 0.5) > 0.195, q = bras && v > 0.575 ? 0.94 : v < 0.13 ? 0.62 : 0.4 + 0.16 * fbm(u * 60, v * 60); const i = (y * S + x) * 4; d[i] = 0; d[i + 1] = q * 255; d[i + 2] = 0; d[i + 3] = 255; } g.putImageData(id, 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = m.map.flipY; m.roughnessMap = t; m.needsUpdate = true; } });
   grossir(h, 1.5, 1.25);
   h.root.updateMatrixWorld(true); const e = h.headWorld(V(0, 0, 0)), haut = V(e.x, e.y + 0.1, e.z - 0.11);
-  { // col montant du blouson, ouvert devant, avec doublure jaune
-    const nk = h.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)), P = [], C = [], I = [], S = 90, R = 9, jn = new THREE.Color('#1c1d20'), jj = new THREE.Color('#d79c10'), o = 0.27;
-    for (let i = 0; i <= S; i++) { const t = o + (2 * PI - 2 * o) * i / S, av = Math.cos(t); for (let j = 0; j <= R; j++) { const w = j / R * 2, ext = w <= 1, y = ext ? w : 2 - w, hh = 0.062 - 0.012 * av, rr = (0.088 - 0.019 * y + (ext ? 0.0045 : -0.0035) + 0.006 * Math.max(0, av) * y); P.push(nk.x + Math.sin(t) * rr * 1.06, nk.y - 0.020 + y * hh - 0.026 * Math.max(0, av), nk.z + 0.012 + Math.cos(t) * rr * 1.02); const c = ext ? (y > 0.82 ? jj : jn) : jn; C.push(c.r, c.g, c.b); if (i < S && j < R) { const q = i * (R + 1) + j; I.push(q, q + R + 1, q + 1, q + 1, q + R + 1, q + R + 2); } } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; accrocher(h, m, 'Bip01_Spine2'); }
+  colMontant(h, col);
   // cheveux : 3 à 6 mm, denses, couchés vers l'avant
   const rase = (p, Nn, r) => { const hh = ss(e.y + 0.0, e.y + 0.1, p.y), d = V((r() - 0.5) * 0.6, -0.8 * (1 - hh) + 0.3 * (r() - 0.5), 0.15 + 0.5 * hh + (r() - 0.5) * 0.5); d.addScaledVector(Nn, -d.dot(Nn)); d.multiplyScalar(0.8).addScaledVector(Nn, 0.75); return { dir: d, len: 0.0017 + 0.0014 * hh + 0.0012 * r(), ep: 0.00023 + 0.0001 * r(), sort: 0.0001 }; };
   semer(46000 * dense | 0, brinDroit(0.4, 3, 2), poil(0.5), (u, v) => { const c = chev(u, v); return c; }, rase, ['#b04a18', '#e58c44']);

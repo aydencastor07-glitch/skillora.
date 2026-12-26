@@ -118,14 +118,14 @@ export class Acteur {
     const Ri = h.R.Bip01_Head.clone().invert();
     const dep = (n, x, y, z) => { const b = h.bones['Bip01_' + n]; if (!b) return; const pn = b.parent.name, R = (h.R[pn] || h.R.Bip01_Head).clone().invert(); b.position.copy(this.repos['Bip01_' + n]).add(V(x, y, z).multiplyScalar(u).applyQuaternion(R)); };
     const ph = (t + (h.o.seed || 0) * 1.37) % 3.1, cl = Math.max(ph < 0.16 ? Math.sin(ph / 0.16 * Math.PI) : 0, f.closed || 0);
-    const ouv = f.open || 0, large = f.wide || 0, triste = f.sad || 0, haut = f.browUp || 0, col = f.angry || 0, sou = f.smile || 0;
+    const w = f.raw || {}, ouv = Math.max(f.open || 0, (w.JawOpen || 0) * 1.15), rond = Math.max(w.MouthFunnel || 0, w.MouthPucker || 0), tire = (w.MouthStretchLeft || 0) - 1.5 * rond, haute = w.MouthUpperUpLeft || 0, large = f.wide || 0, triste = f.sad || 0, haut = f.browUp || 0, col = f.angry || 0, sou = f.smile || 0;
     h.setBone('Bip01_MJaw', new THREE.Quaternion().setFromEuler(new THREE.Euler(ouv * 0.32, 0, 0)));
     for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1;
       dep(s + 'EyeBlinkTop', 0, -1.05 * cl + 0.28 * large * (1 - cl), 0.1 * cl); dep(s + 'EyeBlinkBottom', 0, 0.22 * cl - 0.14 * large, 0);
       dep(s + 'InnerEyebrow', -k * 0.25 * col, 0.75 * triste + 0.65 * haut - 0.5 * col, 0); dep(s + 'OuterEyebrow', 0, 0.55 * haut - 0.1 * triste, 0);
-      dep(s + 'MouthCorner', k * (0.45 * sou - 0.1 * ouv + 0.25 * (f.mwide || 0)), 0.45 * sou - 0.45 * triste - 0.25 * ouv, -0.2 * sou); dep(s + 'Cheek', 0, 0.25 * sou, 0.1 * sou);
+      dep(s + 'MouthCorner', k * (0.45 * sou - 0.1 * ouv + 0.25 * (f.mwide || 0) + 0.4 * tire), 0.45 * sou - 0.45 * triste - 0.25 * ouv, -0.2 * sou); dep(s + 'Cheek', 0, 0.25 * sou, 0.1 * sou);
     }
-    dep('MMiddleEyebrow', 0, 0.55 * triste + 0.6 * haut - 0.45 * col, 0); dep('MUpperLip', 0, 0.15 * ouv + 0.15 * (f.mwide || 0), 0);
+    dep('MMiddleEyebrow', 0, 0.55 * triste + 0.6 * haut - 0.45 * col, 0); dep('MUpperLip', 0, 0.15 * ouv + 0.15 * (f.mwide || 0) + 0.5 * haute, 0.25 * rond);
     this.root.updateMatrixWorld(true);
   }
   // main : o = { p: paume (monde), f: direction des doigts, n: direction de la paume, doigts: .., pouce: .., coude: direction du coude, k: poids }

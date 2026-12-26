@@ -1,0 +1,1 @@
+Textures photo libres de droits (CC0) : Poly Haven (ciel et lumière « winter_lake_01 », forêt « autumn_hockey », arbres « abandoned_tank_farm_02 », sols « aerial_grass_rock », « forrest_ground_03 », « bark_brown_02 », « rock_05 », lumière « large_corridor ») et ambientCG (Fabric026), récupérées dans le paquet npm aframe-enviropacks.

@@ -1,0 +1,16 @@
+// Lèvres synchronisées : chaque mot prononcé par un personnage est découpé en sons, chaque son a sa forme de bouche ; l'ouverture suit le volume réel de la voix.
+// donnees : { mots: [[mot, début, fin], ...], env: [volume 0..1, 60 par seconde], t0 } — temps de la vidéo.
+const G = (o, l) => { const r = {}; for (const k in o) { if (/^(MouthPress|MouthStretch|MouthLowerDown|MouthUpperUp|MouthSmile)$/.test(k)) { r[k + 'Left'] = r[k + 'Right'] = o[k]; } else r[k] = o[k]; } return r; };
+const VIS = { // j : part de l'ouverture commandée par le volume
+  AA: G({ JawOpen: 0.62, MouthLowerDown: 0.35, MouthUpperUp: 0.18 }), AH: G({ JawOpen: 0.4, MouthLowerDown: 0.28, MouthUpperUp: 0.12 }), IY: G({ JawOpen: 0.17, MouthStretch: 0.6, MouthSmile: 0.28, MouthLowerDown: 0.3, MouthUpperUp: 0.22 }), IH: G({ JawOpen: 0.24, MouthStretch: 0.38, MouthLowerDown: 0.28, MouthUpperUp: 0.14 }),
+  ER: G({ JawOpen: 0.3, MouthFunnel: 0.22, MouthPucker: 0.08, MouthLowerDown: 0.28, MouthUpperUp: 0.16 }), OW: G({ JawOpen: 0.5, MouthFunnel: 0.3, MouthPucker: 0.08, MouthLowerDown: 0.3, MouthUpperUp: 0.22 }), UH: G({ JawOpen: 0.34, MouthPucker: 0.25, MouthFunnel: 0.25, MouthLowerDown: 0.2, MouthUpperUp: 0.12 }), W: G({ JawOpen: 0.1, MouthPucker: 0.85, MouthFunnel: 0.3 }),
+  M: G({ MouthPress: 0.5, MouthClose: 0.12 }), F: G({ JawOpen: 0.09, MouthRollLower: 0.4, MouthUpperUp: 0.3 }), TH: G({ JawOpen: 0.16, MouthLowerDown: 0.25, MouthUpperUp: 0.12 }), L: G({ JawOpen: 0.24, MouthLowerDown: 0.22, MouthUpperUp: 0.1 }), T: G({ JawOpen: 0.1, MouthLowerDown: 0.25, MouthStretch: 0.2, MouthUpperUp: 0.12 }), S: G({ JawOpen: 0.05, MouthStretch: 0.38, MouthLowerDown: 0.32, MouthUpperUp: 0.2 }), SH: G({ JawOpen: 0.08, MouthFunnel: 0.7, MouthUpperUp: 0.18, MouthLowerDown: 0.2 }), K: G({ JawOpen: 0.2, MouthLowerDown: 0.12 }) };
+const DICO = { a: 'AH', little: 'L IH T L', girl: 'K ER L', needs: 'T IY T S', this: 'TH IH S', "she's": 'SH IY S', got: 'K AA T', fifteen: 'F IH F T IY T', minutes: 'M IH T IH T S', pull: 'M UH L', over: 'OW F ER' };
+const VOY = new Set(['AA', 'AH', 'IY', 'IH', 'ER', 'OW', 'UH']);
+export function levres(D, t, o = {}) { // -> valeurs « raw » du visage ; vide si le personnage ne parle pas
+  const ev = D.env, at = x => { const i = (x - D.t0) * 60, k = Math.floor(i); return k < 0 || k + 1 >= ev.length ? 0 : ev[k] + (ev[k + 1] - ev[k]) * (i - k); }, S = [];
+  for (const [w, a, b] of D.mots) { const p = (DICO[w.toLowerCase().replace(/[^a-z']/g, '')] || 'AH').split(' '), po = p.map(q => VOY.has(q) ? 2 : 1), s = po.reduce((x, y) => x + y, 0); let c = a; p.forEach((q, i) => { const d = (b - a) * po[i] / s; S.push([q, c, c + d]); c += d; }); }
+  const r = {}; let tot = 0; const av = 0.035, x = t + av; // la bouche se forme juste avant le son
+  for (const [q, a, b] of S) { const f = 0.045, k = Math.min(1, Math.max(0, (x - a + f) / (2 * f))) * Math.min(1, Math.max(0, (b + f - x) / (2 * f))), w = k * k * (3 - 2 * k); if (!w) continue; tot += w; for (const n in VIS[q]) r[n] = (r[n] || 0) + VIS[q][n] * w; }
+  if (!tot) return {}; const e = Math.max(at(t), at(t + 0.03)), g = o.force || 1; for (const n in r) { r[n] /= Math.max(1, tot); if (n === 'JawOpen') r[n] *= g * (0.35 + 0.8 * e); else if (/Lower|Upper/.test(n)) r[n] *= Math.min(1.3, g); } return r;
+}

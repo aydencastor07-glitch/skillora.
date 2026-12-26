@@ -71,6 +71,9 @@
 ## Compte Histozy (UK, dossier `histozy/`)
 - Histoires racontées à la 1re personne, animation 3D réaliste, 40 s maximum, voix britannique, script en UNE seule partie.
 - On part d'une histoire qui a déjà marché : garder l'accroche, raccourcir et rendre le corps plus captivant ; copier le style d'animation et l'ambiance, mais avec NOS personnages et NOS vêtements.
+- Les répliques des personnages sont dites par LE PERSONNAGE (sa propre voix, bouche synchronisée mot par mot : `truecrime/moteur/levres.js` + `histozy/v1_coeur/voix_montage.py`) ; quand le narrateur parle, les bouches restent calmes.
+- À moto : casque intégral à visière noire (visage caché). Il l'enlève à l'écran quand il descend, et ne le porte plus à pied.
+- Réalisme des décors et objets poussé au maximum (ciel, sols, arbres = vraies photos CC0 dans `truecrime/moteur/img/hz/`), animation très soignée.
 
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

@@ -127,3 +127,4 @@ export async function distribution(scene) {
   const n = ['pead', 'gris', 'lisa', 'flic1', 'flic2', 'ambu', 'avocat', 'mere'], L = await Promise.all([pead(), peadGris(), lisa(), policier(0), policier(1), ambulancier(), avocat(), mere()]);
   const A = {}; n.forEach((k, i) => { A[k] = L[i]; scene.add(L[i].root); L[i].visible = false; }); return A;
 }
+export { policier };

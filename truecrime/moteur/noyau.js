@@ -34,13 +34,24 @@ export const pFin = passe(`uniform float cmax, foc, ouv, exp_, gr, cctv, vig, ha
   vec2 d = u - .5; float v = 1. - vig * smoothstep(.25, .85, length(d * vec2(1., .92))); 
   if (cctv > .5) { l = dot(c, vec3(.3, .59, .11)); l = pow(l, .85) * 1.02 + .02; l += (bruit(floor(u * vec2(360., 640.))) - .5) * .17; l *= .88 + .12 * sin(u.y * 640. * 3.1416); l += .06 * smoothstep(.03, 0., abs(fract(u.y + tps * .23) - .5)); c = vec3(l) * vec3(.93, 1., .96); }
   c *= v; c += (bruit(gl_FragCoord.xy) - .5) * gr; gl_FragColor = vec4(c, 1.); }`, { cmax: { value: 0.016 }, foc: { value: 3 }, ouv: { value: 0 }, exp_: { value: 1 }, gr: { value: 0.05 }, cctv: { value: 0 }, vig: { value: 0.5 }, halo: { value: 0.35 }, sat: { value: 1 }, tps: { value: 0 }, nett: { value: 0.35 }, tO: { value: new THREE.Color(1, 1, 1) }, tL: { value: new THREE.Color(1, 1, 1) }, zc: { value: new THREE.Vector2(0.5, 0.5) }, zz: { value: 1 } });
+// ---------- flou de mouvement (désactivé par défaut) : vitesse de chaque pixel recalculée depuis la profondeur ;
+// les objets mobiles sont déclarés par une boîte (matrice actuelle inverse + matrice précédente) pour rester nets quand la caméra les suit.
+export const flou = { on: false, force: 1, vp: new THREE.Matrix4(), objets: [] };       // objets : { inv, prev, min, max }
+let RTv = null, RTm = null; const NB = 10;
+const pVel = passe(`uniform mat4 cw, vp, inv[${NB}], prv[${NB}]; uniform vec3 mn[${NB}], mx[${NB}]; uniform int nb; void main(){ float z = zv(u); vec4 w = cw * vec4((u * 2. - 1.) * vec2(thf * asp, thf) * z, -z, 1.); vec4 a = w; float id = 0.; if (z < 120. && w.y > .012) { for (int i = 0; i < ${NB}; i++) { if (i >= nb) break; vec3 l = (inv[i] * w).xyz; if (all(greaterThan(l, mn[i])) && all(lessThan(l, mx[i]))) { a = prv[i] * vec4(l, 1.); id = float(i + 1); break; } } } vec4 c = vp * a; vec2 p = c.w > .01 ? c.xy / c.w * .5 + .5 : u; gl_FragColor = vec4(u - p, id, 1.); }`, { cw: { value: new THREE.Matrix4() }, vp: { value: new THREE.Matrix4() }, inv: { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }, prv: { value: Array.from({ length: NB }, () => new THREE.Matrix4()) }, mn: { value: Array.from({ length: NB }, () => new THREE.Vector3()) }, mx: { value: Array.from({ length: NB }, () => new THREE.Vector3()) }, nb: { value: 0 } });
+const pFlou = passe(`uniform float force; void main(){ vec3 m = texture2D(tA, u).xyz; vec2 v = m.xy * force; float l = length(v * vec2(asp, 1.)); if (l > .11) v *= .11 / l; vec3 c = texture2D(tC, u).rgb; if (l < .0006) { gl_FragColor = vec4(c, 1.); return; } c = min(c, vec3(8.)); float w = 1., j = ha(gl_FragCoord.xy); for (int i = 0; i < 13; i++) { float k = (float(i) + j) / 13. - .5; vec2 q = u + v * k; if (q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1.) continue; if (abs(texture2D(tA, q).z - m.z) > .5) continue; c += min(texture2D(tC, q).rgb, vec3(8.)); w += 1.; } gl_FragColor = vec4(c / w, 1.); }`, { force: { value: 1 } });
+function flouter() {
+  if (!RTv) { RTv = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); RTm = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false }); }
+  const U = pVel.uniforms, O = flou.objets.slice(0, NB); U.cw.value.copy(camera.matrixWorld); U.vp.value.copy(flou.vp); U.nb.value = O.length; O.forEach((o, i) => { U.inv.value[i].copy(o.inv); U.prv.value[i].copy(o.prev); U.mn.value[i].copy(o.min); U.mx.value[i].copy(o.max); });
+  tirer(pVel, RTv); pFlou.uniforms.tA.value = RTv.texture; pFlou.uniforms.tC.value = RT.texture; pFlou.uniforms.force.value = flou.force; tirer(pFlou, RTm); return RTm.texture;
+}
 export function tirer(m, cible) { quad.material = m; renderer.setRenderTarget(cible); renderer.render(sq, cq); }
 export function image(t) {
-  const th = Math.tan(camera.fov * PI / 360); for (const p of [pAO, pFl, pBr, pFin]) { p.uniforms.thf.value = th; }
-  renderer.setRenderTarget(RT); renderer.render(scene, camera);
+  const th = Math.tan(camera.fov * PI / 360); for (const p of [pAO, pFl, pBr, pFin, pVel, pFlou]) { p.uniforms.thf.value = th; }
+  renderer.setRenderTarget(RT); renderer.render(scene, camera); const coul = flou.on ? flouter() : RT.texture;
   tirer(pAO, AO1); pFl.uniforms.tA.value = AO1.texture; pFl.uniforms.dir.value.set(1 / 540, 0); tirer(pFl, AO2); pFl.uniforms.tA.value = AO2.texture; pFl.uniforms.dir.value.set(0, 1 / 960); tirer(pFl, AO1);
-  pBr.uniforms.tC.value = RT.texture; pBr.uniforms.ini.value = 1; pBr.uniforms.dir.value.set(2.2 / 180, 0); tirer(pBr, B1); pBr.uniforms.tC.value = B1.texture; pBr.uniforms.ini.value = 0; pBr.uniforms.dir.value.set(0, 2.2 / 320); tirer(pBr, B2);
-  const f = pFin.uniforms; f.tC.value = RT.texture; f.tA.value = AO1.texture; f.tB.value = B2.texture; f.tps.value = t; tirer(pFin, null);
+  pBr.uniforms.tC.value = coul; pBr.uniforms.ini.value = 1; pBr.uniforms.dir.value.set(2.2 / 180, 0); tirer(pBr, B1); pBr.uniforms.tC.value = B1.texture; pBr.uniforms.ini.value = 0; pBr.uniforms.dir.value.set(0, 2.2 / 320); tirer(pBr, B2);
+  const f = pFin.uniforms; f.tC.value = coul; f.tA.value = AO1.texture; f.tB.value = B2.texture; f.tps.value = t; tirer(pFin, null);
 }
 
 // ---------- lumières : toujours les mêmes, déplacées de scène en scène ----------

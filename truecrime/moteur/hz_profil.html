@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// Photo de profil Histozy : le héros en gros plan (le carré central 1080x1080 est gardé)
+import * as THREE from 'three'; import {V,W,H,PI,renderer,scene,camera,image,cam,sp,pt,he,grade,J} from './noyau.js'; import {RealHuman} from './moody_acteurs.js'; import {heros} from './heros.js';
+await RealHuman.loadClips(['idle'],'./jeu2/mocap/'); const a=await heros({dense:1.25}); scene.add(a.root);
+const fond=(c0,c1,c2)=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),q=g.createRadialGradient(W*.5,H*.47,60,W*.5,H*.5,820);q.addColorStop(0,c0);q.addColorStop(.55,c1);q.addColorStop(1,c2);g.fillStyle=q;g.fillRect(0,0,W,H);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;};
+const F=[fond('#ffd23e','#f3a90d','#b96a02'),fond('#2f6f8f','#123449','#050d15')];
+window.frame=t=>{const i=Math.floor(t+1e-6); scene.background=F[i]; J(a,V(0,0,0),i?-.32:.3,2.2,{headZ:i?-.05:.04},{smile:.6,browUp:.12,squint:.2},V(0,1.66,3)); const e=a.h.headWorld(V(0,0,0)); grade({e:1.02,s:1.08,v:.12,h:.25,g:.012,n:.35});
+ if(!i){he('#fff3dc','#a87a3a',.75); sp('#fff4e4',15,V(1.5,e.y+.9,2.0),e,.6,.8,9); pt(0,'#ffdf9a',7,-1.0,e.y+.5,-.9,6); pt(1,'#ffffff',4,1.0,e.y+.6,-1.0,6); pt(2,'#ffe9cf',1.2,-1.2,e.y,1.4,5);}
+ else{he('#9cc4e6','#20303c',.55); sp('#ffe9d2',19,V(-1.6,e.y+.8,1.9),e,.6,.8,9); pt(0,'#ff9a3c',16,1.0,e.y+.35,-.8,6); pt(1,'#58b4ff',9,-1.0,e.y+.5,-.9,6); pt(2,'#cfe4ff',.8,1.3,e.y,1.4,5);}
+ const dx=i?-.022:-.034; cam(V(e.x+dx,e.y+.0,e.z+1.25),V(e.x+dx,e.y-.022,e.z-.05),29.5); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); image(t); return renderer.domElement.toDataURL('image/jpeg',.98).split(',')[1];}; window.pret=true;
+</script></body></html>

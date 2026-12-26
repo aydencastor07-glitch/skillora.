@@ -68,6 +68,10 @@
 - Si la vidéo originale ne floute pas le visage du personnage, NE PAS le flouter non plus (retour sur la vidéo Pead : visage flouté sans demander). Les vidéos choisies par l'utilisateur ont déjà fait des millions de vues.
 - Ne jamais ajouter une autre retouche de ce genre (cacher, assombrir, censurer) sans demander AVANT le montage.
 
+## Vidéos true crime « criminals » : hook demandé par l'utilisateur (v7 Boone)
+- Hook = vraie vidéo + vraies voix en MIROIR. Quand elles finissent de parler : couper le son, repasser une partie de la même vidéo avec un indicateur (cercle rouge, flèche, zoom) pendant que la voix off dit « Tu vois cette… ? », puis les animations 3D et la présentation des personnes (« This is him… And her? »).
+- Durée : 1:00 à 1:04 maximum.
+
 ## Compte Histozy (UK, dossier `histozy/`)
 - Vidéo 1 « Le cœur » validée (« franchement, c'était du lourd ») → GARDER CE NIVEAU d'animation, ce style et cette méthode pour toutes les prochaines (`histozy/v1_coeur/`, `truecrime/moteur/coeur.html`).
 - Histoires racontées à la 1re personne, animation 3D réaliste, 40 s maximum, voix britannique, script en UNE seule partie.

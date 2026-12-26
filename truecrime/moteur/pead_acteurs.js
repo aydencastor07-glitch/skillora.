@@ -4,7 +4,7 @@ import { RealHuman, Acteur, V, fbm, planter, boucle, brinDroit, poil, changer, g
 const M = n => './jeu2/models/' + n + '.glb', PI = Math.PI;
 
 // les mèches (« opacity ») sont livrées sur fond noir : on fabrique leur transparence à partir de la luminosité
-function meches(h, coul, k = 1, seuil = 0.32) {
+export function meches(h, coul, k = 1, seuil = 0.32) {
   let t = null;
   parPartie(h, 'opacity', (mat, m) => {
     if (!t) { const im = mat.map.image, c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, 1024, 1024); const id = g.getImageData(0, 0, 1024, 1024), d = id.data;
@@ -16,7 +16,7 @@ function meches(h, coul, k = 1, seuil = 0.32) {
 const rayures = (v, n = 1) => { const f = ((v * 62) % 1 + 1) % 1, i = Math.floor(v * 62); const c = [[24, 26, 48], [226, 224, 220], [24, 26, 48], [112, 26, 48]][((i % 4) + 4) % 4]; const b = f < 0.06 ? 0.75 : 1; return [c[0] * n * b, c[1] * n * b, c[2] * n * b]; };
 
 // Kevin Pead = tête g_Male_Adult_01 (cheveux bruns en bataille, bouc) + corps g_Male_Adult_04 (veste sombre, capuche claire)
-class Compose extends Acteur {
+export class Compose extends Acteur {
   constructor(corps, tete) { super(corps); this.t = tete; this.vt = new Acteur(tete); corps.root.add(tete.root); }
   poser(p, f, look, t) {
     const { lMain, rMain, ...q } = p; this.t.root.position.set(0, 0, 0); this.t.root.rotation.set(0, 0, 0); super.poser(p, {}, look, t);

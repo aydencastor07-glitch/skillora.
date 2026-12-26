@@ -5,7 +5,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const dur = +(process.argv[4] || 3); const fps = +(process.argv[5] || 30);
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
-  p.on('pageerror', e => console.log('ERR', e.message)); p.on('console', m => { if (m.type() === 'error') console.log('CONSOLE', m.text()); });
+  p.on('pageerror', e => { console.log('ERR', e.message); if (process.env.PREVIEW) process.exit(1); }); p.on('console', m => { if (m.type() === 'error' || process.env.LOG) console.log('CONSOLE', m.text()); });
   const port = 8000 + Math.floor(Math.random() * 900);
   const srv = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: path.dirname(page), stdio: 'ignore' });
   await new Promise(r => setTimeout(r, 800));

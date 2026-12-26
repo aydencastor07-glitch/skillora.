@@ -18,7 +18,7 @@ SFX = [(S, 'moto', 0.0, 4.5, 3.0, 0), (S, 'helico', 0.95, .75, 4.0, 0), (S1, 'bo
 def durees(): return [round((PLANS[i + 1][0] if i + 1 < len(PLANS) else FIN) - p[0], 3) for i, p in enumerate(PLANS)]
 def mixage():
     ins = ['-i', P('anim3d.mp4'), '-i', P('tmp', 'st.mov'), '-i', P('audio', 'voix.mp3')]
-    fc = ['[0:v]tpad=stop_mode=clone:stop_duration=1[b];[b][1:v]overlay=x=0:y='if(between(t,15.28,15.98)+between(t,24.21,25.09),-540,if(between(t,7.71,8.87),260,0))':format=auto,format=yuv420p[v]', '[2:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I=-15:TP=-2,aresample=48000,apad,atrim=0:%.2f,asplit[voix][cle]' % FIN]; sx = []
+    fc = ['[0:v]tpad=stop_mode=clone:stop_duration=1[b];[b][1:v]overlay=x=0:y=if(between(t\\,15.28\\,15.98)+between(t\\,24.21\\,25.09)\\,-540\\,if(between(t\\,7.71\\,8.87)\\,260\\,0)):format=auto,format=yuv420p[v]', '[2:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I=-15:TP=-2,aresample=48000,apad,atrim=0:%.2f,asplit[voix][cle]' % FIN]; sx = []
     for k, (dos, nom, t, vol, dm, ds) in enumerate(SFX, start=3):
         ins += ['-i', os.path.join(dos, nom + '.mp3')]; fc.append('[%d:a]aresample=48000,aformat=channel_layouts=mono,atrim=%.2f:%.2f,asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st=%.2f:d=0.3,volume=%.2f,adelay=%d:all=1[s%d]' % (k, ds, ds + dm, max(0, dm - 0.3), vol, int(t * 1000), k)); sx.append('[s%d]' % k)
     fc += ['%samix=inputs=%d:normalize=0[fx]' % (''.join(sx), len(sx)), '[fx][cle]sidechaincompress=threshold=0.05:ratio=3:attack=10:release=220,volume=0.8[fxd]', '[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,loudnorm=I=-14:TP=-2:LRA=11,volume=3dB,alimiter=limit=0.75:level=disabled[a]' % (FIN, FIN - 0.05)]

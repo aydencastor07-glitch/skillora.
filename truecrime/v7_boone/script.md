@@ -4,31 +4,30 @@ Référence : TikTok « Criminals Explained part 206 », 85 s, plus d'1 M de vue
 Consigne : garder le hook (vraies images + vraies voix) en MIROIR ; corps original (3D, explications, scénario). Ne rien flouter ni biper sans demander.
 Masquer le badge et les sous-titres de la source (à l'envers après le miroir) avec notre badge CRIMINALS et nos sous-titres.
 
-## Script (anglais, une seule partie ; après le hook 0–12 s)
-There's a man inside that suitcase. And the person filming is his girlfriend.
-But the next day, she told police it was just a game.
+## Script (anglais, une seule partie) — version courte, vidéo totale 61 à 64 s (demande de l'utilisateur)
+Vraies voix du hook resserrées à ≈ 8 s, puis zoom sur la valise et :
 
-This is Sarah Boone. This is Jorge Torres. February 2020. Winter Park, Florida.
-They've been drinking. She says they were playing hide and seek.
-He gets into a suitcase. She zips it shut.
-Then she takes out her phone.
+See this suitcase? There's a man inside it.
+You're probably wondering how he got there.
+His girlfriend zipped him in. Then she told police it was just a game.
+But her own phone told a different story.
 
-He tells her he can't breathe. She laughs.
-Eleven minutes later, she films him again.
-But this time, the suitcase has been turned over. And he's still calling her name.
-She goes upstairs. And she says she fell asleep.
+This is Sarah Boone and Jorge Torres. Florida, 2020.
+She says they were playing hide and seek.
+He gets in. She zips it shut, and starts filming.
 
-One o'clock the next afternoon, she calls 911. Jorge is dead.
-She says it was an accident. She thought he could get out on his own.
-Then detectives ask to search her phone. And she says yes.
+He says he can't breathe. She laughs.
+Eleven minutes later, she films again. He's still calling her name.
+Then she goes upstairs, and falls asleep.
 
-Before the trial, she's offered a deal. Fifteen years. She turns it down.
-In court, she says he abused her, and she was scared of him.
-Then she admits something else.
-Jorge did get one hand out. So she grabbed her son's baseball bat, and hit it... until he pulled it back in.
+The next day, Jorge is dead. She calls it an accident.
+Then detectives ask to search her phone. She says yes.
 
-The jury needed less than two hours. Guilty of murder. Life in prison.
-She pressed record to laugh at him.
+She's offered fifteen years. She says no.
+In court, she admits one more thing.
+Jorge got a hand out. So she hit it with a baseball bat, until he pulled it back in.
+
+Guilty of murder. Life in prison.
 She was filming the evidence against herself.
 
 ## Faits et sources (extraits de recherche du 26 déc. 2026 ; pages complètes bloquées par le réseau)

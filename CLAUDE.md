@@ -69,6 +69,7 @@
 - Ne jamais ajouter une autre retouche de ce genre (cacher, assombrir, censurer) sans demander AVANT le montage.
 
 ## Compte Histozy (UK, dossier `histozy/`)
+- Vidéo 1 « Le cœur » validée (« franchement, c'était du lourd ») → GARDER CE NIVEAU d'animation, ce style et cette méthode pour toutes les prochaines (`histozy/v1_coeur/`, `truecrime/moteur/coeur.html`).
 - Histoires racontées à la 1re personne, animation 3D réaliste, 40 s maximum, voix britannique, script en UNE seule partie.
 - On part d'une histoire qui a déjà marché : garder l'accroche, raccourcir et rendre le corps plus captivant ; copier le style d'animation et l'ambiance, mais avec NOS personnages et NOS vêtements.
 - Les répliques des personnages sont dites par LE PERSONNAGE (sa propre voix, bouche synchronisée mot par mot : `truecrime/moteur/levres.js` + `histozy/v1_coeur/voix_montage.py`) ; quand le narrateur parle, les bouches restent calmes.

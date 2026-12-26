@@ -71,11 +71,13 @@
 ## Vidéos true crime « criminals » : hook demandé par l'utilisateur (v7 Boone)
 - Hook = vraie vidéo + vraies voix en MIROIR. Quand elles finissent de parler : couper le son, repasser une partie de la même vidéo avec un indicateur (cercle rouge, flèche, zoom) pendant que la voix off dit « Tu vois cette… ? », puis les animations 3D et la présentation des personnes (« This is him… And her? »).
 - Durée : 1:00 à 1:04 maximum.
+- Retour après publication de la v7 (Boone) : il manquait le niveau d'animation et de personnages du compte Histozy. Si la vidéo ne marche pas, passer les prochaines « criminals » au niveau Histozy (personnages, gestes, décors, bouches).
 
 ## Compte Histozy (UK, dossier `histozy/`)
 - Vidéo 1 « Le cœur » validée (« franchement, c'était du lourd ») → GARDER CE NIVEAU d'animation, ce style et cette méthode pour toutes les prochaines (`histozy/v1_coeur/`, `truecrime/moteur/coeur.html`).
 - Histoires racontées à la 1re personne, animation 3D réaliste, 40 s maximum, voix britannique, script en UNE seule partie.
-- On part d'une histoire qui a déjà marché : garder l'accroche, raccourcir et rendre le corps plus captivant ; copier le style d'animation et l'ambiance, mais avec NOS personnages et NOS vêtements.
+- À partir de la vidéo 2 : histoires ORIGINALES écrites par nous (pas de vidéo de référence), captivantes dès la 1re seconde, 40 s maximum.
+- Quand on part d'une histoire qui a déjà marché : garder l'accroche, raccourcir et rendre le corps plus captivant ; copier le style d'animation et l'ambiance, mais avec NOS personnages et NOS vêtements.
 - Les répliques des personnages sont dites par LE PERSONNAGE (sa propre voix, bouche synchronisée mot par mot : `truecrime/moteur/levres.js` + `histozy/v1_coeur/voix_montage.py`) ; quand le narrateur parle, les bouches restent calmes.
 - À moto : casque intégral à visière noire (visage caché). Il l'enlève à l'écran quand il descend, et ne le porte plus à pied.
 - Réalisme des décors et objets poussé au maximum (ciel, sols, arbres = vraies photos CC0 dans `truecrime/moteur/img/hz/`), animation très soignée.

@@ -68,5 +68,9 @@
 - Si la vidéo originale ne floute pas le visage du personnage, NE PAS le flouter non plus (retour sur la vidéo Pead : visage flouté sans demander). Les vidéos choisies par l'utilisateur ont déjà fait des millions de vues.
 - Ne jamais ajouter une autre retouche de ce genre (cacher, assombrir, censurer) sans demander AVANT le montage.
 
+## Compte Histozy (UK, dossier `histozy/`)
+- Histoires racontées à la 1re personne, animation 3D réaliste, 40 s maximum, voix britannique, script en UNE seule partie.
+- On part d'une histoire qui a déjà marché : garder l'accroche, raccourcir et rendre le corps plus captivant ; copier le style d'animation et l'ambiance, mais avec NOS personnages et NOS vêtements.
+
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

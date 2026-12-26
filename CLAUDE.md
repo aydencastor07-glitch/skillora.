@@ -64,5 +64,9 @@
 - Beaucoup d'animations stylées FUSIONNÉES avec la vraie vidéo : balle 3D qui part de la vraie balle, caméra qui la suit, vitesse affichée, ralentis, objets 3D derrière / devant lui, animations qui illustrent ce qu'il dit pendant qu'il parle. Moteur : `clipping/ep2/moteur.py`.
 - Clips de 20 s minimum (≈ 30 s), 5 par vidéo, moments à fort potentiel viral. Chiffres absents de la source (vitesse, hauteur) = toujours marqués « EST. ».
 
+## Vidéos recréées à partir d'une vidéo TikTok (true crime et autres) : pas de flou
+- Si la vidéo originale ne floute pas le visage du personnage, NE PAS le flouter non plus (retour sur la vidéo Pead : visage flouté sans demander). Les vidéos choisies par l'utilisateur ont déjà fait des millions de vues.
+- Ne jamais ajouter une autre retouche de ce genre (cacher, assombrir, censurer) sans demander AVANT le montage.
+
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

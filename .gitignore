@@ -55,3 +55,8 @@ voiture/**/*.mov
 voiture/**/voix/*.wav
 voiture/**/tmp/
 truecrime/**/tmp/
+
+# Rendus Histozy (régénérables)
+histozy/**/anim3d.mp4
+histozy/**/histozy_v*.mp4
+histozy/**/tmp/

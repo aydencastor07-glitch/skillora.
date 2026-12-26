@@ -10,7 +10,7 @@ Vraies voix du hook resserrées à ≈ 8 s, puis zoom sur la valise et :
 See this suitcase? There's a man inside it.
 You're probably wondering how he got there.
 His girlfriend zipped him in. Then she told police it was just a game.
-But her own phone told a different story.
+But her phone told a different story.
 
 This is Sarah Boone and Jorge Torres. Florida, 2020.
 She says they were playing hide and seek.
@@ -18,14 +18,14 @@ He gets in. She zips it shut, and starts filming.
 
 He says he can't breathe. She laughs.
 Eleven minutes later, she films again. He's still calling her name.
-Then she goes upstairs, and falls asleep.
+Then she goes upstairs to sleep.
 
 The next day, Jorge is dead. She calls it an accident.
-Then detectives ask to search her phone. She says yes.
+Detectives ask to search her phone. She says yes.
 
 She's offered fifteen years. She says no.
 In court, she admits one more thing.
-Jorge got a hand out. So she hit it with a baseball bat, until he pulled it back in.
+Jorge got a hand out. She hit it with a baseball bat, until he pulled it back.
 
 Guilty of murder. Life in prison.
 She was filming the evidence against herself.

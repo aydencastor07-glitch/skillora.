@@ -7,3 +7,8 @@ Codes (captures du 21 déc.) :
 - Affordable Price (New App User) : **rfc119285**
 Exigences : accroche 3 s · code & avantage · CTA clair dans les 5 dernières secondes.
 Description (début vu dans l'appli) : #ad 🔥Search my code [rfb388432] NOW to unlock a CA$100 coupon bundle on Temu! … (copier le reste avec « Copy all »).
+
+## 27 déc. : v7 à v9 (les précédentes ont été refusées, motif inconnu)
+- Même montage que la France, qui passe. Différence repérée : l'avertissement Canada disait « Only for Temu app users in Canada » alors que le lot CA$100 / 30% est réservé aux « New App/Reinstalled User ». La France écrit bien « nouveaux utilisateurs ».
+- Pour v7 à v9 : 1re ligne = « Only for new & reinstalled Temu app users in Canada. Limited to 1 per user. »
+- Vérifier le texte exact avec « Copy all » et le motif du refus si l'utilisateur les envoie.

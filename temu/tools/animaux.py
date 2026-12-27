@@ -132,23 +132,26 @@ if __name__ == '__main__':
         for ts in os.environ['PREVIEW'].split(','): frame(float(ts)).save(f'{OUT}_{ts}.jpg', quality=88)
         sys.exit(0)
     SR = 44100; tmpw = OUT + '_m.wav'
-    subprocess.run([sys.executable, '/home/user/skillora./temu/tools/popbeat.py', str(DUR), tmpw, str(C.get('seed', 1)), str(C.get('bpm', 112)), str(C.get('key', 57))], check=True, capture_output=True)
-    wm = wave.open(tmpw); m = np.frombuffer(wm.readframes(wm.getnframes()), '<i2').astype(float) / 32768
-    if wm.getnchannels() == 2: m = m.reshape(-1, 2).mean(1)
-    m = np.pad(m, (0, max(0, int(DUR * SR) - len(m))))[:int(DUR * SR)] * 0.55
-    fo = int(0.25 * SR); m[-fo:] *= np.linspace(1, 0, fo)
-    def sfx(name, t0, g):
-        ws = wave.open(SFX + name + '.wav'); s = np.frombuffer(ws.readframes(ws.getnframes()), '<i2').astype(float) / 32768
-        if ws.getnchannels() == 2: s = s.reshape(-1, 2).mean(1)
-        if ws.getframerate() != SR: s = np.interp(np.arange(0, len(s), ws.getframerate() / SR), np.arange(len(s)), s)
-        a0 = int(max(0, t0) * SR); L = min(len(s), len(m) - a0)
-        if L > 0: m[a0:a0 + L] += s[:L] * g
-    for a, b, im, c in CARDS: sfx(C.get('sfx', 'pop'), a, 0.35)
-    m = np.clip(m, -1, 1)  # niveau final réglé par loudnorm (-14 LUFS) à l'encodage
-    wo = wave.open(tmpw, 'w'); wo.setnchannels(1); wo.setsampwidth(2); wo.setframerate(SR)
-    wo.writeframes((m * 32767).astype('<i2').tobytes()); wo.close()
+    if C.get('muet'):  # sans musique ni bruitages (piste silencieuse, l'utilisateur ajoute son son)
+        wo = wave.open(tmpw, 'w'); wo.setnchannels(1); wo.setsampwidth(2); wo.setframerate(SR); wo.writeframes(bytes(2 * int(DUR * SR))); wo.close()
+    else:
+        subprocess.run([sys.executable, '/home/user/skillora./temu/tools/popbeat.py', str(DUR), tmpw, str(C.get('seed', 1)), str(C.get('bpm', 112)), str(C.get('key', 57))], check=True, capture_output=True)
+        wm = wave.open(tmpw); m = np.frombuffer(wm.readframes(wm.getnframes()), '<i2').astype(float) / 32768
+        if wm.getnchannels() == 2: m = m.reshape(-1, 2).mean(1)
+        m = np.pad(m, (0, max(0, int(DUR * SR) - len(m))))[:int(DUR * SR)] * 0.55
+        fo = int(0.25 * SR); m[-fo:] *= np.linspace(1, 0, fo)
+        def sfx(name, t0, g):
+            ws = wave.open(SFX + name + '.wav'); s = np.frombuffer(ws.readframes(ws.getnframes()), '<i2').astype(float) / 32768
+            if ws.getnchannels() == 2: s = s.reshape(-1, 2).mean(1)
+            if ws.getframerate() != SR: s = np.interp(np.arange(0, len(s), ws.getframerate() / SR), np.arange(len(s)), s)
+            a0 = int(max(0, t0) * SR); L = min(len(s), len(m) - a0)
+            if L > 0: m[a0:a0 + L] += s[:L] * g
+        for a, b, im, c in CARDS: sfx(C.get('sfx', 'pop'), a, 0.35)
+        m = np.clip(m, -1, 1)  # niveau final réglé par loudnorm (-14 LUFS) à l'encodage
+        wo = wave.open(tmpw, 'w'); wo.setnchannels(1); wo.setsampwidth(2); wo.setframerate(SR)
+        wo.writeframes((m * 32767).astype('<i2').tobytes()); wo.close()
     p = subprocess.Popen([FF, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-i', tmpw, '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k',
+                          '-i', tmpw, '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', *([] if C.get('muet') else ['-af', 'loudnorm=I=-14:TP=-1.5:LRA=11']), '-ar', '44100', '-c:a', 'aac', '-b:a', '160k',
                           '-shortest', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
     for n in range(int(round(DUR * FPS))): p.stdin.write(frame(n / FPS).tobytes())
     p.stdin.close(); p.wait(); os.remove(tmpw)

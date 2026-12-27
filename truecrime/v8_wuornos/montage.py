@@ -29,17 +29,17 @@ D = dict(P3D)
 def sfx():
     """(dossier, nom, début, volume, durée, décalage dans le son) — tout vient d'ElevenLabs"""
     L = [(S7, 'rembobine', 8.20, .7, .45, 0), (S7, 'feutre', 8.66, 1.0, .8, 0), (S1, 'impact', 9.28, .4, .8, 0),
-         (S8, 'sirene', D['laisse'], 1.1, 1.3, .9), (S1, 'boom', D['laisse'], .45, 1.2, 0), (S1, 'whoosh', D['faux'] - .1, .3, .5, 0), (S1, 'impact', D['faux'] + .74, .8, .9, 0), (S1, 'shutter', D['faux'] + .74, .3, .4, 0),
-         (S8, 'magneto', 13.58, 6, 1.6, 0), (S1, 'boom', D['vrai'], .55, 1.2, 0), (S1, 'whoosh', D['aileen'] - .12, .35, .6, 0), (S1, 'impact', 16.78, .5, .8, 0),
+         (S8, 'sirene', D['laisse'], .55, 1.3, .9), (S1, 'boom', D['laisse'], .45, 1.2, 0), (S1, 'whoosh', D['faux'] - .1, .3, .5, 0), (S1, 'impact', D['faux'] + .74, .5, .9, 0), (S1, 'shutter', D['faux'] + .74, .3, .4, 0),
+         (S8, 'magneto', 13.58, 6, 1.6, 0), (S1, 'boom', D['vrai'] - .15, .22, .9, 0), (S1, 'whoosh', D['aileen'] - .12, .35, .6, 0), (S1, 'impact', 16.78, .5, .8, 0),
          (S1, 'passage', D['floride'] - .3, .5, 1.8, .6), (S1, 'impact', D['floride'] + .06, .5, .8, 0), (S1, 'impact', D['floride'] + .78, .35, .7, 0), (S8, 'voiture_arret', 19.75, 5, 1.3, 1.4), (S1, 'portiere', 20.85, .35, 1.0, .45),
          (S1, 'boom', D['bois'], .6, 1.3, 0), (S6, 'pas', D['bois'] + .1, .25, 1.0, .2), (S8, 'coup_feu', D['douille'] - .02, 9, 1.2, 0), (S1, 'whoosh', D['autre1'] - .1, .4, .6, 0), (S1, 'moteur', D['autre1'], .3, 1.7, 1.5), (S1, 'whoosh', D['autre2'] - .1, .4, .6, 0)]
     L += [(S1, 'shutter', D['sept'] + .10 + i * .115, .28, .3, 0) for i in range(7)] + [(S1, 'impact', D['sept'] + .85, .5, .8, 0)]
     L += [(S8, 'accident', D['crash'] + .52 - ACC, .8, ACC + 1.3, 0), (S6, 'pas', D['marchent'] + .05, .25, 1.2, .2), (S1, 'whoosh', D['proprio'] - .1, .3, .6, 0), (S1, 'cles', 30.25, 1.0, .8, 1.55),
-          (S8, 'pinceau', D['poignee'], 14, 1.15, 0), (S1, 'boom', D['paume'], .4, 1.0, 0), (S7, 'bip', D['paume'] + .1, 3.0, .6, .54), (S1, 'impact', 33.15, .7, .9, 0),
-          (S8, 'bar', D['bar'] - .55, .7, 1.5, .2), (S8, 'menottes', 34.72, 1.0, .75, .2), (S1, 'boom', D['veulent'], .5, 1.3, 0), (H3, 'coups', D['autrefemme'] - .45, 1.0, 1.2, .5), (S1, 'porte', D['autrefemme'] + .45, .35, 1.1, .3), (S1, 'impact', 38.33, .5, .8, 0), (S1, 'whoosh', D['ensemble'] - .1, .3, .6, 0),
+          (S8, 'pinceau', D['poignee'], 14, 1.15, 0), (S1, 'boom', D['paume'], .4, 1.0, 0), (S7, 'bip', D['paume'] + .1, 1.6, .6, .54), (S1, 'impact', 33.15, .32, .9, 0),
+          (S8, 'bar', D['bar'] - .55, .7, 1.5, .2), (S8, 'menottes', 34.95, .5, .75, .2), (S1, 'boom', D['veulent'] - .02, .16, 1.0, 0), (H3, 'coups', D['autrefemme'] - .45, 1.0, 1.2, .5), (S1, 'porte', D['autrefemme'] + .45, .35, 1.1, .3), (S1, 'impact', 38.33, .5, .8, 0), (S1, 'whoosh', D['ensemble'] - .1, .3, .6, 0),
           (S8, 'telephone', 40.05, 2.2, 1.6, 0), (S8, 'magneto', D['enregistre'], 6, 1.7, 0), (S1, 'boom', D['tyriadit'], .35, 1.2, 0), (C2, 'coeur', 43.6, .6, 2.0, 0), (S1, 'whoosh', D['aileendit'] - .1, .3, .6, 0), (C2, 'riser', 48.0, .25, 1.0, 0),
           (H3, 'stylo', D['avoue'] + .1, 1.6, 1.4, .25), (S1, 'boom', D['proces'], .4, 1.2, 0), (S6, 'marteau', D['coupable'] + .82, 1.0, .9, 0), (S1, 'impact', D['coupable'] + .86, .8, .9, 0),
-          (S7, 'papier', D['mallory'] + .1, 2.0, .7, .8), (S6, 'cellule', D['cellule'] + .15, .8, 1.3, 0), (S1, 'impact', D['cellule'] + .06, .3, .7, 0), (S6, 'pas', D['couloir'], .4, 1.1, .2), (S1, 'impact', D['couloir'] + .08, .4, .8, 0), (S6, 'cellule', D['executee'], .7, .9, 0), (S1, 'boom', 59.38, .7, 1.0, 0),
+          (S7, 'papier', D['mallory'] + .1, 2.0, .7, .8), (S6, 'cellule', D['cellule'] + .15, .8, 1.3, 0), (S1, 'impact', D['cellule'] + .06, .3, .7, 0), (S6, 'pas', D['couloir'], .4, 1.1, .2), (S1, 'impact', D['couloir'] + .08, .4, .8, 0), (S6, 'cellule', D['executee'] - .1, .2, .5, 0), (S1, 'boom', 59.74, .22, .6, 0),
           (C2, 'coeur', D['protege'], .8, 1.5, 0), (S1, 'boom', D['fin'], .5, 1.3, 0), (S8, 'magneto', D['fin'], 6, 1.6, 0)]
     return L
 # décalage vertical des sous-titres (px) quand un visage / l'empreinte occupe leur place

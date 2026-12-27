@@ -156,7 +156,7 @@ const SCENES = {
   },
   // « The car's owner is missing. » : siège vide, la clé se balance
   proprio(k, D, t) {
-    dehors('jour', V(0, 0, 6), 6); HB.G.visible = true; HB.G.position.set(0, 0.05, 6.0); HB.G.rotation.set(0.03, -0.5, 0.03); HB.G.updateMatrixWorld(true); HB.volant.rotation.z = 0.5; HB.portes[0].rotation.y = 0; HB.cle.rotation.x = 0.9 * Math.exp(-k * 0.9) * sin(k * 9); HB.portes[0].rotation.y = -1.05; const w = (a, b, c) => HB.G.localToWorld(V(a, b, c)), u = E(bout(k, D)); pt(0, '#fff0dc', 1.6, ...w(0.1, 1.2, 0.3).toArray(), 2.5); vue(w(L(-0.40, -0.52, u), L(1.08, 1.12, u), L(0.50, 0.52, u)), w(L(0.24, 0.02, u), L(0.66, 0.70, u), L(-0.20, -0.36, u)), L(44, 58, u), 0.008, null, L(0.08, -0.03, u));
+    dehors('jour', V(0, 0, 6), 6); HB.G.visible = true; HB.G.position.set(0, 0.05, 6.0); HB.G.rotation.set(0.03, -0.5, 0.03); HB.G.updateMatrixWorld(true); HB.volant.rotation.z = 0.5; HB.portes[0].rotation.y = 0; HB.cle.rotation.x = 0.9 * Math.exp(-k * 0.9) * sin(k * 9); HB.portes[0].rotation.y = -1.05; const w = (a, b, c) => HB.G.localToWorld(V(a, b, c)), u = E(bout(k, D)); pt(0, '#fff0dc', 1.6, ...w(0.1, 1.2, 0.3).toArray(), 2.5); vue(w(L(-0.38, -0.42, u), L(1.08, 1.20, u), L(0.50, 0.40, u)), w(L(0.24, 0.02, u), L(0.66, 0.70, u), L(-0.20, -0.36, u)), L(44, 58, u), 0.008, null, L(0.08, -0.03, u));
   },
   // « And on the door handle? »
   poignee(k, D, t) {

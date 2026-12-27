@@ -60,3 +60,8 @@ truecrime/**/tmp/
 histozy/**/anim3d.mp4
 histozy/**/histozy_v*.mp4
 histozy/**/tmp/
+
+# true crime v8 : médias sources et rendus
+truecrime/v8_wuornos/src/
+truecrime/v8_wuornos/tmp/
+truecrime/v8_wuornos/*.mp4

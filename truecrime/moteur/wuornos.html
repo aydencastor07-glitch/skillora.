@@ -1,0 +1,268 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// True crime v8 (Aileen Wuornos) : 36 plans. Rendu : noyau.js ; acteurs : wuornos_acteurs.js ; décors : wuornos_decor.js.
+// Aucun corps, aucun sang, aucune exécution montrés : tapis au sol, douille, porte qui se ferme, lumière qui s'éteint.
+import * as THREE from 'three';
+import { V, W, H, PI, sin, cos, abs, clamp, L, seg, E, LV, etat, renderer, scene, camera, pFin, image, pt, sp, so, he, grade, PT, spot, flou, J, va, plans, secoue, yaw, IDLE, MARCHE, BRAS, local, dl, dos } from './noyau.js';
+import { troupe } from './wuornos_acteurs.js';
+import { textures, ciel, voiture, rouler, gyro, mat, maille, rb, cyl, toile } from './moody_decor.js';
+import { textures2, tribunal, cellule } from './pead_decor.js';
+import { interrogatoire } from './boone_decor.js';
+import { stylo } from './hz3_decor.js';
+import { photos, PH, ROT, SOLEIL, user } from './hz_photo.js';
+import { route, bois, habitacle, poignee, magneto, telephone, bureau, bar, motel, parloir, tableau } from './wuornos_decor.js';
+import { levres } from './levres.js';
+
+await document.fonts.load('900 40px Titre'); textures(); textures2(); await photos(renderer); spot.shadow.normalBias = 0.03;
+const T0 = 10.30, UP = V(0, 1, 0), DIT = await (await fetch('wuornos_levres.json')).json(), pm = new THREE.PMREMGenerator(renderer), CIEL = {};
+for (const c of ['soir', 'nuit']) { const t = ciel(c); CIEL[c] = { t, env: pm.fromEquirectangular(t).texture }; } { const I = PH.fond.image, c = document.createElement('canvas'); c.width = 4096; c.height = 2048; const g = c.getContext('2d'); g.drawImage(I, 0, 0, 4096, 2048); g.globalCompositeOperation = 'multiply'; const q = g.createLinearGradient(0, 0, 0, 1040); q.addColorStop(0, '#4c5f8c'); q.addColorStop(0.55, '#a98c98'); q.addColorStop(0.85, '#ffac78'); q.addColorStop(1, '#ff9a5a'); g.fillStyle = q; g.fillRect(0, 0, 4096, 2048); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.mapping = THREE.EquirectangularReflectionMapping; CIEL.soir = { t, env: pm.fromEquirectangular(t).texture }; }
+CIEL.jour = { t: PH.fond, env: PH.env }; CIEL.int = { env: PH.envInt };
+const RO = route(scene), BO = bois(scene), HB = habitacle(scene), PO = poignee(scene), BU = bureau(scene), BA = bar(scene), MO = motel(scene), PA = parloir(scene), IN = interrogatoire(scene), TR = tribunal(scene), CE = cellule(scene), MG = magneto(), TL = telephone('#1b1c1f'), TP = telephone('#17181a'), STY = stylo(); scene.add(MG.G, TL.socle, TL.combine, TL.fil, TP.combine, TP.fil, STY); IN.gob.visible = false;
+const A = await troupe(scene), { aileen, orange, tyria, mallory, jeune, hommeA, hommeB, hommeC, flic1, flic2, inspecteur, avocat } = A, ACT = Object.values(A);
+// intérieur du rabat des chemises (sans écriture)
+for (const D of [BU.preuves, BU.mal]) { const q = maille(new THREE.PlaneGeometry(0.25, 0.32), mat(D === BU.mal ? '#b8986a' : '#c9a86e', 0.95), 0.125, -0.0008, 0, D.rabat); q.rotation.x = PI / 2; }
+const AV = maille(BU.aveu.geometry, BU.aveu.material, 0, 0, 0, scene); AV.rotation.order = 'YXZ'; AV.rotation.x = -PI / 2;
+// chaise du motel, marteau du juge, objets divers
+const CH = new THREE.Group(); { const b = mat('#6b4428', 0.5); maille(rb(0.44, 0.045, 0.42, 0.015), b, 0, 0.46, 0, CH); for (const x of [-0.19, 0.19]) { maille(cyl(0.017, 0.46), b, x, 0.23, -0.18, CH); maille(cyl(0.017, 0.98), b, x, 0.49, 0.19, CH); } for (const y of [0.66, 0.78, 0.9]) maille(rb(0.36, 0.05, 0.02, 0.008), b, 0, y, 0.19, CH); CH.position.set(1200.35, 0, 1.22); scene.add(CH); }
+const MA = new THREE.Group(); { const b = mat('#5a2e18', 0.28); const t = maille(new THREE.LatheGeometry([[0, -0.065], [0.03, -0.065], [0.036, -0.055], [0.036, -0.035], [0.03, -0.03], [0.03, 0.03], [0.036, 0.035], [0.036, 0.055], [0.03, 0.065], [0, 0.065]].map(q => new THREE.Vector2(...q)), 36), b, 0, 0, 0, MA); t.castShadow = true; const m = maille(cyl(0.0105, 0.27, 20), b, 0, 0, 0.15, MA); m.rotation.x = PI / 2; scene.add(MA); } const SOC = maille(cyl(0.07, 0.03, 40), mat('#4a2513', 0.3), 500, 1.43, -4.0, scene);
+// tribunal américain : pas de box vitré
+TR.G.children.forEach(o => { const p = o.position; if (o.material === TR.verre || (abs(p.z - 1.72) < 0.05 && p.y > 1.2)) o.visible = false; });
+// ---------- voitures ----------
+const sherif = (c, X, Y) => { c.fillStyle = '#1f5a34'; c.fillRect(0, Y(0.72), 2048, 34); c.fillStyle = '#c9a23a'; c.fillRect(0, Y(0.72) + 38, 2048, 10); c.fillStyle = '#1f5a34'; c.font = '900 74px Titre'; c.textAlign = 'center'; c.textBaseline = 'middle'; for (const s of [1]) c.fillText('SHERIFF', X(0.1), Y(0.84)); };
+const police = voiture('berline', '#f0f0ec', { dessin: sherif, rampe: true, sale: 0.3 }), beige = voiture('berline', '#c9b48a', { sale: 0.5 }), rouge = voiture('berline', '#5e2023', { sale: 0.6 }), pick = voiture('pickup', '#35506b', { sale: 0.7 }), grise = voiture('berline', '#8f979c', { sale: 0.9 }), VO = [police, beige, rouge, pick, grise]; for (const v of VO) { scene.add(v); user(v, { ech: 2.4, sale: 0.6, bas: 0.5, haut: 0.9, grain: 0.12 }); }
+// ---------- fumée / poussière ----------
+const TF = toile(256, 256, (g, w) => { for (let i = 0; i < 46; i++) { const a = i * 2.4, r = Math.sqrt(i / 46) * w * 0.27, x = w / 2 + cos(a) * r, y = w / 2 + sin(a) * r, q = g.createRadialGradient(x, y, 0, x, y, w * 0.2); q.addColorStop(0, 'rgba(255,255,255,.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); } }); const FU = Array.from({ length: 26 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TF, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; scene.add(s); return s; });
+function fumee(P, k, o = {}) { FU.forEach((s, i) => { const T = o.vie ?? 1.8, n = (i * 0.6180339) % 1, a = o.cont ? ((k / T + n) % 1) : (k - n * (o.etal ?? 0.12)) / T; if (a <= 0 || a >= 1) { s.visible = false; return; } s.visible = true; const an = i * 2.399, r = (o.r ?? 1.2) * Math.pow(a, 0.5) * (0.4 + 0.6 * ((i * 0.37) % 1)); s.position.set(P.x + cos(an) * r + (o.vx ?? 0.3) * a, P.y + (o.h ?? 1.4) * Math.pow(a, 0.8) * (0.5 + n * 0.8), P.z + sin(an) * r); const e = (o.t ?? 0.7) * (0.5 + 1.6 * a); s.scale.set(e, e, 1); s.material.rotation = an + a * 0.8; s.material.opacity = (o.op ?? 0.7) * Math.min(1, a * 8) * Math.pow(1 - a, 1.3); s.material.color.set(o.c || '#d8d4cc'); }); }
+
+// ---------- lieux et lumières ----------
+let DESSUS = null, secousse = 1; const LIEUX = { r: RO.G, b: BO.G, po: PO.G, bu: BU.G, ba: BA.G, mo: MO.G, pa: PA.G, i: IN.G, tr: TR.G, ce: CE.G };
+const lieu = n => { for (const k in LIEUX) LIEUX[k].visible = k === n; };
+function base(n, env = 'int', k = 0.35, f = '#040405') { lieu(n); scene.background = typeof f === 'string' ? new THREE.Color(f) : f; scene.backgroundIntensity = 1; scene.environment = CIEL[env].env; scene.environmentIntensity = k; scene.fog = null; so('#fff', 0, V(0, 1, 0), V(0, 0, 0)); if (TB) TB.G.visible = n === 'ta'; }
+const photo = c => RO.photo.forEach(m => m.color.set(c));
+function dehors(m, C, R = 8) { // jour : photo de ciel ; soir : fin du jour ; nuit
+  base('r', m === 'jour' ? 'jour' : m, 0.95, m === 'jour' ? PH.fond : CIEL[m].t); scene.backgroundRotation.set(0, m === 'nuit' ? 0 : ROT, 0);
+  if (m === 'jour') { photo('#ffffff'); scene.backgroundIntensity = 1.12; scene.fog = new THREE.Fog('#a3a8a6', 90, 900); so('#ffdcae', 5.6, SOLEIL, C, R); he('#b9cfe6', '#5b5646', 0.32); grade({ e: 0.86, s: 0.96, o: [0.94, 0.99, 1.06], l: [1.05, 1, 0.92], v: 0.5, h: 0.35, g: 0.035, n: 0.45 }); }
+  if (m === 'soir') { photo('#a06a52'); scene.backgroundIntensity = 1.15; scene.environmentIntensity = 1.0; scene.fog = new THREE.Fog('#7a6258', 50, 520); so('#ffae70', 4.6, V(0.75, 0.26, -0.62), C, R); he('#8f98b4', '#4a3f34', 0.6); grade({ e: 1.02, s: 0.72, o: [0.95, 0.99, 1.06], l: [1.05, 1.0, 0.92], v: 0.6, h: 0.45, g: 0.04, n: 0.42 }); }
+  if (m === 'nuit') { photo('#141b2c'); scene.environmentIntensity = 0.7; scene.fog = new THREE.Fog('#070b15', 20, 180); so('#7f9be0', 0.9, V(-0.5, 0.8, 0.5), C, R); he('#3b4a74', '#10121a', 0.5); grade({ e: 1.12, s: 0.88, o: [0.88, 0.96, 1.16], l: [1.02, 1, 0.98], v: 0.7, h: 0.5, g: 0.045, n: 0.4 }); }
+}
+function phares(v, x, z, on, k = 1) { v.userData.phares.emissiveIntensity = on ? 7 * k : 0.05; v.userData.feux.emissiveIntensity = on ? 2.4 : 0.12; }
+function forêt(k = 1) { base('b', 'nuit', 0.45, CIEL.nuit.t); scene.fog = new THREE.Fog('#070b14', 5, 34); so('#8aa5e6', 3.4 * k, V(-0.55, 0.8, -0.4), V(0, 0, 3000), 9); he('#46588c', '#10131a', 0.75); grade({ e: 1.15, s: 0.86, o: [0.87, 0.96, 1.18], l: [1.04, 1, 0.95], v: 0.74, h: 0.45, g: 0.045, n: 0.42 }); }
+function salle(k = 1) { base('i', 'int', 0.22); he('#dbe6ec', '#3f474d', 0.34); sp('#eef6ff', 19 * k, V(200.1, 2.6, 0.15), V(200, 0.7, 0), 0.95, 0.8, 7); pt(0, '#dcebff', 2.2, 201.2, 1.9, 0.9, 6); pt(1, '#ffd9b0', 1.8, 198.7, 1.5, 0.6, 5); grade({ e: 0.90, s: 0.84, o: [0.92, 0.99, 1.08], l: [1.01, 1.01, 0.97], v: 0.68, h: 0.28, n: 0.42 }); }
+function table(k = 1) { base('bu', 'int', 0.2); he('#cfd8e6', '#2a221c', 0.22); sp('#ffe9c6', 5.2 * k, V(799.45, 1.35, -0.45), V(800, 0, 0), 0.5, 0.75, 4); pt(0, '#7f9fe0', 0.5, 800.7, 0.5, 0.5, 2.5); grade({ e: 1, s: 0.94, o: [0.94, 0.98, 1.08], l: [1.04, 1, 0.94], v: 0.72, h: 0.3, n: 0.45 }); }
+function cour() { base('tr', 'int', 0.3); he('#f0e4cf', '#4a342a', 0.5); sp('#ffe8c8', 46, V(498.6, 4.2, -0.6), V(500, 1.4, 2.4), 0.7, 0.8, 14); pt(0, '#ffd9a4', 6, 497, 3.6, -3, 10); pt(1, '#ffd9a4', 5, 503, 3.6, 1, 10); pt(2, '#a9c4ff', 3, 503.6, 2.6, 4.3, 8); grade({ e: 0.96, s: 0.94, o: [0.95, 0.98, 1.06], l: [1.04, 1, 0.94], v: 0.6, h: 0.3, n: 0.42 }); }
+function prison() { base('ce', 'int', 0.25); he('#cdd9d6', '#3a3f3c', 0.36); pt(0, '#e6f4f2', 7, 600, 2.6, 1.7, 7); pt(1, '#e6f4f2', 4, 600, 2.6, 4.2, 7); pt(2, '#9fc0ff', 2.6, 600, 2.1, -3.1, 5); sp('#f0fbff', 14, V(600.3, 2.75, 2.2), V(600, 1.1, 0), 0.7, 0.7, 8); grade({ e: 0.95, s: 0.8, o: [0.92, 1, 1.05], l: [1, 1.02, 0.97], v: 0.68, h: 0.3, n: 0.42 }); CE.neon.emissiveIntensity = 3; }
+function chambre(o = {}) { base('mo', 'int', 0.18); MO.ab.emissiveIntensity = 1.7; he('#ffe2ba', '#3f2c20', 0.26); pt(0, '#ffc070', 2.6, 1200.86, 1.25, 0.42, 5); pt(1, '#ffb27a', 1.2, 1199.2, 1.9, 0.8, 5); sp('#ffdcae', 11, V(1200.9, 2.35, -0.55), V(1200.35, 0.9, 1.0), 0.62, 0.85, 6); pt(2, '#ff4a3a', o.ens ?? 1.6, 1200.7, 2.2, -4.6, 7); grade({ e: 1.02, s: 0.82, o: [0.94, 0.98, 1.08], l: [1.02, 1, 0.95], v: 0.66, h: 0.33, n: 0.42 }); }
+function taule() { base('pa', 'int', 0.28); PA.neon.emissiveIntensity = 3; he('#d5e2e6', '#3c4340', 0.36); sp('#eef8ff', 20, V(1401.0, 2.75, 1.7), V(1399.7, 1.4, 0.3), 0.7, 0.75, 7); pt(0, '#bcd4ff', 2.0, 1398.4, 2.0, 1.6, 5); pt(1, '#ffd9b4', 1.3, 1401.3, 1.4, 1.2, 4); grade({ e: 0.98, s: 0.86, o: [0.93, 0.99, 1.07], l: [1.02, 1.01, 0.96], v: 0.66, h: 0.3, n: 0.42 }); }
+
+// ---------- gestes ----------
+function vue(p, c, fov = 40, ouv = 0, foc = null, roul = 0) { camera.position.copy(p); camera.up.copy(UP); camera.lookAt(c); camera.rotateZ(roul); camera.fov = fov; camera.near = 0.03; pFin.uniforms.ouv.value = ouv; pFin.uniforms.foc.value = foc ?? p.distanceTo(c); }
+const M = (p, f, n, doigts = [0.3, 0.32, 0.36, 0.42], coude, k = 1) => ({ p, f, n, doigts, pouce: [0.35, 0.2], k, ...(coude ? { coude } : {}) });
+const PRISE = [[0.75, 1.0, 0.7], [0.8, 1.05, 0.75], [0.85, 1.1, 0.8], [0.9, 1.1, 0.8]], POING = [[1.2, 1.4, 0.9], [1.25, 1.45, 0.9], [1.3, 1.45, 0.9], [1.3, 1.45, 0.9]], TELM = [[0.55, 0.75, 0.45], [0.6, 0.8, 0.5], [0.66, 0.85, 0.5], [0.7, 0.9, 0.55]];
+const calme = (t, ph = 0) => [{ clip: 'idle', mode: 'abs', t: 2.5 + 0.5 * sin(t * 0.8 + ph), k: 1, w: { legs: 0, arms: 0, spineAbs: 0.35, pelvis: 0, root: 0 } }];
+const ASSIS = (t, ph, pos, ry, o = {}) => { const P = local(pos, ry), D2 = dl(ry), b = 0.005 * sin(t * 2 + ph), m = s => M(P(s * 0.14, 0.785 + b, 0.44), D2(-s * 0.35, -0.02, 1), D2(0, -1, 0), [0.16, 0.18, 0.22, 0.28], D2(s * 0.9, -0.5, -0.5)); return { mo: calme(t, ph), sit: 1, sitH: 0.5, lHip: -1.42, rHip: -1.42, lKnee: 1.42, rKnee: 1.42, lHipZ: 0.08, rHipZ: -0.08, spineX: 0.1, lMain: m(1), rMain: m(-1), ...o }; };
+// téléphone tenu : u = 0 sur son support (P0, Q0), 1 près de l'oreille s (+1 gauche, -1 droite) ; ne touche pas l'oreille
+const REPOSE = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)));
+function decroche(TE, a, pos, ry, t, s, u, P0, Q0, p = {}, f = {}, look = null, o = {}) {
+  J(a, pos, ry, t, p, f, look); const e = a.tete(), D2 = dl(ry + (o.hy ?? 0)), cote = D2(s, 0, 0), b = 0.0025 * sin(t * 2.1), Y = D2(0, 0.80, -0.60).normalize(), Z = cote.clone().multiplyScalar(-1).addScaledVector(D2(0, 0, 1), -0.10).normalize(), oreille = e.clone().add(D2(s * (0.112 + (o.ec ?? 0)), -0.022 + b, -0.082)), C1 = oreille.addScaledVector(Y, -0.082); Z.addScaledVector(Y, -Z.dot(Y)).normalize();
+  const Q1 = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Y.clone().cross(Z), Y, Z)), C = LV(P0 || C1, C1, u); C.addScaledVector(D2(0, 0.25, 1), 0.10 * sin(u * PI)); const Q = (Q0 || Q1).clone().slerp(Q1, u); TE.combine.visible = true; TE.combine.position.copy(C); TE.combine.quaternion.copy(Q); TE.combine.updateMatrixWorld(true);
+  const w = (x, y, z) => TE.combine.localToWorld(V(x, y, z)), d = (x, y, z) => V(x, y, z).applyQuaternion(Q), main = M(w(0, -0.012, -0.052), d(-s * 0.55, 0.85, 0), d(0, 0, 1), TELM, D2(s * 0.42, -1, 0.2), o.k ?? 1); main.pouce = [0.55, 0.45]; main.f = LV(D2(0, -0.25, 1), main.f, E(u, 0.05, 0.55)); if (u < 0.02) main.doigts = [0.4, 0.45, 0.5, 0.55];
+  J(a, pos, ry, t, { ...p, [s > 0 ? 'lMain' : 'rMain']: main }, f, look); if (o.fil) TE.cable(w(0, -0.1, 0.004), o.fil, o.ch ?? 0.14, o.tours ?? 1); return C;
+}
+const poserTel = (TE, P, ry = 0) => { TE.socle.visible = true; TE.socle.position.copy(P); TE.socle.rotation.set(0, ry, 0); TE.combine.visible = true; const q = new THREE.Quaternion().setFromAxisAngle(UP, ry); const Q0 = q.clone().multiply(REPOSE), P0 = P.clone().add(V(-0.06, 0.136, 0).applyQuaternion(q)); TE.combine.position.copy(P0); TE.combine.quaternion.copy(Q0); return [P0, Q0, P.clone().add(V(-0.1, 0.03, 0.06).applyQuaternion(q))]; };
+// conducteur et passagère dans la voiture qui roule
+function dansVoiture(x, conducteur, t, o = {}) {
+  HB.pe.color.set(conducteur === mallory ? '#b09a70' : conducteur === hommeA ? '#4a1a1d' : '#2a4058'); HB.G.visible = true; HB.G.position.set(x, 0.12 + 0.006 * sin(t * 13), 1.85); HB.G.rotation.set(0.004 * sin(t * 7), 0, 0.003 * sin(t * 9)); HB.G.updateMatrixWorld(true); const w = (a, b, c) => HB.G.localToWorld(V(a, b, c)), v = 0.06 * sin(t * 2.3); HB.volant.rotation.z = v; HB.volant.updateMatrixWorld(true); HB.cadran.emissiveIntensity = o.nuit ? 1.2 : 0.35; HB.cle.rotation.x = 0.14 * sin(t * 6);
+  const vw = (a, r = 0.19) => HB.volant.localToWorld(V(cos(a) * r, sin(a) * r, 0.0)), nv = V(0, 0, 1).applyQuaternion(HB.volant.getWorldQuaternion(new THREE.Quaternion())), G = { mo: calme(t), sit: 1, sitH: 0.515, lHip: -1.36, rHip: -1.32, lKnee: 0.95, rKnee: 0.9, lHipZ: 0.07, rHipZ: -0.09, spineX: -0.10 }, m = (a, s) => M(vw(a).addScaledVector(nv, 0.022), V(0.35, 0.9, -s * 0.12), nv.clone().multiplyScalar(-1), PRISE, V(-0.2, -1, s * 0.7));
+  J(conducteur, w(-0.20, 0, -0.34), PI / 2, t, { ...G, sitH: 0.43, lMain: m(PI - 0.55, 1), rMain: o.pose || m(0.45, -1), ...o.pc }, o.fc || {}, o.lc || null);
+  const ai = o.elle || aileen, P = local(w(-0.20, 0, 0.34), PI / 2), D2 = dl(PI / 2), q = s => M(P(s * 0.10, 0.56, 0.24), D2(-s * 0.4, -0.25, 1), D2(0, -1, 0.1), [0.3, 0.34, 0.4, 0.46], D2(s * 0.8, -0.6, -0.4)); J(ai, w(-0.20, 0, 0.34), PI / 2, t, { ...G, sitH: 0.535, lMain: q(1), rMain: q(-1), ...o.pa }, o.fa || {}, o.la || null); return w;
+}
+const mouches = (a, t) => a; const parle0 = {};
+
+// ---------- habillages ----------
+const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+function titre(k, lignes, y, coul = '#e01b24') { cx.save(); cx.textAlign = 'center'; cx.textBaseline = 'middle'; for (const [txt, t0, taille, dy, plein] of lignes) { const a = E(k, t0, t0 + 0.14); if (a <= 0) continue; const s = 1 + 0.55 * (1 - a) * (1 - a); cx.save(); cx.translate(W / 2, y + dy); cx.scale(s, s); cx.globalAlpha = a; cx.font = `900 ${taille}px Titre`; const w = cx.measureText(txt).width; if (plein) { cx.fillStyle = coul; cx.fillRect(-w / 2 - 30, -taille * 0.64, w + 60, taille * 1.26); } else { cx.shadowColor = 'rgba(0,0,0,.9)'; cx.shadowBlur = 26; } cx.fillStyle = '#fff'; cx.fillText(txt, 0, taille * 0.03); cx.restore(); } cx.restore(); }
+const flash = (k, d = 0.1, f = 0.7) => { const a = 1 - seg(k, 0, d); if (a > 0) { cx.fillStyle = `rgba(255,255,255,${f * a})`; cx.fillRect(0, 0, W, H); } };
+const noir = a => { if (a > 0) { cx.fillStyle = `rgba(0,0,0,${clamp(a)})`; cx.fillRect(0, 0, W, H); } };
+const bout = (k, D) => k / D;
+
+const SCENES = {
+  // « let her keep killing » : une voiture du shérif passe devant elle sans s'arrêter
+  laisse(k, D, t) {
+    dehors('soir', V(0, 0, 4)); const x = -15 + 25 * k, ps = V(0.1, 0, 4.75), ry = -PI / 2 - 0.12, P = local(ps, ry), D2 = dl(ry); police.visible = true; police.position.set(x, 0, 1.9); rouler(police, x); const b = gyro(police, t); phares(police, x, 1.9, true); pt(0, b ? '#3a66ff' : '#ff2a20', 22, x - 0.3, 1.9, 2.6, 9); pt(1, '#ffd2a0', 5, -1.4, 1.9, 5.6, 5); pt(2, '#fff0d0', 14 * E(k, 0, 0.3) * (1 - E(k, 0.5, 0.6)), x + 3.2, 0.7, 2.4, 9);
+    const c = E(k, 0.3, 0.75), v = 0.03 * sin(t * 4); J(aileen, ps, ry, t, { spineY: 0.35 * c, rMain: { ...M(P(-0.42, 1.12 + v, 0.24), D2(-0.9, 0.1, 0.45), D2(-0.35, 0, -0.9), POING, D2(-0.5, -1, -0.3), 1 - 0.75 * E(k, 0.85, 1.25)), pouce: [-0.35, -0.2] } }, { angry: 0.15, squint: 0.3 }, V(x + 1, 1.2, 2)); const u = bout(k, D);
+    vue(V(L(-2.9, -2.5, u), L(1.30, 1.40, u), L(5.0, 5.2, u)), V(0.6, 1.16, 3.95), 54, 0.004, 2.8); if (k > 0.4 && k < 0.8) secoue(t, 0.006);
+  },
+  // « That was never proven. » : dossier vide, tampon
+  faux(k, D, t) {
+    table(); BU.preuves.visible = true; BU.preuves.rotation.y = 0.06; const o = E(k, 0.0, 0.36), T = 0.74; BU.preuves.rabat.rotation.z = 2.95 * o; BU.tampon.visible = k > T; BU.timbre.visible = true; const d = Math.pow(seg(k, T - 0.16, T), 2), r = E(k, T + 0.07, T + 0.26); BU.timbre.position.set(L(L(0.16, 0.0, d), 0.34, r), L(L(0.22, 0.006, d), 0.26, r), L(L(0.12, 0.008, d), 0.24, r)); BU.timbre.rotation.set(0.5 * (1 - d) + 0.4 * r, 0.26, -0.3 * (1 - d) - 0.3 * r); const u = bout(k, D);
+    vue(V(L(800.14, 799.99, E(u)), L(0.88, 0.80, u), L(0.50, 0.24, E(u))), V(799.985, 0, L(0.03, 0.03, u)), 40, 0.006, null, L(-0.1, 0.03, u)); if (k > T) secoue(t, 0.006 * (1 - seg(k, T, T + 0.2)));
+  },
+  // « what they did to make her confess? » : l'enquêteur lance le magnétophone
+  combine(k, D, t) {
+    salle(); const pi = V(200, 0, 0.84), P = local(pi, PI), D2 = dl(PI), on = k > 0.62, u = E(k, 0.15, 0.55) - 0.75 * E(k, 0.78, 1.15); MG.G.visible = true; MG.G.position.set(199.98, 0.7635, 0.13); MG.G.rotation.y = 0.0; MG.maj(k - 0.62, on ? 1 : 0, on ? 0.25 + 0.2 * abs(sin(t * 9)) : 0); const b = V(199.98 - 0.12, 0.7635 + 0.095, 0.13 + 0.125), rep = P(0.16, 0.785, 0.42);
+    J(inspecteur, pi, PI, t, ASSIS(t, 2, pi, PI, { spineX: 0.14 + 0.16 * u, headX: 0.12, rMain: M(P(-0.24, 0.785, 0.34), D2(0.5, 0, 1), D2(0, -1, 0)), lMain: M(LV(rep, b.clone().add(V(-0.012, 0.055, 0.085)), u), D2(-0.05 - 0.2 * (1 - u), -0.42 * u, 1), D2(0, -1, -0.3 * u), [L(0.2, 0.12, u), 1.15 * u + 0.2, 1.25 * u + 0.2, 1.3 * u + 0.2], D2(0.9, -0.3, -0.5)) }), {}, V(200, 0.86, 0.1)); const [i, s, d] = plans(k, [0, 1.08]);
+    if (i === 0) vue(V(L(200.50, 200.34, s / d), L(1.22, 1.16, s / d), L(-0.72, -0.60, s / d)), V(199.99, 1.02, 0.36), 50, 0.006, 1.0); else { const u2 = s / d; vue(V(L(200.16, 200.02, u2), L(1.14, 1.08, u2), L(0.38, 0.34, u2)), V(L(199.97, 199.95, u2), 0.85, 0.11), 40, 0.012, null, L(-0.16, 0.05, u2)); inspecteur.visible = false; }
+  },
+  // « That's true. »
+  vrai(k, D, t) {
+    salle(0.8); const pi = V(200, 0, 0.84); MG.G.visible = true; MG.G.position.set(199.98, 0.7635, 0.13); MG.maj(t, 1, 0.4); J(inspecteur, pi, PI, t, ASSIS(t, 2, pi, PI, { headX: -0.05 + 0.10 * E(k, 0.3, 0.7), spineX: 0.2 }), { angry: 0.35, squint: 0.45, smile: 0.25 * E(k, 0.4, 0.9) }, V(200.1, 1.3, -0.8)); const e = inspecteur.tete(), u = bout(k, D); pt(2, '#ffcf98', 1.2, 200.6, 1.0, 0.35, 2); vue(V(L(200.26, 200.12, u), L(1.12, 1.2, u), L(0.06, 0.16, u)), e.clone().add(V(0, -0.06, 0)), 40, 0.012);
+  },
+  // « Her name's Aileen Wuornos. » : elle marche au bord de la route
+  aileen(k, D, t) {
+    dehors('jour', V(0, 0, 4)); const u = bout(k, D), p = va(aileen, V(2.4, 0, 4.95), V(-0.35, 0, 4.85), k, -0.3, 2.3, t, { clip: 'slowwalk', p: { headX: 0.04 }, f: { squint: 0.25, angry: 0.1 }, look: V(-6, 1.45, L(5.6, 4.6, u)) }), e = aileen.tete(); beige.visible = true; const x = 26 - 17 * k; beige.position.set(x, 0, -1.9); beige.rotation.y = PI; rouler(beige, -x); pt(1, '#ffe6c8', 2.2, e.x - 1.0, 1.7, 5.7, 3.5); vue(V(e.x - L(1.75, 1.05, E(u)), L(1.36, 1.50, u), e.z + L(0.55, 0.28, u)), e.clone().add(V(0, L(-0.16, -0.075, u), 0)), 42, 0.011); DESSUS = () => titre(k, [['AILEEN WUORNOS', 0.72, 92, 0, true]], 430);
+  },
+  // « Florida, 1989. »
+  floride(k, D, t) {
+    dehors('jour', V(20, 0, 2), 16); const u = E(bout(k, D)), x = 5 + 15 * k; beige.visible = true; beige.position.set(x + 2, 0, 1.85); rouler(beige, x); rouge.visible = true; const x2 = 62 - 20 * k; rouge.position.set(x2, 0, -1.9); rouge.rotation.y = PI; rouler(rouge, -x2);
+    vue(V(L(6, 13.5, u), L(0.75, 3.1, u), L(4.5, 5.0, u)), V(L(24, 34, u), L(2.4, 2.5, u), L(2.8, 1.6, u)), 48); DESSUS = () => titre(k, [['FLORIDA', 0.04, 150, 0, true], ['1989', 0.76, 150, 185, false]], 470);
+  },
+  // « Richard Mallory gives her a lift. »
+  lift(k, D, t) {
+    const [i, s, d] = plans(k, [0, 0.62]);
+    if (i === 0) { dehors('jour', V(0, 0, 3)); const f = 1 - Math.pow(1 - seg(s, 0, 0.55), 2), x = L(-6.5, -0.6, f); beige.visible = true; beige.position.set(x, 0, 2.6); beige.rotation.z = -0.018 * sin(f * PI) * (1 - f); rouler(beige, x); beige.userData.feux.emissiveIntensity = 3; const ps = V(1.7, 0, 4.7), ry = -PI / 2 + 0.25, P = local(ps, ry), D2 = dl(ry); J(aileen, ps, ry, t, { rMain: { ...M(P(-0.42, 1.12, 0.22), D2(-0.9, 0.1, 0.45), D2(-0.35, 0, -0.9), POING, D2(-0.5, -1, -0.3), 1 - E(s, 0.3, 0.55)), pouce: [-0.35, -0.2] } }, { browUp: 0.3 }, V(x + 1, 1.2, 2.6)); vue(V(L(3.7, 3.4, s / d), 1.35, L(6.2, 5.9, s / d)), V(-0.3, 0.98, 3.2), 46, 0.004); }
+    else { const x = 14 * k; dehors('jour', V(x, 0, 2)); const w = dansVoiture(x, mallory, t, { fc: { smile: 0.35 }, lc: V(x + 6, 1.35, 1.2 + 1.4 * E(s, 0.15, 0.4)), fa: { smile: 0.1, squint: 0.15 }, la: V(x + 1.6, 1.3, L(2.6, 1.0, E(s, 0.5, 0.85))) }); pt(0, '#fff0da', 2.6, x + 0.75, 1.35, 1.85, 2.6); vue(w(L(1.42, 1.28, s / d), 1.12, L(-0.07, 0.04, s / d)), w(-0.3, 1.07, -0.02), 62, 0.0022, 1.5); DESSUS = () => titre(s, [['RICHARD MALLORY', 0.02, 88, 0, true]], 430); }
+  },
+  // « He's found in the woods, »
+  bois(k, D, t) {
+    forêt(); BO.rubalise.visible = false; BO.tapis.visible = true; const u = bout(k, D), p1 = V(0.42, 0, 3002.15), ps = LV(V(0.75, 0, 3003.4), p1, seg(k, -0.3, 0.95)), ry = PI + 0.22, P = local(ps, ry), D2 = dl(ry), h = P(-0.24, 1.18, 0.32), but = LV(V(-1.1, 0.1, 3000.9), V(0.02, 0.20, 3000), E(k, 0.1, 0.55)), di = but.clone().sub(h).normalize(); ps.y = BO.haut(ps.x, ps.z - 3000);
+    const mv = k < 0.95; J(flic1, ps, ry, t, { ...(mv ? { mo: MARCHE(k * 0.9 + 0.3), ...BRAS(k * 0.9 + 0.3) } : {}), spineX: 0.10, rMain: M(h.clone().addScaledVector(di, -0.02).add(V(0, -0.005, 0)), D2(0.2, 0.1, 1), D2(1, 0, 0), PRISE, D2(-0.7, -0.8, -0.2)) }, { browUp: 0.4 * E(k, 0.7, 0.95), wide: 0.4 * E(k, 0.7, 0.95) }, but); BO.torche.visible = true; BO.rayon.material.opacity = 0.22; BO.torche.position.copy(h); BO.torche.quaternion.setFromUnitVectors(V(0, 0, 1), di); sp('#fff2d6', 46, h.clone().addScaledVector(di, 0.2), but, 0.26, 0.55, 14); pt(3, '#fff2d6', 0.9, but.x, 0.7, but.z + 0.3, 3.4); pt(1, '#6f8ee6', 3.5, -1.6, 2.2, 3003.4, 6);
+    vue(V(L(-1.35, -1.0, u), L(0.42, 0.55, u), L(2998.45, 2998.65, u)), V(0.2, L(0.72, 0.62, u), 3001.4), 50, 0.004, 3.4);
+  },
+  // « shot. » : la douille
+  douille(k, D, t) {
+    forêt(0.8); BO.rubalise.visible = true; const q = BO.douille.position.clone().add(V(0, 0, 3000)), u = E(k, 0, 0.4); sp('#fff2d6', 7, q.clone().add(V(L(-0.9, -0.35, u), 0.75, 0.5)), q.clone().add(V(L(0.5, 0, u), 0, 0)), 0.28, 0.6, 5); pt(2, '#ffe9c0', 0.12, q.x - 0.10, 0.16, q.z + 0.14, 1); pt(1, '#6f8ee6', 0.25, q.x + 0.5, 0.5, q.z - 0.4, 2); const z = bout(k, D); vue(q.clone().add(V(L(-0.05, 0.02, z), L(0.115, 0.085, z), L(0.20, 0.155, z))), q.clone().add(V(0.02, 0.018, -0.02)), 40, 0.012, null, 0.06);
+  },
+  // « Then another. » « And another. » : même cadre, un autre homme, plus sombre
+  autre1(k, D, t) { const x = 60 + 14 * k; dehors('soir', V(x, 0, 2)); const w = dansVoiture(x, hommeA, t, { fc: { smile: 0.2 }, lc: V(x + 6, 1.3, 1.6), fa: { angry: 0.2 }, la: V(x + 1.4, 1.3, L(2.4, 1.2, E(k, 0.2, 0.6))) }); pt(0, '#ffb47a', 2.0, x + 0.8, 1.3, 1.7, 2.6); vue(w(L(1.42, 1.30, k / D), 1.12, L(-0.07, 0.03, k / D)), w(-0.3, 1.07, -0.02), 62, 0.0022, 1.5); },
+  autre2(k, D, t) { const x = 100 + 14 * k; dehors('nuit', V(x, 0, 2)); const w = dansVoiture(x, hommeB, t, { nuit: 1, lc: V(x + 6, 1.3, 1.6), fa: { angry: 0.45, squint: 0.3 }, la: V(x + 1.2, 1.25, L(2.2, 1.35, E(k, 0.15, 0.5))) }), a = (k * 1.7) % 1; pt(0, '#a9c8ff', 3.4, x + 0.95, 1.15, 1.6, 3.2); pt(2, '#ffb070', 1.2, x + 0.3, 0.95, 1.5, 1.6); pt(1, '#ffc078', 5 * 2.4 * Math.exp(-Math.pow((a - 0.5) / 0.2, 2)), x + 2.2 - 4 * a, 2.4, 4.2, 6); vue(w(L(1.42, 1.20, k / D), 1.12, L(-0.05, 0.10, k / D)), w(-0.3, 1.07, L(-0.02, 0.05, k / D)), L(62, 58, k / D), 0.0022, 1.5); },
+  // « Seven in a year. » : le tableau des sept
+  sept(k, D, t) {
+    base('ta', 'int', 0.25); he('#d9e0ea', '#5b4a3a', 0.32); sp('#fff0d6', 24, V(99.0, 3.1, 2.6), V(100, 1.5, 0), 0.62, 0.8, 8); pt(0, '#8fb0ff', 1.6, 98.4, 1.0, 1.6, 5); grade({ e: 0.98, s: 0.98, o: [0.94, 0.98, 1.08], l: [1.03, 1, 0.95], v: 0.7, h: 0.28, n: 0.45 }); let c = 0; TB.ph.forEach((g, i) => { const t0 = 0.02 + i * 0.115, a = E(k, t0, t0 + 0.1); g.visible = a > 0; g.position.z = 0.012 + 0.6 * (1 - a); g.rotation.x = -0.6 * (1 - a); if (a >= 1) c = Math.max(c, 1 - seg(k, t0 + 0.1, t0 + 0.2)); if (i) TB.fils[i - 1].visible = k > t0 + 0.1; }); const u = E(bout(k, D)), n = clamp((k - 0.10) / 0.69) * 6, i = Math.floor(n), P = TB.P, f = LV(V(...P[Math.min(6, i)], 0), V(...P[Math.min(6, i + 1)], 0), n - i), z = E(k, 0.72, 1.3); f.lerp(V(0.02, 0.02, 0), z); vue(V(100 + f.x + L(0.12, 0, z), 1.5 + f.y * 0.9 - 0.1 * (1 - z), L(1.65, 3.75 - 0.2 * u, z)), V(100 + f.x, 1.5 + f.y, 0), 44, 0.004, null, L(-0.08, 0, z)); secoue(t, 0.007 * c);
+  },
+  // « Then, a crash. »
+  crash(k, D, t) {
+    dehors('jour', V(0, 0, 6), 11); const T = 0.52, C = RO.cloture, br = C.children.slice(-4); C.visible = true; C.position.set(0.6, -0.1, 6.6); br.forEach((o, i) => { const q = o.userData.f || (o.userData.f = [o.position.clone(), o.rotation.clone()]), a = seg(k, T, T + 0.55), y0 = [0.42, 0.82, 1.14, 0.62][i]; if (k < T) { o.position.set([-1.2, -1.2, -1.2, 1.2][i], y0, 0.05); o.rotation.set(0, 0, 0); } else { o.position.lerpVectors(V(-1.2, y0, 0.05), q[0], a); o.position.y += 1.5 * sin(a * PI); o.rotation.set(q[1].x + 5 * (1 - a), q[1].y, q[1].z + 4 * (1 - a)); } });
+    const f = k < T ? k / T : 1 + 0.16 * (1 - Math.exp(-(k - T) * 5.5)), P = (q => V(L(-10.5, 0.0, q), 0, L(1.9, 6.0, Math.pow(q, 1.7))))(f), dz = k < T ? 0.62 * Math.pow(f, 0.8) : 0.62 + 0.25 * (1 - Math.exp(-(k - T) * 6)); grise.visible = true; grise.position.copy(P); grise.position.y = -0.12 * E(P.z, 4.2, 6.2) + 0.12 * Math.exp(-Math.pow((k - T - 0.08) / 0.09, 2)); grise.rotation.set(0.05 * sin(k * 9), -dz, k > T ? -0.05 * Math.exp(-(k - T) * 5) - 0.03 : 0); rouler(grise, f * 11); grise.userData.ouvrir(k > T ? 0.35 * E(k, T, T + 0.16) : 0); const av = P.clone().add(V(cos(dz) * 1.9, 0.7, sin(dz) * 1.9)); if (k > T) fumee(av, k - T, { r: 1.2, h: 1.5, t: 0.95, vie: 1.6, op: 0.5, c: '#8a8782' });
+    const u = bout(k, D); vue(V(L(5.6, 5.0, u), L(0.95, 1.3, u), L(11.4, 11.0, u)), LV(V(-2.5, 0.7, 3.8), V(1.4, 0.75, 7.0), E(k, 0, T)), 48, 0.003); secoue(t, k > T ? 0.05 * Math.exp(-(k - T) * 5) : 0.004); DESSUS = () => { if (k > T) flash(k - T, 0.09, 0.6); };
+  },
+  // « Two women walk away. »
+  marchent(k, D, t) {
+    dehors('jour', V(0, 0, 6), 9); RO.cloture.visible = true; RO.cloture.position.set(0.6, -0.1, 6.6); epave(k + 1); const u = bout(k, D); const a = va(aileen, V(-2.4, 0, 4.6), V(-4.7, 0, 4.7), k, -0.2, 1.6, t, { clip: 'walk2', f: { angry: 0.3 }, look: k < 0.5 ? null : V(-12, 1.4, 5) }), b = va(tyria, V(-2.05, 0, 5.35), V(-4.35, 0, 5.4), k, -0.2, 1.6, t, { clip: 'walk2', ph: 0.4, f: { sad: 0.5, browUp: 0.4 }, look: V(0, 1.2, 6.2 + 2 * E(k, 0.7, 1.1)), p: { headY: 0.5 * (1 - E(k, 0.7, 1.1)), spineY: 0.3 * (1 - E(k, 0.7, 1.1)) } });
+    vue(V(a.x - L(3.1, 2.7, u), L(1.25, 1.4, u), L(5.0, 5.15, u)), V(a.x + 0.5, 1.10, 5.08), 46, 0.004, 3.0);
+  },
+  // « The car's owner is missing. » : siège vide, la clé se balance
+  proprio(k, D, t) {
+    dehors('jour', V(0, 0, 6), 6); HB.G.visible = true; HB.G.position.set(0, 0.05, 6.0); HB.G.rotation.set(0.03, -0.5, 0.03); HB.G.updateMatrixWorld(true); HB.volant.rotation.z = 0.5; HB.portes[0].rotation.y = 0; HB.cle.rotation.x = 0.9 * Math.exp(-k * 0.9) * sin(k * 9); HB.portes[0].rotation.y = -1.05; const w = (a, b, c) => HB.G.localToWorld(V(a, b, c)), u = E(bout(k, D)); pt(0, '#fff0dc', 1.6, ...w(0.1, 1.2, 0.3).toArray(), 2.5); vue(w(L(-0.40, -0.52, u), L(1.08, 1.12, u), L(0.50, 0.52, u)), w(L(0.24, 0.02, u), L(0.66, 0.70, u), L(-0.20, -0.36, u)), L(44, 58, u), 0.008, null, L(0.08, -0.03, u));
+  },
+  // « And on the door handle? »
+  poignee(k, D, t) {
+    poudre(); const u = bout(k, D), a = k * 9, bx = 0.03 + 0.085 * sin(a * 0.75) * (1 - 0.3 * u), by = -0.045 + 0.065 * cos(a * 0.6 + 0.6); PO.poudre.visible = true; PO.poudre.material.opacity = 0.25 + 0.75 * E(k, 0.1, 0.9); PO.emp.visible = k > 0.35; PO.emp.material.opacity = 0.35 * E(k, 0.4, 1.1); PO.uv.value = 1.0 * E(k, 0.35, 1.1); PO.pinceau.visible = true; PO.pinceau.position.set(900 + bx + 0.012, by + 0.012, 0.048); PO.pinceau.rotation.set(0.95 + 0.1 * sin(a), 0, -0.35 - 0.35 * cos(a * 0.75)); vue(V(L(900.24, 900.14, u), L(0.16, 0.08, u), L(0.54, 0.46, u)), V(900.03, L(0.03, 0.0, u), 0.02), 44, 0.010, null, L(-0.10, 0.02, u));
+  },
+  // « Aileen's palm print. »
+  paume(k, D, t) {
+    poudre(); const u = E(bout(k, D)), s = 0.5 + 0.5 * sin(k * 5 - 1.2); PO.poudre.visible = true; PO.poudre.material.opacity = 1; PO.emp.visible = true; PO.emp.material.opacity = 1; PO.emp.material.emissiveIntensity = 0.2 + 0.45 * E(k, 0.15, 0.6); PO.uv.value = 0.55 + 0.6 * E(k, 0.0, 0.5); sp('#bfe0ff', 5, V(900 + L(-0.4, 0.4, s), 0.3, 0.6), V(900.03, -0.03, 0), 0.32, 0.8, 3); vue(V(L(900.12, 900.03, u), L(0.06, -0.01, u), L(0.46, 0.38, u)), V(900.03, L(-0.015, -0.01, u), 0.03), 44, 0.007, null, 0.03); DESSUS = () => { titre(k, [['MATCH', 0.92, 170, 0, true]], 470); if (k > 0.92) flash(k - 0.92, 0.08, 0.35); };
+  },
+  // « Police arrest her. »
+  bar(k, D, t) {
+    base('ba', 'int', 0.22); const b = sin(t * 15) > 0; he('#8a6a5a', '#1a1210', 0.4); BA.neons.forEach((n, i) => n.m.opacity = i === 0 ? 0.92 + 0.08 * sin(t * 50) : 1); sp('#ffd2a0', 22, V(1000.5, 2.7, 1.9), V(1000, 1.2, -0.2), 0.6, 0.8, 7); pt(0, '#ff3a50', 5, 1000, 2.4, -2.7, 6); pt(1, b ? '#3a66ff' : '#ff2a20', 9, 1002.4, 1.8, 1.8, 7); pt(2, '#ffb866', 3.2, 1000, 2.0, -1.5, 4); pt(3, '#25b7ff', 2.5, 996.6, 1.9, 0.4, 4); grade({ e: 1.02, s: 1, o: [0.95, 0.95, 1.1], l: [1.05, 1, 0.94], v: 0.68, h: 0.55, n: 0.42 });
+    const u = seg(k, -0.2, 1.3), z = L(-0.75, 0.05, u), pa = V(1000, 0, z), m = { mo: MARCHE(u * 0.8 + 0.2), ...BRAS(u * 0.8 + 0.2) }; J(aileen, pa, 0, t, { ...m, spineX: 0.12, headX: 0.05, ...dos(pa, 0) }, { angry: 0.8, sad: 0.2 }, V(1000.6, 1.5, 4)); for (const [f, s] of [[flic1, 1], [flic2, -1]]) { const p = V(1000 + s * 0.42, 0, z - 0.34), P = local(pa, 0); J(f, p, -s * 0.18, t, { ...m, [s > 0 ? 'rMain' : 'lMain']: M(P(s * 0.20, 1.13, -0.05), V(-s * 0.75, 0.1, 0.65), V(-s * 0.7, 0, -0.7), [0.5, 0.55, 0.6, 0.65], V(s * 0.7, -0.8, -0.3)) }, { angry: 0.35 }, s > 0 ? V(1000, 1.4, 0) : V(1000.2, 1.6, 5)); }
+    const w = bout(k, D); vue(V(L(1000.55, 1000.2, w), L(1.35, 1.45, w), L(1.75, 1.45, w)), V(1000, L(1.28, 1.32, w), z), 46, 0.006); secoue(t, 0.005);
+  },
+  // « But they want a confession. »
+  veulent(k, D, t) {
+    salle(); const pa = V(200, 0, -0.84), pi = V(200, 0, 0.84), P = local(pi, PI), D2 = dl(PI), u = E(k, 0.28, 0.72), q = V(200.02, 0.7655, L(0.22, -0.10, u)); AV.visible = true; AV.position.copy(q); AV.rotation.y = PI + 0.25 * (1 - u); J(orange, pa, 0, t, ASSIS(t, 0, pa, 0, { spineX: 0.0, headY: 0.12 * sin(k * 5) }), { angry: 0.6, squint: 0.2 }, V(200.1, 1.3, 0.8)); J(inspecteur, pi, PI, t, ASSIS(t, 2, pi, PI, { spineX: 0.1 + 0.3 * u, rMain: M(q.clone().add(V(0.04, 0.02, 0.15)), D2(-0.1, -0.1, 1), V(0, -1, 0), [0.08, 0.1, 0.14, 0.2], D2(-0.8, -0.3, -0.4)) }), { angry: 0.3 }, V(200, 1.3, -0.8)); J(avocat, V(201.05, 0, -0.15), -1.5, t, {}, { angry: 0.2 }, V(200, 1.25, -0.8)); const v = bout(k, D);
+    vue(V(L(199.30, 199.42, v), L(1.62, 1.52, v), L(1.10, 0.92, v)), V(200.04, L(1.0, 1.0, v), -0.45), 48, 0.005, 1.75);
+  },
+  // « So they find the other woman. » : la porte du motel s'ouvre
+  autrefemme(k, D, t) {
+    chambre({ ens: 4 }); he('#6b7eb4', '#2a2228', 0.6); pt(3, '#ffd49a', 7, 1199.2, 2.35, -2.75, 5); const o = E(k, 0.32, 0.85); MO.porte.rotation.y = -1.45 * o; const kn = 0.05 * abs(sin(k * 22)) * (1 - E(k, 0.22, 0.32)), ps = V(1199.86, 0, L(-1.15, -1.38, o)); sp('#ffdcae', 14, V(1200.3, 2.35, 0.6), V(1199.8, 1.2, -2.2), 0.6, 0.8, 7); pt(1, '#ffc690', 2.2 * o, 1199.75, 1.75, -2.6, 2.6);
+    J(tyria, ps, PI, t, { lMain: M(V(1199.36, 1.05, -1.95).lerp(V(1199.55, 1.08, -1.72), o), V(-0.3, 0.2, -1), V(-0.8, 0, -0.3), PRISE, V(-0.6, -0.8, 0.4), 0.0) }, { browUp: 0.8 * o, wide: 0.5 * o, sad: 0.4 * o }, V(1199.5, 1.6, -3.6)); J(inspecteur, V(1199.42, 0, -3.0), 0.16, t, { rMain: M(V(1199.62, 1.46, -2.13 - kn - 0.42 * E(k, 0.3, 0.6)), V(0, 0.35, 1), V(0, 1, -0.3).multiplyScalar(-1), POING, V(-0.7, -1, 0), 1 - E(k, 0.45, 0.9)) }, {}, V(1199.8, 1.45, -1.4)); J(avocat, V(1200.25, 0, -3.15), -0.2, t, {}, {}, V(1199.8, 1.45, -1.4)); const u = E(bout(k, D));
+    vue(V(L(1199.95, 1199.84, u), L(1.62, 1.55, u), L(-4.55, -3.75, u)), V(1199.82, L(1.32, 1.36, u), -1.6), 44, 0.006, 2.5);
+  },
+  // « Tyria. »
+  tyria(k, D, t) { chambre({ ens: 4 }); MO.porte.rotation.y = -1.45; const ps = V(1199.86, 0, -1.38); J(tyria, ps, PI, t, {}, { browUp: 0.7, sad: 0.6, wide: 0.2 }, V(1199.6, 1.55, -3.4)); const e = tyria.tete(), u = bout(k, D); sp('#ffe0b8', 9, V(1200.6, 2.0, -2.9), e, 0.5, 0.8, 5); pt(1, '#ffc690', 1.0, 1199.3, 1.7, -2.4, 2.2); vue(V(L(1199.98, 1199.92, u), 1.50, L(-2.55, -2.38, u)), e.clone().add(V(0, -0.055, 0)), 38, 0.012); DESSUS = () => { flash(k, 0.08, 0.35); titre(k, [['TYRIA MOORE', 0.02, 104, 0, true]], 430); }; },
+  // « Aileen's girlfriend. »
+  ensemble(k, D, t) {
+    dehors('soir', V(0, 0, 5), 6); rouge.visible = true; rouge.position.set(1.0, 0, 4.7); rouge.rotation.y = 0.12; const pa = V(-0.20, 0, 6.30), pt2 = V(0.17, 0, 6.42), ra = 0.22, rt = -0.26, r = 0.02 * sin(t * 3.2); J(tyria, pt2, rt, t, { spineZ: 0.05 + r, headZ: 0.10 }, { smile: 0.8, squint: 0.3 }, V(0.3, 1.45, 9)); J(aileen, pa, ra, t, { spineZ: -0.05 + r, headZ: -0.08, lMain: M(V(0.315, 1.375, 6.40), V(0.45, -0.45, 0.75), V(-0.15, -0.9, -0.4), [0.35, 0.38, 0.42, 0.48], V(0.4, -0.3, -1)) }, { smile: 0.75, squint: 0.35 }, LV(V(0.2, 1.5, 9), V(0.25, 1.48, 6.5), E(k, 0.3, 0.8))); pt(0, '#ffd8b0', 9, -0.5, 1.7, 8.3, 6); const u = bout(k, D); vue(V(L(-0.45, 0.35, u), 1.42, L(8.75, 8.35, u)), V(0, 1.27, 6.3), 40, 0.006);
+  },
+  // « They put her on the phone, » : la main monte le combiné de la table à l'oreille
+  telephone(k, D, t) {
+    const u = E(k, 0.30, 0.95); motelTel(k, t, u, { sad: 0.5, browUp: 0.4 }); J(inspecteur, V(1199.48, 0, 0.72), 1.45, t, { spineX: 0.22, lMain: M(V(1199.98, 0.98, 0.58), V(1, -0.2, -0.1), V(0, -1, 0), [0.1, 0.12, 0.16, 0.2], V(-0.3, -0.8, -0.6), 1 - E(k, 0.35, 0.8)) }, {}, V(1200.35, 1.1, 1.1)); const v = bout(k, D); vue(V(L(1199.95, 1200.10, v), L(1.45, 1.34, v), L(-0.62, -0.42, v)), V(1200.24, L(0.98, 1.06, v), 0.95), 46, 0.006, 1.5);
+  },
+  // « and record every word. »
+  enregistre(k, D, t) {
+    motelTel(k, t, 1, { sad: 0.6 }, 0.5 + 0.45 * abs(sin(t * 8)) * abs(sin(t * 3.1))); const u = E(bout(k, D)); const p = MG.G.position; vue(V(L(p.x + 0.30, p.x + 0.12, u), L(1.12, 1.02, u), L(p.z - 0.46, p.z - 0.52, u)), V(L(p.x, p.x - 0.04, u), L(0.86, 0.93, u), L(p.z, p.z + 0.12, u)), 44, 0.012, L(0.50, 0.52, u), L(0.10, -0.03, u));
+  },
+  // « Tyria says the police are coming for her. »
+  tyriadit(k, D, t) {
+    const [i, s, d] = plans(k, [0, 1.15]), sa = 0.02 * sin(t * 9); motelTel(k, t, 1, { sad: 0.95, browUp: 0.7, wide: 0.15 }, 0.4 + 0.4 * abs(sin(t * 7)), { headX: 0.05 + sa * 0.5, headZ: 0.04 }); if (i === 0) { const e = tyria.tete(); vue(V(L(1200.08, 1200.16, s / d), L(1.24, 1.27, s / d), L(0.30, 0.40, s / d)), e.clone().add(V(-0.01, -0.06, 0)), 40, 0.012); } else { J(inspecteur, V(1199.84, 0, 1.42), 1.75, t, { spineX: 0.30, headX: 0.05 }, { angry: 0.45 }, tyria.tete()); J(avocat, V(1200.88, 0, 1.46), -1.75, t, { spineX: 0.26 }, { angry: 0.3 }, tyria.tete()); vue(V(L(1200.22, 1200.30, s / d), L(1.5, 1.42, s / d), L(-1.0, -0.8, s / d)), V(1200.35, 1.16, 1.0), 48, 0.005, 2.0); }
+  },
+  // « And Aileen says: »
+  aileendit(k, D, t) { prisonTel(k, t, { sad: 0.5, browUp: 0.2 }); const u = E(bout(k, D)); vue(V(L(1400.95, 1400.48, u), L(1.50, 1.48, u), L(1.75, 1.35, u)), V(L(1399.78, 1399.70, u), L(1.30, 1.42, u), 0.42), 42, 0.007); },
+  // elle parle : « I'm not gonna let you go to jail. »
+  jail(k, D, t) { const v = t + T0; prisonTel(k, t, { sad: 0.55, browUp: 0.35, raw: levres(DIT.jail, v, { force: 1.0 }) }, { headX: 0.03 * sin(k * 4), headY: 0.05 * sin(k * 2.1) }); const e = orange.tete(), u = E(bout(k, D)); pt(1, '#ffd9b4', 0.9, 1400.6, 1.5, 1.0, 2.5); vue(V(L(1400.24, 1400.06, u), L(1.47, 1.46, u), L(1.02, 0.90, u)), e.clone().add(V(0.0, L(-0.05, -0.06, u), 0)), L(42, 38, u), 0.011); },
+  // « Then she confesses. »
+  avoue(k, D, t) {
+    salle(0.9); const pa = V(200, 0, -0.84), f = V(200.0, 0.7655, -0.36); AV.visible = true; AV.position.copy(f); AV.rotation.y = PI; const s = E(k, 0.15, 1.35), pp = f.clone().add(V(L(0.01, -0.085, s), 0.002, 0.104 * -1 + 0.004 * sin(k * 40))), pn = V(-0.30, 0.86, -0.42).normalize(); STY.visible = true; STY.position.copy(pp); STY.quaternion.setFromUnitVectors(UP, pn); const rm = M(pp.clone().add(V(-0.028, 0.045, -0.046)), V(0.42, -0.42, 0.8), V(0.75, -0.55, -0.25), [[0.62, 0.75, 0.35], [0.80, 0.95, 0.5], [1.0, 1.15, 0.7], [1.15, 1.25, 0.8]], V(-0.7, -0.6, -0.5)); rm.pouce = [0.62, 0.45];
+    const fais = () => J(orange, pa, 0, t, ASSIS(t, 0, pa, 0, { spineX: 0.30, headX: 0.12, rMain: rm, lMain: M(V(200.12, 0.785, -0.40), V(-0.5, -0.05, 0.85), V(0, -1, 0), [0.1, 0.12, 0.16, 0.2], V(0.9, -0.5, -0.3)) }), { sad: 0.9, closed: 0.12 }, LV(V(200.2, 1.0, 0.3), pp, 0.5)), os = n => orange.h.bones['Bip01_R_Finger' + n].getWorldPosition(V(0, 0, 0)); fais(); for (let n = 0; n < 2; n++) { rm.p.add(pp.clone().addScaledVector(pn, 0.036).sub(os('12').lerp(os('02'), 0.42))); fais(); }
+    const u = E(bout(k, D)); vue(V(L(200.34, 200.20, u), L(1.22, 1.10, u), L(0.38, 0.22, u)), V(200.0, L(1.0, 0.98, u), -0.52), 44, 0.008);
+  },
+  // « She says it was self-defence. »
+  proces(k, D, t) {
+    cour(); const pa = V(500, 0.35, 2.22), P = local(pa, PI), D2 = dl(PI), u = E(k, 0.2, 0.6); J(aileen, pa, PI, t, { headY: 0.14 * sin(k * 6.5), spineX: 0.06, rMain: M(P(L(-0.2, -0.02, u), L(1.0, 1.20, u), L(0.25, 0.155, u)), D2(0.85, 0.35, 0.1), D2(0.05, 0, -1), [0.12, 0.14, 0.18, 0.24], D2(-0.7, -0.9, 0.1)), lMain: M(V(499.8, 1.36, 1.8), V(0.1, -0.1, -1), V(0, -1, 0)) }, { sad: 0.7, browUp: 0.5 }, V(499.6, 1.8, -1)); J(avocat, V(501.35, 0, 0.3), -0.6, t, {}, {}, V(500, 1.8, 2.6)); J(flic1, V(498.6, 0, 3.9), PI - 0.2, t, {}, {}, V(500, 1.7, 2.6)); const v = E(bout(k, D)); vue(V(L(501.1, 500.45, v), L(2.0, 1.86, v), L(-0.35, 0.75, v)), V(500.02, L(1.62, 1.72, v), 2.2), 42, 0.006);
+  },
+  // « The jury says guilty. »
+  coupable(k, D, t) {
+    cour(); const T = 0.86, [i, s, d] = plans(k, [0, 0.96]);
+    if (i === 0) { const v = Math.pow(seg(k, T - 0.22, T), 2), l = E(k, 0.1, 0.55), a = L(0.12 + 0.85 * l, 0.0, v), r = k > T ? 0.05 * Math.exp(-(k - T) * 20) : 0; MA.visible = SOC.visible = true; const pv = V(500, 1.485 + r, -4.0 + 0.27); MA.position.set(500, pv.y + sin(a) * 0.27, pv.z - cos(a) * 0.27); MA.rotation.set(a, 0, 0); pt(3, '#ffdcae', 2.4, 500.6, 2.2, -3.2, 3); sp('#ffe8c8', 26, V(499.0, 3.4, -2.4), V(500, 1.4, -4), 0.4, 0.8, 6); vue(V(L(500.42, 500.34, k / d), L(1.66, 1.60, k / d), L(-3.35, -3.42, k / d)), V(500, 1.54, -3.96), 42, 0.008); if (k > T) secoue(t, 0.012 * (1 - seg(k, T, T + 0.15))); }
+    else { const pa = V(500, 0.35, 2.55); J(orange, pa, PI, t, { headX: 0.22 * E(s, 0.05, 0.5) }, { sad: 1, closed: E(s, 0.2, 0.32), browUp: 0.3 }, V(500, 1.7, -1)); J(flic1, V(499.35, 0.35, 3.0), PI, t, {}, {}, V(500, 1.8, 0)); J(flic2, V(500.68, 0.35, 3.05), PI, t, {}, {}, V(500, 1.8, 0)); vue(V(L(500.12, 500.05, s / d), 1.90, L(1.15, 1.32, s / d)), V(500.0, 1.80, 2.55), 42, 0.008); secoue(t, 0.012 * (1 - seg(s, 0, 0.25))); DESSUS = () => { flash(s, 0.1, 0.5); titre(s, [['GUILTY', 0.0, 210, 0, true]], 470); }; }
+  },
+  // « But they never knew Mallory » : le dossier caché
+  mallory(k, D, t) {
+    table(0.9); BU.mal.visible = true; const u = 1 - Math.pow(1 - seg(k, 0.0, 0.6), 3), o = E(k, 0.98, 1.4); BU.mal.position.set(L(0.42, 0, u), 0, L(-0.25, 0, u)); BU.mal.rotation.y = L(-0.9, -0.05, u); BU.mal.rabat.rotation.z = 2.95 * o; BU.casier.visible = true; const v = E(bout(k, D)); vue(V(L(799.78, 800.0, v), L(0.62, 0.52, v), L(0.42, 0.17, v)), V(800, 0, L(0.02, -0.005, v)), 42, 0.006, null, L(0.12, -0.02, v));
+  },
+  // « had been locked up for attacking a woman. » : Mallory jeune, en cellule
+  cellule(k, D, t) {
+    prison(); grade({ e: 0.98, s: 0.32, o: [0.98, 1, 1.02], l: [1.04, 1.0, 0.92], v: 0.72, h: 0.35, n: 0.5, g: 0.06 }); const c = seg(k, 0, 0.34); CE.porte.rotation.y = -1.25 * (1 - c * c); CE.verrou.position.x = 0.9 + 0.1 * E(k, 0.4, 0.5); J(jeune, V(600.055, 0, -0.36), 0, t, { headX: 0.08 }, { angry: 0.45, sad: 0.2 }, V(600.1, 1.55, 3)); pt(3, '#fff2e0', 1.5, 600.25, 1.75, 0.65, 2); const u = E(bout(k, D)); vue(V(L(600.16, 600.02, u), L(1.5, 1.6, u), L(2.1, 1.12, u)), V(600, 1.57, 0), 40, 0.007); if (k > 0.34) secoue(t, 0.018 * (1 - seg(k, 0.34, 0.65))); DESSUS = () => titre(k, [['1957', 0.02, 150, 0, true]], 400);
+  },
+  // « In 2002, she's » : le couloir
+  couloir(k, D, t) {
+    prison(); const u = seg(k, -0.3, 1.5), x = L(-2.2, -0.6, u), pa = V(600 + x, 0, 2.7), m = { mo: MARCHE(u * 1.6 + 0.2), ...BRAS(u * 1.6 + 0.2) }, P = local(pa, PI / 2), D2 = dl(PI / 2), h = s => M(P(s * 0.05, 0.98, 0.24), D2(-s * 0.5, -0.1, 0.85), D2(-s * 0.5, -0.8, 0), [0.4, 0.45, 0.5, 0.55], D2(s * 0.9, -0.6, -0.3)); J(orange, pa, PI / 2, t, { ...m, lMain: h(1), rMain: h(-1) }, { sad: 0.3 }, V(604, 1.5, 2.8)); for (const [f, s] of [[flic1, 1], [flic2, -1]]) J(f, V(600 + x - 0.40, 0, 2.7 - s * 0.52), PI / 2, t, m, {}, V(604, 1.6, 2.7)); pt(0, '#e6f4f2', 6, 600.6, 2.5, 2.7, 7); sp('#f0fbff', 22, V(601.6, 2.75, 2.5), V(599.3, 1.1, 2.7), 0.6, 0.7, 8); const v = bout(k, D); vue(V(600 + x + L(2.4, 2.0, v), L(1.05, 1.2, v), L(3.1, 2.95, v)), V(600 + x, 1.25, 2.7), 46, 0.006); DESSUS = () => titre(k, [['2002', 0.05, 190, 0, true]], 450);
+  },
+  // « executed. » : la porte se ferme, la lumière s'éteint (rien d'autre)
+  executee(k, D, t) {
+    prison(); const c = E(k, 0, 0.26); CE.porte.rotation.y = -1.25 * (1 - c); CE.verrou.position.x = 0.9 + 0.1 * E(k, 0.28, 0.36); const on = k < 0.52 ? 1 : k < 0.60 ? 0.15 : k < 0.68 ? 0.7 : 0.0; for (const i of [0, 1, 2]) PT[i].intensity *= on; spot.intensity *= on; CE.neon.emissiveIntensity = 3 * on; if (!on) { he('#4a5a86', '#0a0c12', 0.16); scene.environmentIntensity = 0.05; pt(2, '#8fb0ff', 1.4, 600, 2.1, -2.6, 5); } else he('#cdd9d6', '#3a3f3c', 0.36 * on + 0.03); const u = E(bout(k, D)); vue(V(600.0, L(1.45, 1.5, u), L(2.5, 2.05, u)), V(600, 1.35, 0), 44, 0.004); if (k > 0.26) secoue(t, 0.016 * (1 - seg(k, 0.26, 0.5))); DESSUS = () => noir(0.55 * E(k, 0.85, D));
+  },
+  // « She confessed to protect »
+  protege(k, D, t) { prisonTel(k, t, { sad: 0.7, browUp: 0.45, closed: 0.9 * E(k, 0.7, 0.9) * (1 - E(k, 1.25, 1.45)) }, { headX: 0.10 }); PT[1].intensity = 0.5; spot.intensity = 13; const u = E(bout(k, D)); vue(V(L(1399.10, 1399.35, u), L(1.46, 1.44, u), L(1.62, 1.45, u)), V(1399.72, 1.36, 0.42), 40, 0.008); },
+  // « the one person helping the police. » : on recule, les enquêteurs sont là
+  fin(k, D, t) {
+    motelTel(k, t, 1, { sad: 0.75, browUp: 0.3 }, 0.5 + 0.4 * abs(sin(t * 8))); const e = tyria.tete(); J(inspecteur, V(1199.84, 0, 1.44), 1.75, t, { spineX: 0.26 }, { smile: 0.3 * E(k, 0.9, 1.4), squint: 0.3 }, k > 1.0 ? V(1200.0, 1.4, -2) : e); J(avocat, V(1200.88, 0, 1.48), -1.75, t, { spineX: 0.2 }, {}, k > 1.0 ? MG.G.position : e); const u = E(k, 0.25, 1.35); vue(V(L(1200.16, 1200.32, u), L(1.24, 1.50, u), L(0.38, -1.12, u)), V(L(e.x, 1200.36, u), L(e.y - 0.05, 1.14, u), 1.0), L(38, 50, u), L(0.012, 0.004, u), L(0.62, 2.1, u));
+  },
+};
+// ---------- morceaux communs ----------
+function epave(k) { grise.visible = true; grise.position.set(1.68, -0.12, 7.18); grise.rotation.set(0, -0.87, -0.03); grise.userData.ouvrir(0.35); fumee(V(2.9, 0.7, 8.6), k, { cont: 1, r: 0.8, h: 2.4, t: 1.3, vie: 2.4, op: 0.36, c: '#8a8782' }); }
+function poudre() { base('po', 'int', 0.3); he('#c9d6ea', '#3a2c28', 0.8); sp('#fff0d8', 9, V(899.55, 0.45, 0.75), V(900, 0.05, 0), 0.4, 0.8, 3); pt(0, '#a9c4ff', 0.9, 900.5, -0.1, 0.5, 2); grade({ e: 1.0, s: 0.94, o: [0.94, 0.98, 1.1], l: [1.03, 1, 0.95], v: 0.7, h: 0.35, n: 0.48 }); PO.emp.material.emissiveIntensity = 0.25; }
+function motelTel(k, t, u, f, niv = 0.3, p = {}) { chambre(); const ps = V(1200.35, 0, 1.16), T = MO.table; MG.G.visible = true; MG.G.position.set(T.x + 0.22, T.y + 0.002, T.z - 0.06); MG.G.rotation.y = PI - 0.10; MG.maj(t, 1, niv); const [P0, Q0, S] = poserTel(TL, V(T.x - 0.18, T.y + 0.001, T.z + 0.05), -PI / 2 + 0.12); CH.visible = true; decroche(TL, tyria, ps, PI, t, 1, u, P0, Q0, ASSIS(t, 0, ps, PI, { spineX: 0.12, ...p }), f, null, { fil: S, ch: 0.10 }); }
+function prisonTel(k, t, f, p = {}) { taule(); const ps = V(1399.62, 0, 0.44), ry = 0.62, P = local(ps, ry), D2 = dl(ry); decroche(TP, orange, ps, ry, t, 1, 1, null, null, { spineX: 0.06, headX: 0.06, rMain: M(P(0.10, 1.05, 0.17), D2(0.95, 0.05, 0.15), D2(0, 0.1, -1), [0.4, 0.45, 0.5, 0.55], D2(-0.6, -1, 0.1)), ...p }, f, null, { fil: PA.sortie, ch: 0.30, tours: 0, ec: -0.018 }); }
+
+// ---------- photos des sept : silhouettes à contre-jour (aucun visage inventé) ----------
+let TB = null; { const R = [mallory, hommeA, hommeB, avocat, hommeC, inspecteur, jeune], rt = new THREE.WebGLRenderTarget(512, 582, { samples: 4 }), T = []; for (const a of ACT) a.visible = false; for (const v of VO) v.visible = false; for (const k in LIEUX) LIEUX[k].visible = false; HB.G.visible = false; const ob = scene.children.filter(o => o.isMesh || o.isSprite || o.isGroup).filter(o => !ACT.some(a => a.root === o)), av = ob.map(o => o.visible); ob.forEach(o => o.visible = false); const c = new THREE.PerspectiveCamera(24, 512 / 582, 0.1, 30);
+  R.forEach((a, i) => { scene.background = new THREE.Color(['#9a8f7e', '#7f8b90', '#988a78', '#84887a', '#8d8390', '#7b8a86', '#948c84'][i]); scene.environment = CIEL.int.env; scene.environmentIntensity = 0.05; he('#8a8f98', '#30302e', 0.10); so('#fff', 0, V(0, 1, 0), V(0, 0, 0)); sp('#fff2dc', 26, V(1.1, 2.4, -1.1), V(0, 1.6, 0), 0.7, 0.8, 6); J(a, V(0, 0, 0), 0, 1 + i, {}, {}, null); const e = a.tete(); c.position.set(0, e.y - 0.05, 1.5); c.lookAt(0, e.y - 0.07, 0); renderer.setRenderTarget(rt); renderer.render(scene, c); const d = new Uint8Array(512 * 582 * 4); renderer.readRenderTargetPixels(rt, 0, 0, 512, 582, d); a.visible = false; T.push(toile(512, 582, (g, w, h) => { const id = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const s = ((h - 1 - y) * w + x) * 4, j = (y * w + x) * 4, l = 255 * Math.pow((d[s] * 0.3 + d[s + 1] * 0.59 + d[s + 2] * 0.11) / 255, 1 / 2.2) + (Math.random() - 0.5) * 16; id.data[j] = l * 1.03; id.data[j + 1] = l * 0.97; id.data[j + 2] = l * 0.86; id.data[j + 3] = 255; } g.putImageData(id, 0, 0); })); }); ob.forEach((o, i) => o.visible = av[i]); renderer.setRenderTarget(null); TB = tableau(scene, T); TB.G.visible = false; }
+
+const PLANS = await (await fetch('wuornos_plans.json')).json(); window.scenes = () => { let d = 0; return PLANS.map(([n, x]) => { const r = [n, +d.toFixed(3), x]; d += x; return r; }); };
+const BX = [V(-0.95, -0.15, -1.0), V(0.95, 2.15, 1.0)], MOB = [...ACT.map(a => [a.root, ...BX]), ...VO.map(v => [v, V(-2.6, -0.1, -1.2), V(2.6, 1.8, 1.2)]), [HB.G, V(-1.6, 0, -0.95), V(1.4, 1.5, 0.95)], [TL.combine, V(-0.05, -0.12, -0.09), V(0.05, 0.12, 0.05)], [MA, V(-0.05, -0.08, -0.08), V(0.05, 0.08, 0.3)], [PO.pinceau, V(-0.03, -0.03, -0.03), V(0.03, 0.2, 0.03)], [BU.timbre, V(-0.12, -0.01, -0.06), V(0.12, 0.14, 0.06)]];
+const cache = () => { HB.portes[0].rotation.y = 0; for (const a of ACT) { a.visible = false; a.root.scale.setScalar(1); } for (const v of VO) { v.visible = false; v.rotation.set(0, 0, 0); v.userData.ouvrir(0); phares(v, 0, 0, false); } for (const o of [HB.G, MG.G, TL.socle, TL.combine, TL.fil, TP.combine, TP.fil, STY, AV, CH, MA, SOC, BO.torche, PO.pinceau, PO.emp, PO.poudre, BU.preuves, BU.mal, BU.timbre, BU.aveu, RO.cloture, IN.papier]) o.visible = false; for (const s of FU) s.visible = false; HB.portes[0].visible = true; MO.porte.rotation.y = 0; CE.porte.rotation.y = 0; CE.verrou.position.x = 0.9; if (TB) { TB.ph.forEach(g => { g.visible = true; g.position.z = 0.012; g.rotation.x = 0; }); TB.fils.forEach(f => f.visible = true); } };
+function etape(nom, k, D, t) { cache(); PT.forEach(p => p.intensity = 0); spot.intensity = 0; DESSUS = null; secousse = 1; etat.D = D; const f = pFin.uniforms; f.cctv.value = 0; f.ouv.value = 0; f.cmax.value = 0.016; SCENES[nom](k, D, t); if (secousse) { camera.rotation.z += 0.005 * sin(t * 2.7); camera.rotation.x += 0.0018 * sin(t * 5.1) + 0.0008 * sin(t * 11.3); camera.rotation.y += 0.0018 * sin(t * 4.3 + 1); } camera.updateProjectionMatrix(); camera.updateMatrixWorld(); scene.updateMatrixWorld(true); }
+const vis = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }, DT = 0.45 / 30;
+window.frame = function (t) {
+  let d0 = 0, nom = null, k = 0, D = 1; for (const [n, d] of PLANS) { if (t < d0 + d - 1e-4) { nom = n; k = t - d0; D = d; break; } d0 += d; } if (!nom) { const [n, d] = PLANS[PLANS.length - 1]; nom = n; D = d; k = d - 0.001; } k = Math.max(0, k);
+  etape(nom, k - DT, D, t - DT); const pv = MOB.map(m => m[0].matrixWorld.clone()), vi = MOB.map(m => vis(m[0])), vp = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), q0 = camera.position.clone(); etape(nom, k, D, t); flou.vp.copy(vp); flou.objets = MOB.map((m, j) => ({ o: m[0], inv: m[0].matrixWorld.clone().invert(), prev: pv[j], min: m[1], max: m[2] })).filter((m, j) => vi[j] && vis(m.o)); flou.on = q0.distanceTo(camera.position) < 0.7; flou.force = 1; image(t);
+  cx.drawImage(renderer.domElement, 0, 0); if (DESSUS) DESSUS(); return cv.toDataURL('image/jpeg', 0.95).split(',')[1];
+};
+window.pret = true;
+</script></body></html>

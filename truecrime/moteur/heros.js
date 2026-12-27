@@ -9,7 +9,7 @@ export function colMontant(h, col) {
     for (let i = 0; i <= S; i++) { const t = o + (2 * PI - 2 * o) * i / S, av = Math.cos(t); for (let j = 0; j <= R; j++) { const w = j / R * 2, ext = w <= 1, y = ext ? w : 2 - w, hh = 0.062 - 0.012 * av, rr = (0.088 - 0.019 * y + (ext ? 0.0045 : -0.0035) + 0.006 * Math.max(0, av) * y); P.push(nk.x + Math.sin(t) * rr * 1.06, nk.y - 0.020 + y * hh - 0.026 * Math.max(0, av), nk.z + 0.012 + Math.cos(t) * rr * 1.02); const c = ext ? (y > 0.82 ? jj : jn) : jn; C.push(c.r, c.g, c.b); if (i < S && j < R) { const q = i * (R + 1) + j; I.push(q, q + R + 1, q + 1, q + 1, q + R + 1, q + R + 2); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; accrocher(h, m, 'Bip01_Spine2');
 }
-export async function heros({ dense = 1, peindre = null, col = null } = {}) {
+export async function heros({ dense = 1, peindre = null, col = null, barbe: kBarbe = 1 } = {}) {
   const h = await RealHuman.create('./jeu2/models/dad.glb', { heightM: 1.8, seed: 3 });
   // implantation dessinée à la main dans l'espace de la texture (a = distance à l'axe du visage, v = hauteur)
   const PTS = [[0.60, 0.292], [0.655, 0.292], [0.668, 0.205], [0.70, 0.19], [0.75, 0.168], [0.79, 0.152], [0.815, 0.135], [0.829, 0.105], [0.837, 0.06], [0.841, 0]];
@@ -32,7 +32,7 @@ export async function heros({ dense = 1, peindre = null, col = null } = {}) {
     if (u < 0.36 && v < 0.2) { if (u > 0.2) { const l = lum(r, g, b), e = Math.hypot(u - 0.2625, v - 0.0675); if (e < 0.0205 && l > 40 && l < 190) return [l * 0.66, l * 0.95, l * 0.78]; } return; }
     if (v < 0.24) return; const c = chev(u, v), a = Math.abs(u - 0.5); let p = [Math.min(255, r * 1.02), g * 0.965, b * 0.95];
     const joue = Math.max(0, 1 - Math.hypot((a - 0.1) / 0.06, (v - 0.655) / 0.05)); p = mix(p, [214, 122, 104], joue * 0.28);
-    const barbe = ss(0.49, 0.53, v) * (1 - ss(0.6, 0.66, v)) * (1 - ss(0.16, 0.22, a)); if (!(a < 0.05 && Math.abs(v - 0.592) < 0.016)) p = mix(p, [176, 104, 66], barbe * 0.3 * (0.5 + fbm(u * 500, v * 500)));
+    const barbe = ss(0.49, 0.53, v) * (1 - ss(0.6, 0.66, v)) * (1 - ss(0.16, 0.22, a)); if (!(a < 0.05 && Math.abs(v - 0.592) < 0.016)) p = mix(p, [176, 104, 66], kBarbe * barbe * 0.3 * (0.5 + fbm(u * 500, v * 500)));
     if (c <= 0) return p; const n = 0.5 + 1.7 * (fbm(u * 760, v * 760) - 0.5), n2 = fbm(u * 14, v * 14); const cr = mix([206, 146, 112], [168, 78, 34], 0.52 + 0.55 * (n - 0.4) + 0.18 * (n2 - 0.5)); return mix(p, cr, c);
   }, (g, S) => { for (const [u, v, r, k] of TR) { if (Math.hypot((Math.abs(u - 0.5) - 0.068) / 0.034, (v - 0.715) / 0.018) < 1 || (Math.abs(u - 0.5) < 0.05 && Math.abs(v - 0.592) < 0.018)) continue; const q = g.createRadialGradient(u * S, v * S, 0, u * S, v * S, r * S * 1.5); q.addColorStop(0, `rgba(158,84,46,${k})`); q.addColorStop(0.6, `rgba(166,92,54,${k * 0.7})`); q.addColorStop(1, 'rgba(170,96,58,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(u * S, v * S, r * S * 1.5, r * S * 1.2, u * 40, 0, 7); g.fill(); } });
   // blouson : cuir noir, empiècements jaunes, liserés blancs

@@ -11,13 +11,14 @@ export const LV = (a, b, t) => a.clone().lerp(b, t);
 // ======================================================================
 export const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H, false);
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const NP = { value: 0.03 };
 export const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, W / H, 0.03, 400);
 export const RT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); RT.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType);
 export const petite = (d) => new THREE.WebGLRenderTarget(W / d, H / d, { type: THREE.HalfFloatType, depthBuffer: false }), AO1 = petite(2), AO2 = petite(2), B1 = petite(6), B2 = petite(6);
 export const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), sq = new THREE.Scene(), cq = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false; sq.add(quad);
 export const vs = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 export const commun = 'varying vec2 u; uniform sampler2D tC, tD, tA, tB; uniform float np, fp, asp, thf; float zv(vec2 p){ float d = texture2D(tD, p).x; return np * fp / (fp - d * (fp - np)); } float ha(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }';
-export const passe = (f, un = {}) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: commun + f, uniforms: Object.assign({ tC: { value: null }, tD: { value: RT.depthTexture }, tA: { value: null }, tB: { value: null }, np: { value: 0.03 }, fp: { value: 400 }, asp: { value: W / H }, thf: { value: 0.3 } }, un), depthTest: false, depthWrite: false });
+export const passe = (f, un = {}) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: commun + f, uniforms: Object.assign({ tC: { value: null }, tD: { value: RT.depthTexture }, tA: { value: null }, tB: { value: null }, np: NP, fp: { value: 400 }, asp: { value: W / H }, thf: { value: 0.3 } }, un), depthTest: false, depthWrite: false });
 export const pAO = passe(`uniform float ray; vec3 pos(vec2 p){ float z = zv(p); return vec3((p * 2. - 1.) * vec2(thf * asp, thf) * z, -z); }
 void main(){ vec3 P = pos(u); if (-P.z > 60.) { gl_FragColor = vec4(1.); return; } vec2 e = vec2(1.5 / 540., 1.5 / 960.); vec3 a = pos(u + vec2(e.x, 0.)) - P, a2 = P - pos(u - vec2(e.x, 0.)), b = pos(u + vec2(0., e.y)) - P, b2 = P - pos(u - vec2(0., e.y)); vec3 N = normalize(cross(abs(a.z) < abs(a2.z) ? a : a2, abs(b.z) < abs(b2.z) ? b : b2));
  float R = ray * (1. + -P.z * .05), o = 0., r0 = ha(gl_FragCoord.xy) * 6.283; float px = min(R / (-P.z * thf * 2.), .12); for (int i = 0; i < 12; i++) { float k = (float(i) + .6) / 12., t = r0 + float(i) * 2.4; vec2 q = u + vec2(cos(t) / asp, sin(t)) * px * k; vec3 v = pos(q) - P; float d = length(v); o += max(0., dot(v / (d + 1e-4), N) - .12) * smoothstep(R * 1.8, R * .3, d); } gl_FragColor = vec4(vec3(clamp(1. - o / 12. * 1.9, 0., 1.)), 1.); }`, { ray: { value: 0.35 } });
@@ -46,7 +47,7 @@ function flouter() {
   tirer(pVel, RTv); pFlou.uniforms.tA.value = RTv.texture; pFlou.uniforms.tC.value = RT.texture; pFlou.uniforms.force.value = flou.force; tirer(pFlou, RTm); return RTm.texture;
 }
 export function tirer(m, cible) { quad.material = m; renderer.setRenderTarget(cible); renderer.render(sq, cq); }
-export function image(t) {
+export function image(t) { NP.value = camera.near;
   const th = Math.tan(camera.fov * PI / 360); for (const p of [pAO, pFl, pBr, pFin, pVel, pFlou]) { p.uniforms.thf.value = th; }
   renderer.setRenderTarget(RT); renderer.render(scene, camera); const coul = flou.on ? flouter() : RT.texture;
   tirer(pAO, AO1); pFl.uniforms.tA.value = AO1.texture; pFl.uniforms.dir.value.set(1 / 540, 0); tirer(pFl, AO2); pFl.uniforms.tA.value = AO2.texture; pFl.uniforms.dir.value.set(0, 1 / 960); tirer(pFl, AO1);

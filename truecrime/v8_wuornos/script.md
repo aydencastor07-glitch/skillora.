@@ -11,13 +11,13 @@ Les portraits de l'original semblent retouchés ou générés par IA : ne pas le
 
 See this woman? She says the police let her keep killing.
 That was never proven.
-But what they did to make her confess? That part's true.
+But what they did to make her confess? That's true.
 
 Her name's Aileen Wuornos. Florida, 1989.
-Richard Mallory gives her a lift. Days later, he's found in the woods, shot.
-Then another man. And another. Seven in a year.
+Richard Mallory gives her a lift. He's found in the woods, shot.
+Then another. And another. Seven in a year.
 
-Then, a crash. Two women walk away from the car. Its owner is missing.
+Then, a crash. Two women walk away. The car's owner is missing.
 And on the door handle? Aileen's palm print.
 
 Police arrest her. But they want a confession.
@@ -29,8 +29,7 @@ And Aileen says: "I'm not gonna let you go to jail."
 Then she confesses.
 
 She says it was self-defence. The jury says guilty.
-Months later, a reporter finds out Mallory had been locked up for attacking a woman.
-The jury never knew.
+But they never knew Mallory had been locked up for attacking a woman.
 
 In 2002, she's executed.
 She confessed to protect the one person helping the police.

@@ -1,0 +1,3 @@
+// rend les emojis (Twemoji, SVG) en PNG 256 px : node emoji.js dossier_svg dossier_png code1 code2 ...
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [,,S,D,...C]=process.argv;fs.mkdirSync(D,{recursive:true});const b=await chromium.launch(),p=await b.newPage({viewport:{width:256,height:256}});
+for(const c of C){const s=fs.readFileSync(`${S}/${c}.svg`,'utf8');await p.setContent(`<style>*{margin:0}svg{width:256px;height:256px;display:block}</style>${s}`);await p.screenshot({path:`${D}/${c}.png`,omitBackground:true})}await b.close()})()

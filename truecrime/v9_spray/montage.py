@@ -15,8 +15,8 @@ T3 = P3D[0][1]; TR = REP['fin_crochet']
 def etiquettes():
     """question du crochet et mention « voix générée par IA » (images transparentes)"""
     F = lambda n, s: ImageFont.truetype('/usr/share/fonts/opentype/inter/' + n + '.otf', s)
-    im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); f = F('InterDisplay-Black', 92); t = 'WHAT DID HE SPRAY?'; w = d.textlength(t, font=f)
-    c = Image.new('RGBA', (int(w) + 64, 136), (226, 27, 36, 255)); ImageDraw.Draw(c).text((32, 68), t, font=f, fill='white', anchor='lm'); c = c.rotate(2, expand=True, resample=Image.BICUBIC); im.alpha_composite(c, ((W - c.width) // 2, 1075 - c.height // 2)); im.save(P('tmp', 'question.png'))
+    im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); f = F('InterDisplay-Black', 74); t = 'WHAT DID HE SPRAY?'; w = d.textlength(t, font=f)
+    c = Image.new('RGBA', (int(w) + 56, 112), (226, 27, 36, 255)); ImageDraw.Draw(c).text((28, 56), t, font=f, fill='white', anchor='lm'); c = c.rotate(2, expand=True, resample=Image.BICUBIC); im.alpha_composite(c, ((W - c.width) // 2, 1075 - c.height // 2)); im.save(P('tmp', 'question.png'))
     im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im); f = F('Inter-Bold', 34); t = 'AI-GENERATED VOICE'; w = d.textlength(t, font=f)
     d.rounded_rectangle((W / 2 - w / 2 - 24, 1402, W / 2 + w / 2 + 24, 1462), 14, fill=(0, 0, 0, 165)); d.text((W / 2, 1432), t, font=f, fill='white', anchor='mm'); im.save(P('tmp', 'ia.png'))
 

@@ -65,3 +65,7 @@ histozy/**/tmp/
 truecrime/v8_wuornos/src/
 truecrime/v8_wuornos/tmp/
 truecrime/v8_wuornos/*.mp4
+
+truecrime/v9_spray/src/
+truecrime/v9_spray/tmp/
+truecrime/v9_spray/*.mp4

@@ -15,7 +15,7 @@ c.bulle(c.T(573.9),c.T(573.9)+2.6,B('CHEF #1: lobster + caviar :1f99e:',56,ROUGE
 c.bulle(c.T(556.5),c.T(556.5)+1.65,B('CHEF #2: crickets :1f997: from her GARDEN',56,BLEU,BLANC),540,330,.02)
 pl=c.T(614.97); c.bulle(pl,c.T(616.04),B('CRICKETS :1f997:',52,BLEU,BLANC),270,560,0); c.bulle(pl,c.T(616.04),B('LOBSTER :1f99e:',52,ROUGE,BLANC),270,1590,0)
 c.bulle(c.T(620.1),c.T(620.1)+1.7,B('sniffed it… and LEFT :1f480:',54),540,330)
-c.bulle(c.T(629.1),c.T(629.1)+2.0,B('LOCKED IN :1f440:',70,JAUNE),540,330,-.04)
+c.bulle(c.T(629.1),c.T(630.7),B('LOCKED IN :1f440:',70,JAUNE),540,330,-.04)
 c.bulle(c.T(640.25),c.T(641.44),B('untouched :1f62d:',60),540,1260 if False else 560)
 c.bulle(c.T(658.8),c.T(658.8)+2.6,B('he washes his food BETTER than my roommate :1f602:',52),540,1130)
 c.bulle(3.08,3.66,B('camera = STOLEN :1f480:',66),540,860,-.03)

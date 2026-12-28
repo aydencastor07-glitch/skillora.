@@ -27,8 +27,8 @@ Les secours arrivent. Et ce n'était pas de l'acide.
 C'était un spray comme celui de la police. Le même genre d'arme, retourné contre elles.
 
 Hollie a retrouvé la vue. Elle a repris le travail.
-Et lui ? Il a tout avoué. Deux ans de prison.
-Deux ans, pour une seconde. C'est trop, ou pas assez ?
+Et lui ? Il a plaidé coupable. Deux ans de prison.
+Deux ans, pour quelques secondes. C'est trop, ou pas assez ?
 
 ## Faits (extraits de recherche du 28 déc. 2026 : police du Bedfordshire, BBC, ITV, LBC ; pages complètes bloquées par le réseau)
 - 17 mai 2026, Luton. Ionut Spanache, 31 ans. PC Hollie et PC Molly, appel pour agression domestique. Il ouvre et pulvérise, elles s'enfuient de la propriété.

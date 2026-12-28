@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { V, scene, camera, image, renderer, so, he, sp, pt, grade, J, pFin } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js';
+import { RealHuman, Acteur } from './moody_acteurs.js'; import { troupe } from './spray_acteurs.js';
+textures(); await photos(renderer); await RealHuman.loadClips(['idle'], './jeu2/mocap/');
+const Q = (new URLSearchParams(location.search).get('q') || 'hollie,molly').split(','); const A = Object.values(await troupe(scene, Q));
+scene.background = new THREE.Color('#5b6670'); scene.environment = PH.env; scene.environmentIntensity = 0.7;
+window.frame = t => { const i = Math.floor(t), v = Math.round((t % 1) * 10), a = A[i % A.length], w = v === 4 || v === 5; A.forEach(x => x.visible = false); if (a.peau) { a.peau.uMou.value = a.peau.uRouge.value = w ? 1 : 0; }
+  J(a, V(0, 0, 0), [0.35, -0.9, 2.6, 0.25, 0.2, -0.3, 1.57][v] ?? 0.3, 1.5, {}, w ? { sad: 1, open: v === 5 ? 0.9 : 0.4, closed: v === 5 ? 1 : 0.2 } : {}); const e = a.tete(), D = [0.62, 0.62, 0.62, 1.55, 0.36, 0.62, 0.62][v] ?? 3.4, y = v === 3 ? e.y - 0.28 : v > 6 ? 0.9 : e.y - 0.01;
+  camera.position.set(e.x, y + 0.02, e.z + D); camera.lookAt(e.x, y, e.z); camera.fov = 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); pFin.uniforms.ouv.value = 0; so('#fff0dc', 3.4, V(0.9, 0.7, 0.5), V(0, 1.2, 0), 1.6); he('#cfdcea', '#6b6258', 0.35); grade({ e: 1 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; };
+/*DEBUGCOL*/ { const a = A[0]; a.visible = true; J(a, V(0,0,0), 0, 1.5); a.root.updateMatrixWorld(true); const e = a.tete(); const r = new THREE.Raycaster(); for (const dx of [-0.09,-0.08,0.08,0.09,0.1]) for (const dy of [-0.15,-0.17,-0.19]) { r.set(V(e.x+dx, e.y+dy, e.z+1), V(0,0,-1)); const x = r.intersectObject(a.root, true)[0]; if (x) { const m = Array.isArray(x.object.material) ? x.object.material[0] : x.object.material; console.log('RAY', 'nk', a.t.bones.Bip01_Neck.getWorldPosition(V(0,0,0)).sub(e).toArray().map(v=>v.toFixed(3)).join(), dx, dy, m.name, m.color.getHexString(), x.uv && x.uv.x.toFixed(3), x.uv && x.uv.y.toFixed(3), x.object.uuid.slice(0,4), x.object.geometry.index.count); } } }
+window.pret = true;
+</script></body></html>

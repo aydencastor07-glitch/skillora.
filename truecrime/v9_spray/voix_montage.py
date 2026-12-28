@@ -73,6 +73,6 @@ for k in range(len(mots) - 1): mots[k][2] = min(mots[k][2], mots[k + 1][1])
 v.astype(np.float32).tofile('tmp/v.f32'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'tmp/v.f32', 'audio/voix.wav'], check=True)
 R = {'crochet': seg, 'fin_crochet': round(nc / SR, 3), 'narration': round(DEB, 3), 'fin': round(len(v) / SR, 3)}; L = {}
 for nom, (p, sig, M) in lev.items():
-    R[nom] = [round(p, 3), round(p + len(sig) / SR, 3)]; he = SR // 60; env = [float(np.sqrt(np.mean(sig[k:k + he] ** 2))) for k in range(0, len(sig) - he, he)]; m = max(env); L[nom] = {'mots': [[w, round(a, 3), round(b, 3)] for w, a, b in M], 'env': [round(min(1.15, q / m * 1.15), 3) for q in env], 't0': round(p, 3)}
+    R[nom] = [round(p, 3), round(p + len(sig) / SR, 3)]; he = SR // 60; env = [float(np.sqrt(np.mean(sig[k:k + he] ** 2))) for k in range(0, len(sig) - he, he)]; m = max(env); L[nom] = {'mots': [[w, round(p + a, 3), round(p + b, 3)] for w, a, b in M], 'env': [round(min(1.15, q / m * 1.15), 3) for q in env], 't0': round(p, 3)}
 json.dump(mots, open('audio/mots.json', 'w'), indent=0); json.dump(R, open('audio/reperes.json', 'w')); json.dump(L, open('../moteur/spray_levres.json', 'w'))
 print(json.dumps(R)); print(' '.join('%s@%.2f' % (w, a) for w, a, b in mots))

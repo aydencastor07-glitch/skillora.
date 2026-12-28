@@ -76,6 +76,7 @@
 
 - Extrait réel du hook : retirer les pauses / images figées ajoutées par la vidéo d'origine, l'action s'enchaîne sans arrêt. Voix off avec des mots bruts, forts (mais vrais).
 - Après le hook, entrer BRUT dans l'histoire : « Lui, c'est [prénom] », puis direct ce qui s'est passé et pourquoi. Pas d'âge, de ville, de « ce jour-là la police reçoit un appel ». Phrases très courtes, mots de tous les jours, compris par tout le monde. Pas de détail sorti de nulle part.
+- Personnages « criminals » : réalisme au moins au niveau Histozy (vraie peau, vrais cheveux, uniformes détaillés) ; chaque plan doit capter l'attention (caméra qui bouge, gros plans, vision du personnage, objets, mots-clés animés) et avoir une belle image.
 - Cri / pleurs : voix ElevenLabs v4 pleine d'émotion, son de caméra (pas propre comme une voix off). Si la phrase n'est pas un vrai enregistrement, écrire « AI-GENERATED VOICE » à l'écran pendant la phrase (accord de l'utilisateur).
 
 ## Compte Histozy (UK, dossier `histozy/`)

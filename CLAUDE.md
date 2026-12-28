@@ -72,6 +72,7 @@
 - Hook = vraie vidéo + vraies voix en MIROIR. Quand elles finissent de parler : couper le son, repasser une partie de la même vidéo avec un indicateur (cercle rouge, flèche, zoom) pendant que la voix off dit « Tu vois cette… ? », puis les animations 3D et la présentation des personnes (« This is him… And her? »).
 - Durée : 1:00 à 1:04 maximum.
 - Retour après publication de la v7 (Boone) : il manquait le niveau d'animation et de personnages du compte Histozy. Si la vidéo ne marche pas, passer les prochaines « criminals » au niveau Histozy (personnages, gestes, décors, bouches).
+- Retour du 28 déc. (compte criminals) : dernière vidéo ≈ 4 000 vues, des commentaires et des sauvegardes → garder un sujet qui divise (coupable ou non ?, la police a-t-elle eu raison ?). La vidéo à refaire est choisie par l'utilisateur.
 
 ## Compte Histozy (UK, dossier `histozy/`)
 - Vidéo 1 « Le cœur » validée (« franchement, c'était du lourd ») → GARDER CE NIVEAU d'animation, ce style et cette méthode pour toutes les prochaines (`histozy/v1_coeur/`, `truecrime/moteur/coeur.html`).
@@ -81,6 +82,7 @@
 - Les répliques des personnages sont dites par LE PERSONNAGE (sa propre voix, bouche synchronisée mot par mot : `truecrime/moteur/levres.js` + `histozy/v1_coeur/voix_montage.py`) ; quand le narrateur parle, les bouches restent calmes.
 - À moto : casque intégral à visière noire (visage caché). Il l'enlève à l'écran quand il descend, et ne le porte plus à pied.
 - Réalisme des décors et objets poussé au maximum (ciel, sols, arbres = vraies photos CC0 dans `truecrime/moteur/img/hz/`), animation très soignée.
+- Retour du 28 déc. : dernière histoire = plus de 13 000 vues en moins de 24 h → le STYLE marche, le garder. Mais presque aucun commentaire car l'histoire n'était pas assez claire. → Prochaines histoires : on comprend qui fait quoi et POURQUOI dès la 1re écoute (la fin explique la raison), peu de personnages, et un choix ou un doute qui pousse à commenter.
 
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

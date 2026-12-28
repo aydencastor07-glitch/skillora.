@@ -36,17 +36,17 @@ def sfx():
     w = lambda n, v=.3: (S1, 'whoosh', D[n] - .1, v, .55, 0); r = TR
     return [(S7, 'rembobine', r, .6, .3, 0), (S1, 'impact', r + 1.35, .35, .8, 0), (S, 'jet', r + 2.75, .3, .5, 0), (S7, 'rembobine', r + 3.2, .45, .2, 0), (S, 'jet', r + 3.4, .35, .8, 0),
             (S1, 'impact', D['cri1'], .45, .9, 0), (S, 'acouphene', D['cri1'] + .1, .13, 4.6, 0), (C2, 'coeur', D['cri2'], .5, 2.6, 0),
-            (S1, 'boom', D['ionut'], .5, 1.2, 0), (S1, 'impact', 15.16, .5, .8, 0), w('ombres'), (S, 'bagarre', D['ombres'] + .1, 2.4, 2.4, 0), (S1, 'impact', D['poing'] + .4, .5, .8, 0),
-            (S1, 'sirene', D['arrive'] - .1, .8, 1.5, .5), (S1, 'portiere', D['deux'] - .1, .35, .9, 0), (S1, 'shutter', 20.26, .3, .4, 0), (S1, 'shutter', 20.91, .3, .4, 0), (S, 'toque', D['frappe'] + .1, 3, 1.0, 0),
-            (S, 'porte', D['ouvre'] + .05, 2.2, 1.0, 0), (S1, 'boom', D['main'], .45, 1.3, 0), (C2, 'riser', D['main'] + .7, .22, 1.2, 0), (S, 'jet', D['vide'], .75, 1.0, 0), (S, 'jet', D['visage'], .8, 1.2, 0), (S1, 'impact', D['visage'], .5, .9, 0),
+            (S1, 'boom', D['ionut'] - .1, .3, 1.2, 0), (S1, 'impact', 15.16, .5, .8, 0), w('ombres'), (S, 'bagarre', D['ombres'] + .1, 2.4, 2.4, 0), (S1, 'impact', D['poing'] + .4, .5, .8, 0),
+            (S1, 'sirene', D['arrive'] - .1, .55, 1.0, .5), (S1, 'portiere', D['deux'], .14, .8, 0), (S1, 'shutter', 20.26, .3, .4, 0), (S1, 'shutter', 20.91, .3, .4, 0), (S, 'toque', D['frappe'] + .1, 3, 1.0, 0),
+            (S, 'porte', D['ouvre'] + .05, 1.1, 1.0, 0), (S1, 'boom', D['main'] - .05, .28, 1.3, 0), (C2, 'riser', D['main'] + .7, .11, 1.2, 0), (S, 'jet', D['vide'], .75, 1.0, 0), (S, 'jet', D['visage'], .42, 1.2, 0), (S1, 'impact', D['visage'], .3, .9, 0),
             (S, 'tousse', D['hurle'] + .1, .25, 1.0, 0), (S, 'acouphene', D['voitrien'], .2, 1.3, 0), (C2, 'coeur', D['voitrien'], .7, 1.3, 0), (S, 'brule', D['brule'], 9, 1.4, 0), (S, 'tousse', D['respire'], .4, 1.1, 0), (S1, 'boom', D['acide'], .35, 1.0, 0), (S1, 'impact', 33.24, .6, .8, 0), (S, 'brule', 33.2, 8, .7, 0),
             (S, 'jet', D['mollyprend'], .6, .9, 0), (S, 'brule', D['peau'], 9, 1.4, 0), w('lache', .35), (S, 'eau', D['nettoie'], 2, 2.0, 0), (S, 'rue', D['rue'], 3.5, 5.0, 0), w('rue', .35), (S, 'eau', D['breathe'], .8, 2.6, .3),
-            (S1, 'boom', D['pourquoi'], .55, 1.2, 0), (S1, 'impact', 45.53, .45, .8, 0), (S1, 'porte', D['aider'], .3, 1.1, 0), w('tete'), (C2, 'coeur', D['tete'] + .2, .7, 1.9, 0),
+            (S1, 'boom', D['pourquoi'] - .1, .28, 1.2, 0), (S1, 'impact', 45.53, .25, .8, 0), (S1, 'porte', D['aider'], .3, 1.1, 0), w('tete'), (C2, 'coeur', D['tete'] + .2, .7, 1.9, 0),
             (S1, 'whoosh', D['quoi'] - .1, .4, .6, 0), (S1, 'impact', 51.7, .45, .8, 0), (S1, 'impact', 52.45, .6, .8, 0), (S, 'radio', D['memespray'], .9, 1.2, 0), (S1, 'shutter', 54.29, .35, .4, 0),
-            w('chance'), (S1, 'impact', 56.6, .3, .7, 0), (S, 'radio', D['travail'], .7, 1.0, .2), (S1, 'boom', D['lui'], .4, 1.1, 0), (S6, 'marteau', 59.08, 1.0, .9, 0), (S6, 'cellule', D['prison'] + .25, .9, 1.4, 0), (S1, 'impact', D['deuxans'], .55, .9, 0),
-            (S1, 'boom', D['fin'] - .05, .5, 1.0, 0)]
+            w('chance'), (S1, 'impact', 56.6, .12, .7, 0), (S, 'radio', D['travail'], .7, 1.0, .2), (S1, 'boom', D['lui'], .4, 1.1, 0), (S6, 'marteau', 59.08, 1.0, .9, 0), (S6, 'cellule', D['prison'] + .25, .9, 1.4, 0), (S1, 'impact', D['deuxans'], .35, .9, 0),
+            (S1, 'boom', D['fin'] - .1, .28, 1.0, 0)]
 # décalage vertical des sous-titres (px) quand un visage occupe leur place
-ZONES = []
+ZONES = [(D['brule'], D['respire'], 240), (D['pourquoi'], D['aider'], 130), (D['tete'], D['quoi'], 130)]
 DEC = '0'
 for a, b, y in ZONES: DEC = 'if(between(t\\,%.3f\\,%.3f)\\,%d\\,%s)' % (a, b - .01, y, DEC)
 

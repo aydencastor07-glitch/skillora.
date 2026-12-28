@@ -75,7 +75,7 @@
 - Retour du 28 déc. (compte criminals) : dernière vidéo ≈ 4 000 vues, des commentaires et des sauvegardes → garder un sujet qui divise (coupable ou non ?, la police a-t-elle eu raison ?). La vidéo à refaire est choisie par l'utilisateur.
 
 - Extrait réel du hook : retirer les pauses / images figées ajoutées par la vidéo d'origine, l'action s'enchaîne sans arrêt. Voix off avec des mots bruts, forts (mais vrais).
-- Après le hook, raconter l'histoire dans l'ordre et simplement : lui c'est qui, pourquoi la police vient chez lui, ce qu'il fait, ce qui arrive ensuite, la peine. Pas de détail sorti de nulle part.
+- Après le hook, entrer BRUT dans l'histoire : « Lui, c'est [prénom] », puis direct ce qui s'est passé et pourquoi. Pas d'âge, de ville, de « ce jour-là la police reçoit un appel ». Phrases très courtes, mots de tous les jours, compris par tout le monde. Pas de détail sorti de nulle part.
 - Cri / pleurs : voix ElevenLabs v4 pleine d'émotion, son de caméra (pas propre comme une voix off). Si la phrase n'est pas un vrai enregistrement, écrire « AI-GENERATED VOICE » à l'écran pendant la phrase (accord de l'utilisateur).
 
 ## Compte Histozy (UK, dossier `histozy/`)

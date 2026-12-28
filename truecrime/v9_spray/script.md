@@ -5,31 +5,30 @@ Référence : TikTok « Criminals Explained part 95 », 73 s. Vidéo visée : 61
 ## Ce qui est faible dans l'original
 - À 8 s il dit tout (qui, quoi, conséquence) : plus aucune question. Images fixes de 5 à 9 s. 9 s de liste d'accusations. Fin sans débat.
 
-## Accroche (VERSION 2, demande de l'utilisateur du 28 déc.)
+## Accroche (VERSION 3, demande de l'utilisateur du 28 déc.)
 - Vraies images + vraies voix, MIROIR, SANS PAUSE : couper l'image figée de l'original (images 30 à 55, 0,97 → 1,87 s, son compris) ; le jet et le recul s'enchaînent.
 - Texte dès l'image 1 : WATCH HIS HAND. « Whoa! » / « Okay, breathe. » / « I can't see! » / « Okay, I know, I know. »
-- Voix off « Cet homme a rendu une policière aveugle… » : extrait rejoué au RALENTI (pas d'arrêt sur image), cercle rouge + flèche sur la main.
-- Puis 3D façon caméra-piéton : Hollie en larmes, voix ElevenLabs v4 très émue (pleurs, cris), son de caméra-piéton (passe-bande, saturation, souffle, vent). Petit texte « RECONSTRUCTION ».
-- Les répliques jouées reprennent les VRAIS mots de la vidéo. Jamais la voix générée posée sur les vraies images, jamais de phrase inventée attribuée à Hollie ou Molly.
+- Voix off brute « Cet homme a fait pleurer une policière… » : extrait rejoué au RALENTI (pas d'arrêt sur image), cercle rouge + flèche sur la main.
+- Puis la policière pleure et crie : voix de femme ElevenLabs v4 (larmes, cri, souffle coupé), son de caméra-piéton (passe-bande, saturation, souffle, vent), image = notre Hollie 3D en vue caméra. À l'écran pendant la phrase : « AI-GENERATED VOICE » lisible (demandé par l'utilisateur, OBLIGATOIRE car la phrase n'est pas un enregistrement réel).
 - Garder les flous d'origine sur les policières ; n'en ajouter aucun.
 
-## Script français (une seule partie ; HOLLIE et MOLLY = voix des personnages 3D)
-Cet homme a rendu une policière aveugle. En une seconde. Les deux yeux en feu.
+## Script français (une seule partie ; LA POLICIÈRE et MOLLY = voix IA des personnages 3D)
+Cet homme a fait pleurer une policière. Il a failli lui crever les deux yeux.
 
-HOLLIE (elle pleure, elle crie) : Je vois plus rien ! Je vois plus rien !
+LA POLICIÈRE (elle pleure, elle crie) : Ah ! Mes yeux ! Il a failli me crever les yeux !
 
-Et regarde sa main. Le spray y était déjà quand il a ouvert la porte.
+Regarde sa main. Le spray y était déjà quand il a ouvert la porte.
 
-Elle, c'est Hollie. Et elle, c'est Molly. On les appelle pour une agression dans un couple.
-Elles frappent. Il ouvre. Et il vise le visage.
-Ça brûle. Hollie n'arrive plus à respirer. Et elle pense à une seule chose : de l'acide.
+Elles sont deux. Hollie et Molly. On les appelle pour une agression dans un couple.
+Elles frappent. Il ouvre. Et il lui balance tout en pleine face.
+Ses yeux brûlent. Elle ne voit plus rien. Elle étouffe. Et dans sa tête, un seul mot : acide.
 
-Molly est touchée aussi. Son visage brûle. Ses mains brûlent.
+Molly en prend aussi. Son visage brûle. Ses mains brûlent.
 Toi, tu fais quoi ? Tu sauves tes yeux, ou ceux de ta collègue ?
 
-Molly choisit Hollie. Elle lui nettoie les yeux, la bouche, et appelle les voisins à l'aide.
+Molly choisit Hollie. Elle lui nettoie les yeux, la bouche, et crie aux voisins de l'aider.
 
-MOLLY (paniquée, mais douce) : Respire. Je sais, je sais.
+MOLLY (paniquée) : Respire ! Je sais, je sais !
 
 Les secours arrivent. Et ce n'était pas de l'acide.
 C'était un spray comme celui de la police. Le même genre d'arme, retourné contre elles.

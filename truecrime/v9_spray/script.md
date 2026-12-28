@@ -5,30 +5,38 @@ Référence : TikTok « Criminals Explained part 95 », 73 s. Vidéo visée : 61
 ## Ce qui est faible dans l'original
 - À 8 s il dit tout (qui, quoi, conséquence) : plus aucune question. Images fixes de 5 à 9 s. 9 s de liste d'accusations. Fin sans débat.
 
-## Accroche (vraies images + vraies voix, MIROIR, ≈ 7 s : orig 0,00 → ≈ 6,0 s + rue)
+## Accroche (VERSION 2, demande de l'utilisateur du 28 déc.)
+- Vraies images + vraies voix, MIROIR, SANS PAUSE : couper l'image figée de l'original (images 30 à 55, 0,97 → 1,87 s, son compris) ; le jet et le recul s'enchaînent.
 - Texte dès l'image 1 : WATCH HIS HAND. « Whoa! » / « Okay, breathe. » / « I can't see! » / « Okay, I know, I know. »
-- Puis son coupé, retour arrière, ARRÊT SUR IMAGE orig 0,67–0,83 s (objet noir déjà dans sa main), cercle rouge + flèche ; le jet part à 0,87 s.
+- Voix off « Cet homme a rendu une policière aveugle… » : extrait rejoué au RALENTI (pas d'arrêt sur image), cercle rouge + flèche sur la main.
+- Puis 3D façon caméra-piéton : Hollie en larmes, voix ElevenLabs v4 très émue (pleurs, cris), son de caméra-piéton (passe-bande, saturation, souffle, vent). Petit texte « RECONSTRUCTION ».
+- Les répliques jouées reprennent les VRAIS mots de la vidéo. Jamais la voix générée posée sur les vraies images, jamais de phrase inventée attribuée à Hollie ou Molly.
 - Garder les flous d'origine sur les policières ; n'en ajouter aucun.
 
-## Script français (une seule partie)
-Tu as vu sa main ? Le spray y était déjà quand il a ouvert la porte.
+## Script français (une seule partie ; HOLLIE et MOLLY = voix des personnages 3D)
+Cet homme a rendu une policière aveugle. En une seconde. Les deux yeux en feu.
 
-Voici Hollie et Molly, deux policières. On les appelle pour une agression dans un couple.
-Elles frappent. Il ouvre. Une seconde plus tard, Hollie ne voit plus rien.
-Ça brûle. Elle n'arrive plus à respirer. Et elle pense à une seule chose : de l'acide.
+HOLLIE (elle pleure, elle crie) : Je vois plus rien ! Je vois plus rien !
+
+Et regarde sa main. Le spray y était déjà quand il a ouvert la porte.
+
+Elle, c'est Hollie. Et elle, c'est Molly. On les appelle pour une agression dans un couple.
+Elles frappent. Il ouvre. Et il vise le visage.
+Ça brûle. Hollie n'arrive plus à respirer. Et elle pense à une seule chose : de l'acide.
 
 Molly est touchée aussi. Son visage brûle. Ses mains brûlent.
-Et si c'est de l'acide, chaque seconde compte.
 Toi, tu fais quoi ? Tu sauves tes yeux, ou ceux de ta collègue ?
 
-Molly choisit Hollie. Elle se met à genoux, lui nettoie les yeux, la bouche, et crie aux voisins de l'aider.
+Molly choisit Hollie. Elle lui nettoie les yeux, la bouche, et appelle les voisins à l'aide.
+
+MOLLY (paniquée, mais douce) : Respire. Je sais, je sais.
 
 Les secours arrivent. Et ce n'était pas de l'acide.
 C'était un spray comme celui de la police. Le même genre d'arme, retourné contre elles.
 
-Hollie a retrouvé la vue. Elle a repris le travail.
-Et lui ? Il a plaidé coupable. Deux ans de prison.
-Deux ans, pour quelques secondes. C'est trop, ou pas assez ?
+Et les yeux de Hollie ? Elle a retrouvé la vue. Elle a même repris le travail.
+Lui, il a plaidé coupable. Deux ans de prison.
+Deux ans, pour avoir brûlé les yeux d'une policière. C'est trop, ou pas assez ?
 
 ## Faits (extraits de recherche du 28 déc. 2026 : police du Bedfordshire, BBC, ITV, LBC ; pages complètes bloquées par le réseau)
 - 17 mai 2026, Luton. Ionut Spanache, 31 ans. PC Hollie et PC Molly, appel pour agression domestique. Il ouvre et pulvérise, elles s'enfuient de la propriété.

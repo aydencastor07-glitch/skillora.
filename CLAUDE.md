@@ -74,6 +74,9 @@
 - Retour après publication de la v7 (Boone) : il manquait le niveau d'animation et de personnages du compte Histozy. Si la vidéo ne marche pas, passer les prochaines « criminals » au niveau Histozy (personnages, gestes, décors, bouches).
 - Retour du 28 déc. (compte criminals) : dernière vidéo ≈ 4 000 vues, des commentaires et des sauvegardes → garder un sujet qui divise (coupable ou non ?, la police a-t-elle eu raison ?). La vidéo à refaire est choisie par l'utilisateur.
 
+- Extrait réel du hook : retirer les pauses / images figées ajoutées par la vidéo d'origine, l'action s'enchaîne sans arrêt. Voix off avec des mots bruts, forts (mais vrais).
+- Cri / pleurs d'une vraie personne : voix ElevenLabs v4 pleine d'émotion, son de caméra (pas propre comme une voix off), dite par le personnage 3D (« RECONSTRUCTION »), avec ses vrais mots ; jamais posée sur les vraies images.
+
 ## Compte Histozy (UK, dossier `histozy/`)
 - Vidéo 1 « Le cœur » validée (« franchement, c'était du lourd ») → GARDER CE NIVEAU d'animation, ce style et cette méthode pour toutes les prochaines (`histozy/v1_coeur/`, `truecrime/moteur/coeur.html`).
 - Histoires racontées à la 1re personne, animation 3D réaliste, 40 s maximum, voix britannique, script en UNE seule partie.

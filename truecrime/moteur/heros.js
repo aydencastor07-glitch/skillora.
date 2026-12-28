@@ -2,6 +2,7 @@
 // plantés poil par poil, sourcils roux, taches de rousseur, yeux verts, blouson de moto noir et jaune. Base : Rocketbox « dad » (MIT).
 import * as THREE from 'three';
 import { RealHuman, Acteur, V, fbm, brinDroit, poil, changer, parPartie, grossir, lum, mix, ss, accrocher } from './moody_acteurs.js';
+import { lisser, peau } from './peau.js';
 const PI = Math.PI;
 export function colMontant(h, col) {
   // col montant du blouson, ouvert devant, avec doublure jaune
@@ -9,7 +10,7 @@ export function colMontant(h, col) {
     for (let i = 0; i <= S; i++) { const t = o + (2 * PI - 2 * o) * i / S, av = Math.cos(t); for (let j = 0; j <= R; j++) { const w = j / R * 2, ext = w <= 1, y = ext ? w : 2 - w, hh = 0.062 - 0.012 * av, rr = (0.088 - 0.019 * y + (ext ? 0.0045 : -0.0035) + 0.006 * Math.max(0, av) * y); P.push(nk.x + Math.sin(t) * rr * 1.06, nk.y - 0.020 + y * hh - 0.026 * Math.max(0, av), nk.z + 0.012 + Math.cos(t) * rr * 1.02); const c = ext ? (y > 0.82 ? jj : jn) : jn; C.push(c.r, c.g, c.b); if (i < S && j < R) { const q = i * (R + 1) + j; I.push(q, q + R + 1, q + 1, q + 1, q + R + 1, q + R + 2); } } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; accrocher(h, m, 'Bip01_Spine2');
 }
-export async function heros({ dense = 1, peindre = null, col = null, barbe: kBarbe = 1 } = {}) {
+export async function heros({ dense = 1, peindre = null, col = null, barbe: kBarbe = 1, fin = false, corps = true } = {}) {
   const h = await RealHuman.create('./jeu2/models/dad.glb', { heightM: 1.8, seed: 3 });
   // implantation dessinée à la main dans l'espace de la texture (a = distance à l'axe du visage, v = hauteur)
   const PTS = [[0.60, 0.292], [0.655, 0.292], [0.668, 0.205], [0.70, 0.19], [0.75, 0.168], [0.79, 0.152], [0.815, 0.135], [0.829, 0.105], [0.837, 0.06], [0.841, 0]];
@@ -45,14 +46,14 @@ export async function heros({ dense = 1, peindre = null, col = null, barbe: kBar
   }));
   parPartie(h, 'body', m => { if (!m.userData.r) { m.userData.r = 1; m.metalness = 0; m.roughness = 1;
     const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), id = g.createImageData(S, S), d = id.data; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, bras = Math.abs(u - 0.5) > 0.195, q = bras && v > 0.575 ? 0.94 : v < 0.13 ? 0.62 : 0.4 + 0.16 * fbm(u * 60, v * 60); const i = (y * S + x) * 4; d[i] = 0; d[i + 1] = q * 255; d[i + 2] = 0; d[i + 3] = 255; } g.putImageData(id, 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = m.map.flipY; m.roughnessMap = t; m.needsUpdate = true; } });
-  grossir(h, 1.5, 1.25);
+  grossir(h, 1.5, 1.25); if (fin) { lisser(h, 'head', 2); lisser(h, 'body', 1); }   // fin = peau et formes lissées (à partir de la v4)
   h.root.updateMatrixWorld(true); const e = h.headWorld(V(0, 0, 0)), haut = V(e.x, e.y + 0.1, e.z - 0.11);
-  colMontant(h, col);
+  if (corps) colMontant(h, col);
   // cheveux : 3 à 6 mm, denses, couchés vers l'avant
   const rase = (p, Nn, r) => { const hh = ss(e.y + 0.0, e.y + 0.1, p.y), d = V((r() - 0.5) * 0.6, -0.8 * (1 - hh) + 0.3 * (r() - 0.5), 0.15 + 0.5 * hh + (r() - 0.5) * 0.5); d.addScaledVector(Nn, -d.dot(Nn)); d.multiplyScalar(0.8).addScaledVector(Nn, 0.75); return { dir: d, len: 0.0017 + 0.0014 * hh + 0.0012 * r(), ep: 0.00023 + 0.0001 * r(), sort: 0.0001 }; };
   semer(46000 * dense | 0, brinDroit(0.4, 3, 2), poil(0.5), (u, v) => { const c = chev(u, v); return c; }, rase, ['#b04a18', '#e58c44']);
   // sourcils roux et barbe de trois jours très légère
   semer(1700, brinDroit(0.4, 3, 3), poil(0.5), (u, v) => { const a = Math.abs(u - 0.5); if (a < 0.031 || a > 0.112) return 0; const x = (a - 0.024) / 0.088, m = 0.7525 + 0.0135 * Math.sin(x * 2.35) - 0.006 * x; return Math.abs(v - m) < 0.0085 * (1 - 0.72 * x * x) ? 1 - 0.35 * (x < 0.1 ? 1 : 0) : 0; }, (p, Nn, r) => ({ dir: V(Math.sign(p.x - e.x), 0.25 + (r() - 0.5) * 0.5, -0.1).addScaledVector(Nn, 0.3), len: 0.0055 + 0.0035 * r(), ep: 0.0003 }), ['#8e4218', '#c47336']);
   semer(7000 * dense | 0, brinDroit(0.3, 3, 2), poil(0.6), (u, v) => { const a = Math.abs(u - 0.5); if (a < 0.052 && Math.abs(v - 0.592) < 0.016) return 0; return v > 0.5 && v < 0.625 && a < 0.17 - Math.max(0, 0.54 - v) ? 0.8 : 0; }, (p, Nn, r) => ({ dir: V((r() - 0.5) * 0.5, -1, 0.2).addScaledVector(Nn, 0.7), len: 0.0016 + 0.0014 * r(), ep: 0.00022 }), ['#a35a2c', '#cf8f58']);
-  return new Acteur(h);
+  const a = new Acteur(h); if (fin) a.peau = peau(h); return a;
 }

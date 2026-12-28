@@ -32,3 +32,4 @@ export async function troupe(scene) {
   const [h, p, f, k] = await Promise.all([heros(), pilote(), agent(), fille()]); h.casque = poserCasque(h.h, accrocher); h.casque.visible = false; for (const [a, o] of [[h, { ech: 9, sale: 0.35, bas: 0.12, grain: 0.4 }], [p, { ech: 9, sale: 0.3, bas: 0.2, grain: 0.25 }], [f, { ech: 9, sale: 0.3, bas: 0.08, grain: 0.2 }]]) for (const m of a.h.meshes) if (/body/i.test(m.material.name || m.name)) usure(m.material, o);
   for (const a of [h, p, f, k]) { scene.add(a.root); a.visible = false; } return { heros: h, pilote: p, agent: f, fille: k };
 }
+export { agent, fille };

@@ -176,3 +176,4 @@ function capuche(t, e) {
 export async function troupe(scene, qui = ['hollie', 'molly']) {
   await document.fonts.load('900 60px Titre'); await RealHuman.loadClips(['idle', 'walk', 'walk2', 'slowwalk', 'run2', 'stumble', 'backaway', 'cry', 'angry', 'pound', 'duck'], './jeu2/mocap/'); const F = { hollie, molly, ionut: () => ionut('capuche'), ionutN: () => ionut(), ionutG: () => ionut('gris') }, R = {}; qui.forEach(n => R[n] = null); await Promise.all(qui.map(async n => { const a = await F[n](); scene.add(a.root); a.visible = false; R[n] = a; })); return R;
 }
+export { teteTiree, visageJeune, attaches, cilsSourcils, cils, lireTex, nomM, Perso, dents, masque, rubans };

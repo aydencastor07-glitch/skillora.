@@ -90,6 +90,8 @@
 - Réalisme des décors et objets poussé au maximum (ciel, sols, arbres = vraies photos CC0 dans `truecrime/moteur/img/hz/`), animation très soignée.
 - Retour du 28 déc. : dernière histoire = plus de 13 000 vues en moins de 24 h → le STYLE marche, le garder. Mais presque aucun commentaire car l'histoire n'était pas assez claire. → Prochaines histoires : on comprend qui fait quoi et POURQUOI dès la 1re écoute (la fin explique la raison), peu de personnages, et un choix ou un doute qui pousse à commenter.
 - Retour du 29 déc. (v5 pompier) : premier casque « très mal fait », uniforme « ne ressemble pas du tout à un uniforme de pompier ». → Pour tout uniforme, casque, véhicule ou objet de métier : chercher d'abord de VRAIES photos (l'API Pexels marche ici), copier formes, matières et détails, comparer côte à côte AVANT de faire les plans. Tenue de pompier validable : `truecrime/moteur/pompier_tenue.js` ; flammes réalistes : `truecrime/moteur/berceau_decor.js`.
+- Retour du 29 déc. : « Le remplaçant » (examen, mot sous la porte) = plus de 25 000 vues → recopier cette formule dans d'autres situations à l'école.
+- Retour du 29 déc. sur le SON : la voix est bonne mais trop faible et pas claire. → Toujours utiliser le réglage `histozy/voix_claire.py` (moins de graves, plus de présence 1,5-5 kHz, voix plus forte, bruitages plus bas) et mesurer comme sur un téléphone (passe-haut 500 Hz : ≈ -15,5 LUFS, avant -18,4).
 
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

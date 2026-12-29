@@ -21,7 +21,7 @@ def f0(x):
         if a[k]>.45*a[0]: o.append(16000/k)
     return np.array(o)
 def st(f): m=np.median(f); return round(m),round(float(np.std(12*np.log2(f/m))),1)
-for n,excl in (('v8_wuornos',['aileen']),('v9_spray',['cri','molly'])):
+for n,excl in ((('v8_wuornos',['aileen']),('v9_spray',['cri','molly'])) if len(sys.argv)<2 else [(v,[]) for v in sys.argv[1:]]):  # ex. : analyse_voix.py v10_akhtar
     x=lire(R+n+'/audio/voix.wav'); r=json.load(open(R+n+'/audio/reperes.json')); M=json.load(open(R+n+'/audio/mots.json')); d=r['narration']
     Z=[tuple(r[k]) if isinstance(r[k],list) else (r[k],r[k]+2.3) for k in excl]; W=[m for m in M if m[1]>=d-.05 and not any(a-.02<=m[1]<b for a,b in Z)]
     T=len(x)/16000-d-sum(b-a for a,b in Z); mask=np.ones(len(x),bool); mask[:int(d*16000)]=0

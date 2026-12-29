@@ -1,4 +1,4 @@
-# True crime v10 — Ilyas Akhtar (EN ATTENTE DE VALIDATION)
+# True crime v10 — Ilyas Akhtar (validé par l'utilisateur le 29 déc.)
 
 Référence : TikTok « Criminals Explained part 198 », 80 s, voix IA du début à la fin. Vidéo visée : 60 à 65 s.
 Demande de l'utilisateur (29 déc.) : garder l'accroche (elle marche déjà), la renforcer sans changer son style ; NOTRE voix off dès la 1re image ; copier le script en le rendant plus captivant.
@@ -35,6 +35,32 @@ La police l'attrape à côté. Avec des couteaux, de l'huile et des allumettes.
 
 Vingt ans de prison. Et pourtant, il n'a tué personne.
 Alors, vingt ans : c'est trop… ou pas assez ?
+
+## Script anglais (une seule partie)
+This man wanted to behead the royal family. Here he is, sharpening his knives, in his bedroom.
+His plan? Fly his flag over Buckingham Palace.
+He says he went out to kill more than seventy times.
+And the one who brought him down wasn't even police.
+
+This is Ilyas. He buys knives online. Again, and again.
+And the royals are just the start.
+Soldiers. Schools. Supermarkets.
+He even thinks about hijacking a plane, and crashing it into Parliament.
+
+One day, he goes to an army barracks. Four knives on him.
+And he turns back.
+He'll tell police: "Every single time, I just didn't have the confidence to do it."
+
+So he builds it up. With fire.
+First, a church. Then a fake bomb outside a supermarket. Then an ice rink.
+And he films the fires.
+
+May thirty-first. Dead of night. He sets fire to an activity centre. It explodes.
+But this time, someone's watching. Someone at a CCTV screen.
+Police grab him nearby. With knives, oil, and matches.
+
+Twenty years in prison. But he never killed anyone.
+So, twenty years: too much... or not enough?
 
 ## Faits (extraits de recherche du 29 déc. 2026 : CPS, Counter Terrorism Policing, ITV, LBC, Maidenhead Advertiser ; pages complètes bloquées par le réseau)
 - Ilyas Akhtar, 22 ans, Slough. Old Bailey, 16 déc. 2026 : 20 ans + 10 ans de surveillance. A plaidé coupable (préparation d'actes terroristes, document utile au terrorisme, 3 incendies, fausse bombe).

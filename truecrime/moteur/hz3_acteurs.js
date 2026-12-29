@@ -10,6 +10,11 @@ const BLEU = [22, 31, 62], GRIS = [70, 72, 80], BORD = [118, 24, 40], OR = [214,
 // blason de l'école brodé sur la poche
 function blason(g, S, u, v, k) { g.save(); g.translate(u * S, v * S); g.scale(k * S / 100, -k * S / 100); g.beginPath(); g.moveTo(-40, -48); g.lineTo(40, -48); g.lineTo(40, 6); g.quadraticCurveTo(36, 38, 0, 54); g.quadraticCurveTo(-36, 38, -40, 6); g.closePath(); g.fillStyle = '#7a1a2c'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#d8b04a'; g.stroke(); g.fillStyle = '#e2c066'; g.fillRect(-5, -42, 10, 86); g.fillRect(-36, -14, 72, 9); g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 2 * PI - PI / 2, r = i % 2 ? 5 : 12; g.lineTo(-20 + Math.cos(a) * r, -29 + Math.sin(a) * r); } g.fill(); g.fillRect(12, -36, 18, 13); g.fillRect(-26, 6, 14, 18); g.beginPath(); g.arc(20, 14, 8, 0, 7); g.fill(); g.restore(); }
 const raies = (u, v) => { const f = (((u * 1.1 + v * 1.0) * 34) % 1 + 1) % 1; return f < 0.52 ? BORD : f < 0.60 ? OR : f < 0.92 ? BLEU : OR; };
+// zones de la texture qui habillent les bras (d'après les os) : tout ce qui n'est ni poignet de chemise ni main devient manche de veste
+function masqueBras(h) { const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 3; g.lineJoin = 'round';
+  parPartie(h, 'body', (mt, m) => { const a = m.geometry.attributes, I = m.geometry.index, B = m.skeleton.bones.map(b => /UpperArm|Forearm|ForeTwist|Clavicle/.test(b.name)), ok = i => { let w = 0; for (let k = 0; k < 4; k++) if (B[a.skinIndex.getComponent(i, k)]) w += a.skinWeight.getComponent(i, k); return w > 0.55; }; const n = I ? I.count : a.position.count; for (let i = 0; i < n; i += 3) { const T = [0, 1, 2].map(k => I ? I.getX(i + k) : i + k); if (!T.every(ok)) continue; g.beginPath(); T.forEach(j => g.lineTo(a.uv.getX(j) * S, a.uv.getY(j) * S)); g.closePath(); g.fill(); g.stroke(); } });
+  const d = g.getImageData(0, 0, S, S).data; return (u, v) => d[((v * S | 0) * S + (u * S | 0)) * 4] > 128; }
+const manche = (l, u, v) => { const k = (0.66 + Math.min(l, 90) / 110) * (0.93 + 0.14 * fbm(u * 90, v * 90)); return [BLEU[0] * k, BLEU[1] * k, BLEU[2] * k]; };
 // corps « lawyer » : veste, chemise, cravate, pantalon
 export const costume = (o = {}) => (r, g, b, u, v) => {
   const a = Math.abs(u - 0.5), l = lum(r, g, b), n = 0.93 + 0.14 * fbm(u * 90, v * 90);
@@ -20,7 +25,7 @@ export const costume = (o = {}) => (r, g, b, u, v) => {
   if (l < 5) return; const k = (0.62 + l / 95) * n, c = v > 0.562 && a > 0.2 ? (o.bas || GRIS) : (o.veste || BLEU); return [c[0] * k, c[1] * k, c[2] * k];
 };
 const tissu = (h, rough = 0.9) => parPartie(h, 'body', m => { m.roughness = rough; m.envMapIntensity = 0.45; });
-async function corpsGarcon(taille, o = {}) { const h = await RealHuman.create(M('lawyer'), { heightM: taille, seed: o.seed || 1 }); changer(h, 'body', o.def || 2048, costume({ cravate: raies, ...o }), o.sansBlason ? null : (g, S) => blason(g, S, 0.572, 0.425, 0.030)); tissu(h); return h; }
+async function corpsGarcon(taille, o = {}) { const h = await RealHuman.create(M('lawyer'), { heightM: taille, seed: o.seed || 1 }); changer(h, 'body', o.def || 2048, (() => { const f = costume({ cravate: raies, ...o }), M_ = o.veste ? null : masqueBras(h); return (r, g, b, u, v) => { if (M_ && lum(r, g, b) < 60 && M_(u, v)) return manche(lum(r, g, b), u, v); return f(r, g, b, u, v); }; })(), o.sansBlason ? null : (g, S) => blason(g, S, 0.572, 0.425, 0.030)); tissu(h); return h; }
 const sansTete = c => { garder(c, 'head', () => false); garder(c, 'opacity', () => false); };
 const cou = (t, bas = 0.045) => { const n = t.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)); garderPos(t, 'head', p => p.y > n.y - bas); };
 const affine = (t, k = 0.86) => { const n = t.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)); remodeler(t, 'head', q => { if (q.y > n.y + 0.03) return false; const w = 1 - ss(n.y - 0.02, n.y + 0.03, q.y), f = 1 + (k - 1) * w; q.x = n.x + (q.x - n.x) * f; q.z = n.z + 0.008 + (q.z - n.z - 0.008) * f; return true; }); };
@@ -81,7 +86,7 @@ const MOD = {};
 async function modele(k) { // premier exemplaire peint
   const T = TYPES[k]; let c, t = null;
   if (T.fille) { c = await RealHuman.create(M('g_Female_Adult_05'), { heightM: 1.66 });
-    changer(c, 'body', 1024, (r, g, b, u, v) => { const l = lum(r, g, b), a = Math.abs(u - 0.5), n = 0.92 + 0.16 * fbm(u * 80, v * 80); if (v < 0.45 && a > 0.19) { if (l < 4) return; const q = (0.6 + l / 200) * n; return [44 * q, 46 * q, 54 * q]; } if (v > 0.68 && a > 0.2) return; if (b > r * 1.02 && l > 60) return teinte([238, 240, 243], l + 40, 190); if (v > 0.2) { const q = (0.62 + l / 420) * n; return [BLEU[0] * q * 1.15, BLEU[1] * q * 1.15, BLEU[2] * q * 1.15]; } }, (g, S) => blason(g, S, 0.565, 0.425, 0.034)); tissu(c);
+    const Mb = masqueBras(c); changer(c, 'body', 1024, (r, g, b, u, v) => { const l = lum(r, g, b), a = Math.abs(u - 0.5); if (Mb(u, v) && (r > b * 1.12 || l < 60)) return manche(34, u, v); const n = 0.92 + 0.16 * fbm(u * 80, v * 80); if (v < 0.45 && a > 0.19) { if (l < 4) return; const q = (0.6 + l / 200) * n; return [44 * q, 46 * q, 54 * q]; } if (v > 0.68 && a > 0.2) return; if (b > r * 1.02 && l > 60) return teinte([238, 240, 243], l + 40, 190); if (v > 0.2) { const q = (0.62 + l / 420) * n; return [BLEU[0] * q * 1.15, BLEU[1] * q * 1.15, BLEU[2] * q * 1.15]; } }, (g, S) => blason(g, S, 0.565, 0.425, 0.034)); tissu(c);
     if (!T.tete) { if (T.mec) meches(c, T.mec); } } else c = await corpsGarcon(T.ht, { peau: T.peau, def: 1024 });
   if (T.tete) { t = await RealHuman.create(M(T.tete), { heightM: T.fille ? 1.66 : 1.78 }); sansTete(c); garder(t, 'body', () => false); t.root.updateMatrixWorld(true);
     if (T.col) changer(t, 'head', 1024, (r, g, b, u, v) => { const l = lum(r, g, b), a = Math.abs(u - 0.5); if (T.fille) { if (u < 0.31 && v < 0.15 && u > 0.2) return; if (u < 0.2 && v < 0.38 && r > b * 1.6) return; const cheveu = (l < 88 && r < 130 && !(a < 0.16 && v > 0.55 && v < 0.78) && !(estPeau(r, g, b))) ; if (cheveu) return teinte(T.col, l + 16, 74); return; } if (v < 0.24) return; if (l < 100 && v > 0.5 && (a > 0.13 || v > 0.79)) return teinte(T.col, l + 14, 78); if (a > 0.03 && a < 0.12 && Math.abs(v - 0.745) < 0.02 && l < 120) return teinte(T.col, l, 100); });
@@ -100,3 +105,4 @@ export async function troupe(scene, places) {
   const [h, s, m, ...E] = await Promise.all([eleveHeros(), remplacant(), harris(), ...places.map((p, i) => eleve(p.type, p.taille, i * 1.7 + 1))]);
   for (const a of [h, s, m, ...E]) { scene.add(a.root); a.visible = false; } return { heros: h, sup: s, harris: m, classe: E };
 }
+export { masqueBras, eleveHeros, corpsGarcon, sansTete, affine, cou, blason, tissu };

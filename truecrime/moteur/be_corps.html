@@ -1,0 +1,8 @@
+<!doctype html><html><head><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { V, scene, camera, image, renderer, so, he, grade, J, pFin } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js'; import { RealHuman, Acteur, changer } from './moody_acteurs.js';
+textures(); await photos(renderer); await RealHuman.loadClips(['idle'], './jeu2/mocap/'); const A = []; for (const n of ['g_Male_Adult_09', 'g_Male_Adult_01', 'plaintiff', 'dad']) { const h = await RealHuman.create('./jeu2/models/' + n + '.glb', { heightM: 1.7, seed: 1 }); if (n !== 'x') changer(h, 'body', 1024, (r, g, b, u, v) => { const x = (u * 10) % 1 < 0.05 || (v * 10) % 1 < 0.05; return x ? [255, 0, 0] : undefined; }); const a = new Acteur(h); scene.add(a.root); A.push(a); }
+scene.background = new THREE.Color('#5b6670'); scene.environment = PH.env; scene.environmentIntensity = 0.7;
+window.frame = t => { A.forEach((a, i) => J(a, V((i - 1.5) * 0.62, 0, 0), t > 1 ? 3.14 : 0.1, 1.5)); camera.position.set(0, 0.95, 5.2); camera.lookAt(0, 0.95, 0); camera.fov = 40; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); pFin.uniforms.ouv.value = 0; so('#fff0dc', 3.4, V(0.5, 0.7, 0.9), V(0, 1.2, 0), 3); he('#cfdcea', '#6b6258', 0.35); grade({ e: 1 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; }; window.pret = true;
+</script></body></html>

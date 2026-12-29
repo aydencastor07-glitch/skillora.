@@ -89,6 +89,7 @@
 - À moto : casque intégral à visière noire (visage caché). Il l'enlève à l'écran quand il descend, et ne le porte plus à pied.
 - Réalisme des décors et objets poussé au maximum (ciel, sols, arbres = vraies photos CC0 dans `truecrime/moteur/img/hz/`), animation très soignée.
 - Retour du 28 déc. : dernière histoire = plus de 13 000 vues en moins de 24 h → le STYLE marche, le garder. Mais presque aucun commentaire car l'histoire n'était pas assez claire. → Prochaines histoires : on comprend qui fait quoi et POURQUOI dès la 1re écoute (la fin explique la raison), peu de personnages, et un choix ou un doute qui pousse à commenter.
+- Retour du 29 déc. (v5 pompier) : premier casque « très mal fait », uniforme « ne ressemble pas du tout à un uniforme de pompier ». → Pour tout uniforme, casque, véhicule ou objet de métier : chercher d'abord de VRAIES photos (l'API Pexels marche ici), copier formes, matières et détails, comparer côte à côte AVANT de faire les plans. Tenue de pompier validable : `truecrime/moteur/pompier_tenue.js` ; flammes réalistes : `truecrime/moteur/berceau_decor.js`.
 
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.

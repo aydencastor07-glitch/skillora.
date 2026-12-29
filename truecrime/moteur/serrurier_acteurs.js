@@ -109,3 +109,4 @@ export async function troupe(scene, qui) {
   await document.fonts.load('900 60px Titre'); await RealHuman.loadClips(['idle', 'walk', 'walk2', 'slowwalk', 'run2', 'run'], './jeu2/mocap/'); const F = { serrurier, laureat, pere, petite: () => petite('pyjama'), petiteJ: () => petite('jour'), ravisseuse, agent, officiel }, R = {}; qui.forEach(n => R[n] = null);
   await Promise.all(qui.map(async n => { const a = await F[n](); a.root.traverse(o => { if (o.isInstancedMesh) o.receiveShadow = true; }); scene.add(a.root); a.visible = false; R[n] = a; })); return R;
 }
+export { colle, joues, longs };

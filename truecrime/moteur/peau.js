@@ -48,8 +48,8 @@ let DIR = THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradian
 	float ndlB = dot( geometryNormal, directLight.direction ); vec3 wB = vec3( .30, .12, .07 ) * ppPeau; vec3 irrB = clamp( ( vec3( ndlB ) + wB ) / ( ( 1. + wB ) * ( 1. + wB * .35 ) ), 0., 1. ) * directLight.color;`)
   .replace('reflectedLight.directDiffuse += irradiance * diffuseBRDF', 'reflectedLight.directDiffuse += mix( irradiance, irrB, ppPeau ) * diffuseBRDF');
 export function peau(h, o = {}) { // renvoie les réglages vivants : mou (mouillé 0..1), rouge (yeux et peau irrités 0..1)
-  const U = { uMou: { value: 0 }, uRouge: { value: 0 }, uYeux: { value: new THREE.Vector2(o.ex ?? 0.072, o.ey ?? 0.712) }, uPore: { value: o.pore ?? 1 } };
-  for (const partie of ['head', 'body']) parPartie(h, partie, m => { if (m.userData.peau) return; m.userData.peau = 1; const tete = partie === 'head'; m.roughness = tete ? 0.74 : (o.tissu ?? 0.92); m.envMapIntensity = tete ? 0.85 : 0.55; if (m.normalScale) m.normalScale.setScalar(tete ? 0.85 : 1.15);
+  const U = { uMou: { value: 0 }, uRouge: { value: 0 }, uYeux: { value: new THREE.Vector2(o.ex ?? 0.072, o.ey ?? 0.712) }, uPore: { value: o.pore ?? 1 }, uIris: { value: new THREE.Color(...(o.iris || [0.1, 0.1, 0.1])) }, uIris2: { value: new THREE.Color(...(o.iris2 || [0.2, 0.12, 0.05])) }, uReflet: { value: new THREE.Color(1.0, 0.62, 0.30) }, uPup: { value: 0.37 } };
+  for (const partie of o.tete ? ['head'] : ['head', 'body']) parPartie(h, partie, m => { if (m.userData.peau) return; m.userData.peau = 1; const tete = partie === 'head'; m.roughness = tete ? 0.74 : (o.tissu ?? 0.92); m.envMapIntensity = tete ? 0.85 : 0.55; if (m.normalScale) m.normalScale.setScalar(tete ? 0.85 : 1.15);
     const av = m.onBeforeCompile;
     m.onBeforeCompile = (q, r) => { if (av) av.call(m, q, r); Object.assign(q.uniforms, U, { uCorps: { value: tete ? 0 : 1 } });
       q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMUN).replace('#include <lights_physical_pars_fragment>', DIR)
@@ -67,6 +67,21 @@ export function peau(h, o = {}) { // renvoie les réglages vivants : mou (mouill
           if (ppOeil > 0.) roughnessFactor = .06; if (bouche > .5) roughnessFactor = .62;`)
         .replace('#include <clearcoat_normal_fragment_begin>', `if (ppPeau > .02) { float hp = (pore(pU * 560.) * .55 + pnu(pU * 1100.) * .25 + pnu(pU * 260.) * .5) * .00016 * fin * uPore; hp += uMou * .00030 * smoothstep(.55, .8, pnu(pU * vec2(90., 60.))) * fin; vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), R1 = cross(sy, normal), R2 = cross(normal, sx); float de = dot(sx, R1); vec3 gr = sign(de) * (dFdx(hp) * R1 + dFdy(hp) * R2); normal = normalize(abs(de) * normal - gr * ppPeau); }
           if (ppOeil > 0.) normal = normalize(vNormal * (gl_FrontFacing ? 1. : -1.));\n#include <clearcoat_normal_fragment_begin>`); };
-    m.customProgramCacheKey = () => 'peau' + partie + (av ? 'b' : ''); m.needsUpdate = true; });
+    // œil refait (option iris) : fibres, cerne sombre, pupille, blanc nuancé et veiné, ombre de la paupière, cornée bombée et reflet vivant dans le regard
+    if (o.iris && tete) { const av2 = m.onBeforeCompile; m.onBeforeCompile = (q, r) => { av2.call(m, q, r); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uIris, uIris2, uReflet; uniform float uPup;')
+      .replace('#include <roughnessmap_fragment>', `if (ppOeil > 0.) { float oR = rO / .0205, oA = atan(dO.y, dO.x); vec2 oD = dO / max(rO, 1e-5); float px = fwidth(oR);
+          float f1 = pnu(oD * 11. + oR * .7 + 40.), f2 = pnu(oD * 27. + oR * 1.6 + 90.), f3 = pnu(oD * 5. + vec2(oR * 5., 12.)); float fib = .32 + .75 * f1 + .55 * f2 * (1. - .4 * oR);
+          vec3 iC = mix(uIris2, uIris, smoothstep(uPup + .02, uPup + .30 + .16 * (f3 - .5), oR)) * fib; iC *= mix(1., 1.35, smoothstep(.45, .75, oR) * (1. - smoothstep(.75, .92, oR))); iC *= 1. - .82 * smoothstep(.76, 1.0, oR); iC *= 1. - .35 * smoothstep(uPup + .10, uPup, oR);
+          iC *= .72 + .62 * smoothstep(-.8, .9, dO.y / .0205);
+          vec3 oI = mix(vec3(.0035), iC, smoothstep(uPup - .03 - px, uPup + .03 + px, oR));
+          float ve = smoothstep(.60, .92, pnu(vec2(oA * 7., oR * 2.6)) * .65 + pnu(dO * 520.) * .35) * smoothstep(1.15, 2.2, oR);
+          vec3 oB = mix(vec3(.58, .53, .49), vec3(.42, .27, .23), smoothstep(1.4, 2.9, abs(dO.x) / .0205)); oB *= .93 + .12 * pnu(dO * 260.); oB = mix(oB, vec3(.42, .10, .07), ve * (.22 + .55 * uRouge)); oB = mix(oB, oB * vec3(1., .72, .68), .55 * uRouge);
+          diffuseColor.rgb = mix(oI, oB, smoothstep(.93 - px, 1.09 + px, oR)); diffuseColor.rgb *= 1. - .62 * smoothstep(-.15, -1.15, dO.y / .0205) - .22 * smoothstep(.75, 1.4, dO.y / .0205); }
+        #include <roughnessmap_fragment>`)
+      .replace('#include <clearcoat_normal_fragment_begin>', `#include <clearcoat_normal_fragment_begin>
+          vec3 refO = vec3(0.); if (ppOeil > 0.) { float oR = rO / .0205; vec3 vN = normalize(vNormal * (gl_FrontFacing ? 1. : -1.)), dX = dFdx(-vViewPosition), dY = dFdy(-vViewPosition); vec2 uX = dFdx(dO), uY = dFdy(dO); float dt = uX.x * uY.y - uX.y * uY.x; vec3 gT = vec3(0.); if (abs(dt) > 1e-14) { vec3 Tu = (dX * uY.y - dY * uX.y) / dt, Tv = (dY * uX.x - dX * uY.x) / dt; gT = normalize(Tu) * dO.x + normalize(Tv) * dO.y; }
+          vec3 cN = normalize(vN + gT * 17. * (1. - smoothstep(.85, 1.25, oR)) + (vec3(pnu(dO * 900.), pnu(dO * 900. + 9.), 0.) - .5) * .02); normal = cN; vec3 rf = reflect(-normalize(vViewPosition), cN); vec3 L1 = normalize(vec3(-.40, .36, .84)), L2 = normalize(vec3(.62, .10, .78)); vec2 b1 = vec2(rf.x - L1.x, rf.y - L1.y); float w1 = (1. - smoothstep(.10, .15, abs(b1.x))) * (1. - smoothstep(.13, .19, abs(b1.y))), w2 = 1. - smoothstep(.03, .10, length(vec2(rf.x - L2.x, rf.y - L2.y))); refO = uReflet * (w1 * .85 + w2 * .30) * (1. - .75 * smoothstep(1.0, 1.4, oR)); refO += uReflet * .035 * pow(1. - clamp(dot(cN, normalize(vViewPosition)), 0., 1.), 2.); }`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += refO;'); }; }
+    m.customProgramCacheKey = () => 'peau' + partie + (av ? 'b' : '') + (o.iris && tete ? 'oeil' : ''); m.needsUpdate = true; });
   return U;
 }

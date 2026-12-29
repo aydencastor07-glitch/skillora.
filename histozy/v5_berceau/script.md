@@ -1,0 +1,4 @@
+# Histozy v5 « Le berceau » — script validé par l'utilisateur (29 déc. 2026)
+Voix : narrateur britannique du compte ; la mère et le voisin parlent avec leur propre voix (lèvres synchronisées).
+
+I was putting out a fire in a house when we heard a woman scream. "MY BABY'S UPSTAIRS!" I charged into the flames. I found the bedroom, the cot, and pulled back the blanket. There was no baby. There was a bag, with a million pounds in it. She'd lied. She knew no firefighter would risk his life for money. Then, someone banged on the wall. "Help me!" It was her neighbour, eighty years old, trapped in the house next door. Nobody knew he was in there. The ceiling was coming down. It was the bag, or him. I threw the bag in the fire and ran to him. I carried him out on my back, just before it all collapsed. Outside, the woman screamed. "MY MONEY!" A million pounds, in ashes. Would you have done the same?

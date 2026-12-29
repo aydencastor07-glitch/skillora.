@@ -87,9 +87,10 @@ def image_geant(m, t, y, cles, idx):
     L = Image.new('RGBA', (W, H)); L.alpha_composite(T, ((W - T.width) // 2, int(y * H - T.height / 2)))
     return _ombre(L, 14, 160)
 
+LIVRES = True      # False quand les nombres ne sont pas des prix (200 enfants, 200 assiettes)
 def image_mot(m, t, y, cles, taille=86):
     w, a, b = m; txt = nettoie(w).upper()
-    if txt.replace(',', '').isdigit() and len(txt) >= 3 and txt.endswith('00'): txt = '£' + txt  # 200 / 400 -> £200 / £400
+    if LIVRES and txt.replace(',', '').isdigit() and len(txt) >= 3 and txt.endswith('00'): txt = '£' + txt  # 200 / 400 -> £200 / £400
     f = F('pop', taille)
     while f.getbbox(txt)[2] > W - 140 and f.size > 40: f = F('pop', f.size - 4)
     k = ease_back((t - a) / 0.13); s = 0.86 + 0.14 * k

@@ -5,10 +5,10 @@ import json, os, subprocess, sys
 ICI = os.path.dirname(os.path.abspath(__file__)); P = lambda *a: os.path.join(ICI, *a); R = os.path.join(ICI, '..', '..')
 sys.path.insert(0, os.path.join(R, 'voiture', 'tools'))
 sys.path.insert(0, os.path.join(R, 'histozy'))
-import soustitres_pro as ST
+import soustitres_pro as ST; ST.LIVRES = False
 from voix_claire import VOIX, FX_AVANT, FX_CLE, MASTER
 NARR = json.load(open(P('audio', 'mots.json'))); FIN = round(NARR[-1][2] + 0.10, 2)
-CLES = {'SCHOOL', 'CANTEEN', 'NOTE', "DON'T", 'EAT', 'WATCHING', 'COOK', 'STARING', 'MENU', 'HUNDRED', 'FORKS', 'FOOD', 'FIGHT', 'FLYING', 'HEADMASTER', 'RUINED', 'LOVELY', 'SAME', 'HANDWRITING', 'SAVE', 'TRY', 'WHITE', 'SICK', 'SHUT', 'SELL', 'LAND', 'PRISON', 'DETENTION', 'FAIR'}
+CLES = {'200', 'SCHOOL', 'CANTEEN', 'NOTE', "DON'T", 'EAT', 'WATCHING', 'COOK', 'STARING', 'MENU', 'HUNDRED', 'FORKS', 'FOOD', 'FIGHT', 'FLYING', 'HEADMASTER', 'RUINED', 'LOVELY', 'SAME', 'HANDWRITING', 'SAVE', 'TRY', 'WHITE', 'SICK', 'SHUT', 'SELL', 'LAND', 'PRISON', 'DETENTION', 'FAIR'}
 S = P('sfx'); T = os.path.join(R, 'truecrime'); S1 = os.path.join(T, 'v1_collins', 'sfx'); C2 = os.path.join(R, 'clipping', 'ep2', 'sfx'); V6 = os.path.join(T, 'v6_pead', 'sfx'); H2 = os.path.join(R, 'histozy', 'v2_parachute', 'sfx'); H3 = os.path.join(R, 'histozy', 'v3_remplacant', 'sfx'); H4 = os.path.join(R, 'histozy', 'v4_serrurier', 'sfx')
 # (dossier, son, début, niveau visé en dB, durée, début dans le son) — tous les bruitages viennent d'ElevenLabs
 SFX = [(S, 'cantine', 0.0, -25, 11.9, 0.0), (S, 'cantine', 11.6, -25, 3.2, 1.0), (S1, 'whoosh', 0.02, -23, .8, 0), (S, 'assiette', 0.95, -20, .8, 0), (H3, 'papier', 2.10, -19, 1.0, 0.2), (S1, 'boom', 2.62, -20, 1.0, 0), (S1, 'whoosh', 4.52, -25, .5, 0), (S1, 'boom', 5.28, -18, 1.2, 0), (C2, 'riser', 5.9, -25, 1.3, 0.6),

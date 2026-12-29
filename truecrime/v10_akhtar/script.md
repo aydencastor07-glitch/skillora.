@@ -7,9 +7,12 @@ Voix : réglage exact de la v8 (une seule consigne, 2 prises, pas d'accélérati
 ## Ce qui est faible dans l'original
 Accroche = un seul plan de 11 s sans mouvement ; photos fixes de 5 à 7 s ; 9 s de liste de lieux ; pas de relance ; ne dit pas comment il est repéré ; fin sans question.
 
+## Script original (sous-titres de la vidéo)
+This disturbing footage captures a British terrorist sharpening knives in his bedroom to brutally behead the British royal family and then fly the flag of Islam above Buckingham Palace. 22 year old Ilyas Akhtar was secretly preparing for a shocking campaign of terrorist violence. He immersed himself in extremist propaganda while collecting almost 50 knives. But his ambitions went far beyond the royal family. He planned brutal attacks on soldiers at Victoria Barracks in Windsor, as well as schools, churches, supermarkets, football grounds and crowded public places. He even considered hijacking a passenger plane and crashing it into Parliament. To get himself mentally prepared, he set fire to a church in Slough before planting a fake bomb outside a supermarket, triggering terrifying panic. Akhtar then set fire to Slough Ice Arena, causing an explosion, before following up with another arson attack at Salt Hill Activity Centre, where further fires and explosions were started. Police arrested him nearby and uncovered the scale of his preparations. He had been researching terrorist attacks, collecting weapons and experimenting with dangerous materials. Akhtar later admitted the arson attacks were intended to build his confidence before carrying out the killings he had planned. In December 2026, he was sentenced to 20 years in prison.
+
 ## Script français (une seule partie)
-Cet homme aiguise ses couteaux dans sa chambre. Et il se filme.
-Dans son téléphone, il a écrit son plan : décapiter la famille royale, et planter son drapeau sur Buckingham Palace.
+Cet homme voulait décapiter la famille royale. Là, il aiguise ses couteaux, dans sa chambre.
+Son plan ? Planter son drapeau sur Buckingham Palace.
 Il dit qu'il est sorti tuer plus de soixante-dix fois.
 Et celui qui l'a fait tomber n'était même pas policier.
 

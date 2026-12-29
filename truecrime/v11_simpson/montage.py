@@ -37,7 +37,7 @@ def sfx():
         w('pourquoi'), (S7, 'feutre', D['pourquoi'] + .72, .45, .7, 0), (S1, 'shutter', D['balance'], .35, .4, 0), i(D['balance'] + 1.05, .45), (S, 'tiroir', D['cherche'], .45, 1.35, .1), (S, 'erreur', D['rien'] + .02, .40, .6, 0),
         w('jamais', .25), i(D['jamais'] + .92, .3), b('faux', .30), (S, 'miroir', D['faux'] + 1.30, .55, .9, .1), (S6, 'marteau', D['perpete'] + .30, .60, .9, 0), (S6, 'cellule', D['dehors'] + .26, .50, 1.2, 1.2), (C2, 'coeur', D['fin'], .5, 1.3, 0), b('fin', .30)]
 DEC = '0'   # décalage des sous-titres (px) quand un visage occupe leur place
-ZONES = []
+ZONES = [(0, TR, -660), (D['quitte'], D['promet'], 290), (D['regarde'], D['eglise'], 70), (D['pourquoi'], 50.28, 190), (50.28, D['balance'], -75)]
 for a, b_, y in ZONES: DEC = 'if(between(t\\,%.3f\\,%.3f)\\,%d\\,%s)' % (a, b_ - .01, y, DEC)
 
 def niveau(f, off, dm):   # niveau max (fenêtres de 0,1 s) de l'extrait, en dB

@@ -1,4 +1,4 @@
-# True crime v12 — Kevin Pead, nouvelle version (proposé le 30 déc. 2026, à valider)
+# True crime v12 — Kevin Pead, nouvelle version (proposé le 30 déc. 2026, français validé le 30 déc.)
 
 Référence : TikTok « Criminals Explained part 183 » (73,8 s, plus de 4 millions de vues). Durée visée : 61 à 65 s maximum.
 
@@ -29,6 +29,16 @@ Sauf que sous la table, il y avait plus de mille taches de sang.
 Coupable. Prison à vie. 23 ans minimum.
 Ses enfants, eux, n'ont plus de maman.
 Alors, 23 ans pour ça… c'est assez ?
+
+## Version anglaise finale = texte exact de la voix (envoyée le 30 déc. 2026, 65 s)
+This is the horrifying moment cameras capture a blood-covered killer walking the streets in broad daylight, moments after smashing an innocent mother's head in for over 45 minutes.
+An ambulance is coming. But not for her. For him.
+This is Kevin. This is Lisa-Marie. He's high on crack. He meets her in a shop. They go to her place. The door closes. And he starts hitting her.
+35 minutes later, he walks out, with blood on him. He could get help. He goes back in. 15 minutes later, he's out again. Covered in her blood.
+A woman sees him. She calls 999. The ambulance comes. For him. He admits he hit her. Again and again. But he never says where she is.
+Lisa-Marie is home. Alone. Still alive. They find her too late. Six days later, she dies.
+In court, he says he never meant to seriously hurt her. But under the table: over a thousand drops of blood.
+Guilty. Life in prison. At least 23 years. Her children lost their mum. 23 years for this. Is that enough?
 
 ## Faits (extraits de recherche du 30 déc. 2026 ; pages complètes bloquées par le réseau)
 - Maman confirmée : « She will be missed by her children forever » (déclaration de la famille). Fille unique.

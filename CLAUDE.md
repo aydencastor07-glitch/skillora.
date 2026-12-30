@@ -97,3 +97,7 @@
 
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.
+
+## Proposer des idées d'histoires (demande du 30 déc.)
+- Donner seulement des idées COURTES : l'accroche + la fin (1-2 lignes chacune). Pas de script complet avant que l'utilisateur ait choisi un numéro.
+- Histozy école : l'accroche commence par « J'étais… », et l'histoire concerne TOUTE la classe ou TOUTE l'école (pas seulement le héros).

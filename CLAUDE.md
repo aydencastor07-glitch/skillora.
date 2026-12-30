@@ -16,6 +16,7 @@
 - Ne jamais changer un script déjà donné sans le dire clairement.
 - Citations : uniquement de vraies citations, introduites par « X sagte: ».
 - Quand l'utilisateur demande le script en français d'abord : donner le français, puis l'allemand seulement après validation.
+- Dès que la voix off est finie (script déjà validé) : lancer directement les animations et le montage, sans redemander de validation, à chaque fois (demande de l'utilisateur, 30 déc.).
 - Pour le livre : dire « ce livre / dieses Buch », jamais « mon livre ».
 
 ## Temu (code alq393258)

@@ -7,7 +7,7 @@ n = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 'audio/prise_a.
 W = [(w['text'], w['start'], w['end']) for w in json.load(open('audio/stt_a.json'))['words'] if w['type'] == 'word']
 court = [i for i, w in enumerate(W) if w[0] == 'court,']; assert len(court) == 2
 CA, CB = W[court[0] - 1][1], W[court[1] - 1][1]                       # « In court … dies. » dit deux fois : on retire le premier passage
-PARA = {'An', 'This1', '35', 'In', 'And3', 'Guilty.'}; PARTIE = float(os.environ.get('PARTIE', .38)); NORMAL = float(os.environ.get('NORMAL', .27)); VIRG = float(os.environ.get('VIRG', .15))
+PARA = {'An', 'This1', '35', 'In', 'And3', 'Guilty.'}; PARTIE = float(os.environ.get('PARTIE', .36)); NORMAL = float(os.environ.get('NORMAL', .27)); VIRG = float(os.environ.get('VIRG', .15))
 G = [w for w in W if not (CA - .03 <= w[1] < CB - .03)]
 # petits morceaux retirés pour tenir en 1:05 sans accélérer (toujours entre deux silences)
 RETIRE = ['He buys alcohol.', 'Instead,', 'In the street,', 'Inside,', 'And all this time,', 'So,']; coupures = set()

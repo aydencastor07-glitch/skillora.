@@ -93,6 +93,7 @@
 - Retour du 29 déc. (v5 pompier) : premier casque « très mal fait », uniforme « ne ressemble pas du tout à un uniforme de pompier ». → Pour tout uniforme, casque, véhicule ou objet de métier : chercher d'abord de VRAIES photos (l'API Pexels marche ici), copier formes, matières et détails, comparer côte à côte AVANT de faire les plans. Tenue de pompier validable : `truecrime/moteur/pompier_tenue.js` ; flammes réalistes : `truecrime/moteur/berceau_decor.js`.
 - Retour du 29 déc. : « Le remplaçant » (examen, mot sous la porte) = plus de 25 000 vues → recopier cette formule dans d'autres situations à l'école.
 - Retour du 30 déc. : « La cantine » (v6) = plus de 33 000 vues, encore mieux → le style ÉCOLE est la formule du compte, continuer (prochaine : v7 « L'alarme »).
+- Retour du 31 déc. sur les VOIX DES PERSONNAGES (policiers, directeur, hommes…) : jamais de voix bizarre (trop grave, déformée, robotique, caricaturale). Voix d'acteur naturelle, adaptée à l'âge et au métier, avec de vraies EXPRESSIONS (ferme, gêné, voix qui se brise…). Écouter / contrôler plusieurs prises avant de choisir.
 - Retour du 29 déc. sur le SON : la voix est bonne mais trop faible et pas claire. → Toujours utiliser le réglage `histozy/voix_claire.py` (moins de graves, plus de présence 1,5-5 kHz, voix plus forte, bruitages plus bas) et mesurer comme sur un téléphone (passe-haut 500 Hz : ≈ -15,5 LUFS, avant -18,4).
 
 ## Effets sonores (TOUTES les vidéos)

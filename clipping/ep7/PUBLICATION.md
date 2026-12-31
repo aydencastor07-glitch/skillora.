@@ -2,7 +2,7 @@
 
 Règles lues dans la vidéo de l'utilisateur (app.vyro.com) :
 - 0,75 $ pour 1 000 vues, 5 000 vues minimum par vidéo, 1 000 $ maximum par vidéo. Fin 12 jours après le 31/12/2026, 56 % du budget déjà utilisé le 31/12.
-- Hashtags obligatoires : #beastgames3 et #mrbeastpartner (sur TikTok, ajouter aussi #AD). Interdits : hashtags, logos, filigranes « not affiliated with the campaign » (donc pas de #fyp, #viral, autre marque). #MrBeast n'est pas cité par la règle : lié à la campagne, risque faible, au choix de l'utilisateur.
+- Hashtags obligatoires : #beastgames3 et #mrbeastpartner (#mrbeastpartner = mention de partenariat. TikTok : « Hashtag or #AD on video » → #AD dans la description PAS obligatoire ; option « Maximize TikTok reach » : outil « Add #AD » de Vyro qui écrit #AD sur la vidéo AVANT de poster, 60 s et 200 Mo max). Interdits : hashtags, logos, filigranes « not affiliated with the campaign » (donc pas de #fyp, #viral, autre marque). #MrBeast n'est pas cité par la règle : lié à la campagne, risque faible, au choix de l'utilisateur.
 - TikTok, YouTube Shorts, Instagram Reels, en anglais, 10 s minimum. J'aime et commentaires ouverts. Pas de collab, pas de story, pas de vues achetées, jamais deux fois le même clip sur le même compte.
 - Rien de négatif ou de trompeur sur l'émission ou les candidats.
 - Soumettre le lien sur Vyro tout de suite après chaque publication (les vues comptent à partir de là).

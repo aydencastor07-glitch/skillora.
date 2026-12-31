@@ -48,7 +48,7 @@ def sfx():
         (S7, 'frotte', D['fouille'], .45, .9, .5), i(D['heroin'] + .03, .45), i(D['cannabis'] + .04, .45), i(D['knife'] + .24, .50), (S2, 'lame', D['knife'] + .10, .35, .5, .1), b('tribunal', .30), i(D['tribunal'] + .78, .30), i(D['avoue'] + .04, .35), i(D['avoue'] + 1.10, .35), (S6, 'cellule', D['quatre'] + .02, .65, 1.4, 1.2), (H5, 'feu', D['feu'] - .05, .40, .80, 5.0), i(D['feu'] + .30, .40)] + \
         [(S7, 'feutre', D['feuille'] + .04 + .20 * k, .40, .22, .05) for k in range(3)] + [i(D['feuille'] + .86, .50), (C2, 'coeur', D['pensez'], .50, 2.5, 0), (H5, 'feu', D['pensez'], .30, 2.6, 7.0), i(D['pensez'] + .42, .30), i(D['fin'] + .06, .40), i(D['fin'] + .78, .45)]
 DEC = '0'   # décalage des sous-titres (px) quand un visage ou une main occupe leur place
-ZONES = []
+ZONES = [(NH / 30, 23.92, 2500), (23.92, N3 / 30, 455), (D['feuille'] + .02, D['pensez'], 440), (D['fin'], FIN + 1, 520)]
 for a, b_, y in ZONES: DEC = 'if(between(t\\,%.3f\\,%.3f)\\,%d\\,%s)' % (a, b_ - .01, y, DEC)
 
 def niveau(f, off, dm):   # niveau max (fenêtres de 0,1 s) de l'extrait, en dB

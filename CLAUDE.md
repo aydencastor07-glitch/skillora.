@@ -63,6 +63,7 @@
 - Sous-titres professionnels : une seule ligne, taille modeste, sur le torse (pas de gros texte qui prend l'écran).
 - Le personnage principal doit rester bien visible : ne pas remplacer toute la vidéo par des animations.
 - Beaucoup d'animations stylées FUSIONNÉES avec la vraie vidéo : balle 3D qui part de la vraie balle, caméra qui la suit, vitesse affichée, ralentis, objets 3D derrière / devant lui, animations qui illustrent ce qu'il dit pendant qu'il parle. Moteur : `clipping/ep2/moteur.py`.
+- Beast Games / MrBeast (demande du 31 déc.) : ouvrir sur MrBeast (très connu) qui explique le défi, puis montrer l'action du défi ; durées variées (20, 30, 40, 50 s) ; uniquement des moments à potentiel viral. Règles de la campagne : `clipping/ep7/PUBLICATION.md`.
 - Clips de 20 s minimum (≈ 30 s), 5 par vidéo, moments à fort potentiel viral. Chiffres absents de la source (vitesse, hauteur) = toujours marqués « EST. ».
 
 ## Vidéos recréées à partir d'une vidéo TikTok (true crime et autres) : pas de flou

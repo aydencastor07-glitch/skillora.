@@ -68,7 +68,7 @@ async function harris() {
 }
 // ---------- la classe : 9 types d'élèves, réutilisés (textures partagées) avec d'autres tailles et d'autres places ----------
 const copier = (src, n) => { n.meshes.forEach((m, i) => { m.geometry = src.meshes[i].geometry; m.material = src.meshes[i].material; m.visible = src.meshes[i].visible; }); return n; };
-const brun = [58, 40, 28], TYPES = {
+const brun = [58, 40, 28]; export const TYPES = {
   A: { corps: 'lawyer', tete: 'kid', ht: 1.78, ts: 0.94, col: null },
   B: { corps: 'lawyer', tete: 'kid', ht: 1.78, ts: 0.95, col: [168, 136, 92] },
   C: { corps: 'lawyer', tete: 'plaintiff', ht: 1.78, ts: 0.955, peau: (r, g, b) => [r * 0.52, g * 0.42, b * 0.38] },

@@ -88,3 +88,4 @@ export async function troupe(scene, qui, places = []) {
   await RealHuman.loadClips(['idle', 'walk', 'walk2', 'slowwalk', 'run2', 'run'], './jeu2/mocap/'); const F = { proviseur, flic: fauxFlic, evade, tom }, R = {}; qui.forEach(n => R[n] = null);
   await Promise.all([...qui.map(async n => { if (n === 'heros') { R.heros = (await troupeCantine(scene, ['heros'])).heros; return; } const a = await F[n](), po0 = a.poser.bind(a), su = a.suivi || suivre(a.t || a.h); a.poser = (...x) => { po0(...x); su(); }; a.root.traverse(o => { if (o.isInstancedMesh) o.receiveShadow = true; }); scene.add(a.root); a.visible = false; R[n] = a; }), (async () => { R.eleves = await Promise.all(places.map((p, i) => eleve(p.type, p.taille, i * 1.7 + 1))); for (const a of R.eleves) { scene.add(a.root); a.visible = false; } })()]); return R;
 }
+export { casquette, finir };

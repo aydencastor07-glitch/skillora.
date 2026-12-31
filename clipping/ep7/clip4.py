@@ -1,0 +1,21 @@
+from moteur import *
+c=Clip('4_wrong_heart')
+c.S(1029.28,1034.74,[(1029.28,.72),(1030.3,.72),(1031.2,.55),(1031.8,.5)],.38,[(1032.74,.64),(1034.7,.54)])
+c.S(1041.20,1045.24,.48,.84,sy=1570)
+c.S(1045.30,1048.60,dict(K=[(.54,.42,1.)],devant=arriere((.1,3.2,cible(540,760)))))
+c.S(1050.06,1051.72,.47)
+c.S(1082.32,1084.6,.52,sub=False)
+c.S(1086.98,1089.45,.48,dict(K=[(.53,.42,1.)],devant=arriere((.0,1.4,cible(540,800)))))
+c.S(1092.62,1097.25,.6,[(1094.3,.16),(1095.5,.16),(1096.9,.5)])
+c.S(1098.92,1104.86,.33,.56,.55,.55)
+c.S(1106.38,1111.55,.42,.36)
+c.S(1112.38,1118.32,.5,.17,dict(K=[(1115.2,.55),(1115.6,.6),(1118.3,.55)],devant=devant((.36,2.,eclats(520,740,90,5)))))
+c.S(1124.40,1125.54,.45); c.S(1126.44,1128.0,.48)
+c.p(1132.40,1134.45,(.48,.42,1.),va=1132.58)
+c.S(1140.42,1148.85,.72,dict(K=[(.5,.42,1.)],devant=ensemble(arriere((0,3.8,eau(lambda u,d:2000-1130*ease(u/1.3)-70*math.sin(u*1.7),amp=36,op=.72))),devant((0,3.8,eau(lambda u,d:2020-640*ease(u/1.6)+55*math.sin(u*2.1),amp=30,op=.42))))),queue=.03)
+noms(c,NOMS); c.corr.update({1043.88:'card,',1112.95:'Sorry,'})
+M=[m for m in json.load(open(ICI+'/mots2.json')) if 1113<m[1]<1115.5]; c.corr.update({round(a,2):'eliminated.' for m,a,b in M if m.startswith('immol') or m.startswith('humil')})
+titre(c,'WHOSE HEART DOES SHE SMASH? :1f494:',y=1490)
+T=c.T
+c.son('boom',.02,-10); c.son('danger',T(1045.4),-15,d=1.4); c.son('coeur',T(1045.3),-10,d=4.6); c.son('danger',T(1088.1),-13,d=1.2); c.son('lourd',T(1088.1),-9); c.son('coeur',T(1106.4),-13,d=5); c.son('riser',T(1113.5),-13,d=2.1); c.son('impact',T(1115.62),-7); c.son('craque',T(1115.66),-10); c.son('eau',T(1145.2),-13,d=3.4); c.son('vent',T(1145.2),-20,d=3.4)
+c.flash=[(T(1115.62),.6,.14),(T(1045.31),.25,.12)]; c.coups=[(.02,.6),(T(1115.62),1.4),(T(1088.1),.7)]

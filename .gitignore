@@ -37,6 +37,7 @@ roblox_zetastory/ep07_boing/frames720/
 
 # clipping: médias sources
 clipping/**/src/
+clipping/**/ref/
 clipping/**/*.mp4
 clipping/**/*.mov
 clipping/**/out/

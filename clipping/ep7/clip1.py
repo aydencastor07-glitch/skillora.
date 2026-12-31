@@ -2,8 +2,8 @@ from moteur import *
 c=Clip('1_dont_touch_the_line')
 J=dict(K=[(.29,.42,1.)],devant=arriere((.0,3.2,eau(lambda u,d:1560-590*ease(u/2.9),ligne=905))))
 c.S(79.62,88.13,.5,J,.5,.5)
-c.S(393.16,396.86,dict(split=((.36,.6,1.),(.79,.55,1.25))))
-c.S(414.62,418.12,dict(split=((.35,.6,1.),(.73,.6,1.3))),.33)
+c.p(393.16,397.44,split=((.36,.6,1.),(.79,.55,1.25)),vb=396.82); c.it[-1].update(et=True)  # image un peu ralentie pour garder toute la phrase
+c.S(414.62,418.12,dict(split=((.35,.6,1.),(.73,.6,1.3))),.37)
 c.S(456.93,459.42,.48,.68)
 c.S(463.60,467.58,dict(split=((.47,.45,1.),(.47,.5,1.,.47,2.21))),.5)
 c.S(472.78,474.62,.72,.51)

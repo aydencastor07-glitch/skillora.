@@ -133,7 +133,7 @@ class Clip:
                 return
     # image
     def vue(s,n,w,h):
-        i=s.item(n); u=(n-i['n0']); ts=min(i['vb'],max(i['va'],i['a']+u/FPS*i['vit'])); ts=i['va']+(i['b']-i['va'])*u/i['n'] if i['et'] else ts; f=lire(int(round(ts*FPS))); t=n/FPS
+        i=s.item(n); u=(n-i['n0']); ts=min(i['vb'],max(i['va'],i['a']+u/FPS*i['vit'])); ts=i['va']+(i['vb']-i['va'])*u/i['n'] if i['et'] else ts; f=lire(int(round(ts*FPS))); t=n/FPS
         amp=sum(a*math.exp(-(t-q)*9) for q,a in s.coups if 0<=t-q<.7); dx=amp*22*math.sin(t*91); dy=amp*18*math.sin(t*77+1)
         if i['nb']: g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY); f=cv2.addWeighted(f,1-i['nb'],cv2.cvtColor(g,cv2.COLOR_GRAY2BGR),i['nb'],0)
         if i.get('r90'):  # vue du dessus tournée d'un quart de tour : plein écran, sans perte

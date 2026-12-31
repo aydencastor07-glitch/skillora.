@@ -17,7 +17,7 @@ c.S(2350.42,2351.95,.5,.52)
 c.S(2355.16,2357.15,.5,.48)
 c.S(2365.64,2367.20,.64,.63)
 c.S(2387.86,2394.22,.64,(.62,.5,1.),.16,dict(K=[(.58,.42,1.)],devant=ensemble(arriere((.1,1.8,pluie(34,4))),devant((.1,1.8,mot('$1,000,000',540,1475,190,VERT,sombre=0))))),queue=.03)
-noms(c,NOMS)
+noms(c,NOMS); c.corr.update({2308.3:'fair'})
 titre(c,'ONE OF THEM GETS\n0 VOTES :1f633:',y=1140)
 T=c.T
 c.son('boom',.02,-10)

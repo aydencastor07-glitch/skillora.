@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { V, PI, scene, camera, image, renderer, so, he, grade, J } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js'; import { RealHuman, Acteur } from './moody_acteurs.js';
+await document.fonts.load('900 40px Titre'); textures(); await photos(renderer); await RealHuman.loadClips(['idle'], './jeu2/mocap/');
+const N = ['dad', 'g_Male_Adult_01', 'g_Male_Adult_04', 'g_Male_Adult_09', 'plaintiff', 'lawyer', 'judge', 'police', 'kid'], A = [];
+for (const [i, n] of N.entries()) { const a = new Acteur(await RealHuman.create('./jeu2/models/' + n + '.glb', { heightM: 1.8, seed: i })); scene.add(a.root); A.push(a); console.log(n, a.h.face.length, Object.keys(a.h.bones).length, a.h.meshes.map(m => (Array.isArray(m.material) ? m.material : [m.material]).map(q => q.name)).join('|')); }
+scene.background = new THREE.Color('#8fa3b5'); scene.environment = PH.env; scene.environmentIntensity = 0.8;
+window.frame = t => { A.forEach((a, i) => { J(a, V((i % 9 - 4) * 0.62, 0, 0), 0.25, 2, {}, {}, null); }); const v = t | 0; camera.position.set(v ? (v - 2) * 1.86 : 0, v ? 1.62 : 1, v ? 4.3 : 14); camera.lookAt(v ? (v - 2) * 1.86 : 0, v ? 1.60 : 0.95, 0); camera.fov = v ? 42 : 42; if (v) camera.fov = 44; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); so('#fff0dc', 3.2, V(0.7, 0.7, 0.7), V(0, 1, 0), 6); he('#cfdcea', '#6b6258', 0.5); grade({ e: 1.1 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; };
+window.pret = true;
+</script></body></html>

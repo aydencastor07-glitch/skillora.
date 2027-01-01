@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { V, PI, scene, camera, image, renderer, so, he, grade, J, pFin } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js'; import { troupe } from './corps_acteurs.js'; import { vie } from './vie.js'; import { accrocher } from './moody_acteurs.js';
+import { organes, transparent, PLAIE, DIR, BLESSE } from './corps_organes.js'; import { couteau } from './akhtar_decor.js';
+await document.fonts.load('900 40px Titre'); textures(); await photos(renderer); const { heros: H, chir: C } = await troupe(scene), O = organes(); accrocher(H.h, O.G, 'Bip01_Spine'); const T = transparent(H);
+const K = couteau(2), KG = new THREE.Group(); KG.add(K); K.position.y = -0.062; KG.position.copy(PLAIE); KG.quaternion.setFromUnitVectors(V(0, 1, 0), DIR); accrocher(H.h, KG, 'Bip01_Spine');
+scene.background = new THREE.Color('#9cc4e4'); scene.environment = PH.env; scene.environmentIntensity = 0.95;
+const P = [['h', 0.2, 0.62, 1.66, 0], ['h', -0.5, 0.62, 1.66, 0], ['h', 0.35, 4.6, 0.95, 0], ['h', 0.25, 1.35, 1.12, 1], ['h', -0.45, 1.1, 1.08, 1], ['h', 0.3, 2.2, 1.25, 4], ['c', 0.25, 0.7, 1.68, 0], ['c', 0.3, 3, 1.2, 0], ['h', 0.9, 1.1, 1.08, 1]];
+window.frame = t => { const [q, ry, d, y, r] = P[t | 0], a = q === 'h' ? H : C; H.visible = a === H; C.visible = a === C; const [po, f] = vie(2 + t, 3, {}, {}); J(a, V(0, 0, 0), ry, 2, po, f, null); O.G.visible = r > 0; O.sang.uA.value = t === 4 ? 1 : 0; O.sang.uY.value = 1.05; const c = KG.getWorldPosition(V(0, 0, 0)); T.maj(c.clone().add(V(0, 0.02, -0.05)), r, t); BLESSE.uBl.value.copy(c); BLESSE.uBk.value = 0.4; camera.position.set(0, y, d); camera.lookAt(0, y, 0); camera.fov = 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); so('#fff0dc', 3.3, V(0.8, 0.8, 0.7), V(0, 1, 0), 2.2); he('#cfe2f4', '#8d7a66', 0.55); grade({ e: 1.05, s: 1.1, v: 0.1, h: 0.3, g: 0.01, n: 0.3 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; };
+window.pret = true;
+</script></body></html>

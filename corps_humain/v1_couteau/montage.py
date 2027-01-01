@@ -6,7 +6,7 @@ import numpy as np
 ICI = os.path.dirname(os.path.abspath(__file__)); P = lambda *a: os.path.join(ICI, *a); R = os.path.join(ICI, '..', '..')
 sys.path[:0] = [os.path.join(R, 'histozy'), os.path.join(R, 'voiture', 'tools')]
 import soustitres_pro as ST; ST.LIVRES = False
-from voix_claire import VOIX, FX_AVANT, FX_CLE, MASTER
+from voix_claire import VOIX, FX_AVANT, FX_CLE, MASTER; MASTER = MASTER.replace('volume=1.2dB', 'volume=2.6dB')
 SORTIE = P('corps_v1_couteau.mp4')
 MOTS = json.load(open(P('audio', 'mots.json'))); MOTS = MOTS.get('mots', MOTS) if isinstance(MOTS, dict) else MOTS; FIN = round(MOTS[-1][2] + 0.14, 2)
 CLES = {'STABBED', "DON'T", 'PULL', 'RIP', 'KILL', 'INSIDE', 'BLOOD', 'VESSEL', 'PLUG', 'GONE', 'FILLS', 'MOVES', 'CUT', '999', 'PRESS', 'NEVER', 'EITHER', 'SIDE', 'LOCK', 'PARAMEDICS', 'SURGEON', 'KILLED', 'ALIVE'}
@@ -40,7 +40,7 @@ def mixage():
     fc += ['%samix=inputs=%d:normalize=0,alimiter=limit=0.8:level=disabled,%s[fx]' % (''.join(sx), len(sx), FX_AVANT), '[fx][cle]%s[fxd]' % FX_CLE, '[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,%s[a]' % (FIN, FIN - 0.05, MASTER)]
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]', '-r', '30', '-c:v', 'libx264', '-crf', '19', '-maxrate', '11M', '-bufsize', '22M', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-t', '%.2f' % FIN, '-movflags', '+faststart', SORTIE], check=True)
 # décalage vertical des sous-titres (pixels) selon le plan : jamais sur un visage ni sur un geste important
-ZONES = []
+ZONES = [(0, 0.42, -330), (0.42, 1.12, -640), (18.40, 20.14, 105), (26.40, 27.76, -290), (32.10, 33.56, 70), (33.56, 40, -340)]
 DEC = '0'
 for a, b, y in ZONES[::-1]: DEC = 'if(between(t\\,%.2f\\,%.2f)\\,%d\\,%s)' % (a, b, y, DEC)
 if __name__ == '__main__':

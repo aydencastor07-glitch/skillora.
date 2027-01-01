@@ -103,6 +103,7 @@
 
 ## Nouveau compte « corps humain / survie » (demande du 1er janv. 2027)
 - Fusion de deux vidéos données par l'utilisateur : rendu beau, lumineux et TRÈS dynamique de la vidéo 1 (« wooden leg » : un problème → une solution → un nouveau problème, tout se transforme à l'écran, le personnage ne s'arrête jamais, 9 coupes en 55 s, 185 mots/min) + sujets et effets de la vidéo 2 (« nosebleed » : « If you…, don't… », corps transparent, organes, étiquettes ✗ / ✓, étapes numérotées, chrono, 41 coupes en 73 s, 172 mots/min, phrase de fin qui retourne le début).
+- Langue : anglais UK (999, A&E). Durée : 40 s MAXIMUM tant que le compte est nouveau (demande du 1er janv.). Script en français d'abord, puis anglais après validation.
 - La vidéo 2 n'est pas assez dynamique pour l'utilisateur → toujours pousser le mouvement.
 - Faits médicaux toujours vérifiés (sources sérieuses) avant le script ; pas de sang qui gicle ni de plaie ouverte (corps transparent à la place).
 

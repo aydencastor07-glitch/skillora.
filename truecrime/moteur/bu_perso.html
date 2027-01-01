@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { V, PI, scene, camera, image, renderer, so, he, sp, pt, grade, J, pFin } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js'; import { troupe } from './bus_acteurs.js'; import { vie } from './vie.js';
+await document.fonts.load('900 40px Titre'); textures(); await photos(renderer); const R = await troupe(scene, 'IGKHAFCDE'.split('').map((t, i) => ({ type: t, taille: 1.62 + 0.02 * i })));
+const A = [R.monsieur, R.chauffeur, R.heros, R.brute, ...R.classe.slice(0, 4)]; console.log('morphs', A.map(a => (a.t || a.h).face.length).join());
+scene.background = new THREE.Color('#5b6670'); scene.environment = PH.env; scene.environmentIntensity = 0.7;
+window.frame = t => { const i = Math.floor(t), v = Math.round((t % 1) * 10), a = A[i]; A.forEach(x => x.visible = false); a.sale(v < 3 ? 1 : 0); const [q, g] = vie(2 + t, i, {}, {}); J(a, V(0, 0, 0), [0.25, 0.3, -0.6][v] ?? 0.3, 2 + t, q, g, null); const e = a.tete(), D = [0.75, 4.2, 0.75][v], y = v === 1 ? 0.95 : e.y - 0.01; camera.position.set(e.x, y + 0.02, e.z + D); camera.lookAt(e.x, y, e.z); camera.fov = 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); so('#fff0dc', 3.2, V(0.9, 0.7, 0.5), V(0, 1.2, 0), 1.6); he('#cfdcea', '#6b6258', 0.35); grade({ e: 1 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; };
+window.pret = true;
+</script></body></html>

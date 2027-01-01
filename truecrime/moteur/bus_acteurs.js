@@ -1,0 +1,33 @@
+// Histozy v9 (Le bus) : le héros roux, le harceleur, le policier (v8), le gros monsieur barbu (carrure élargie, entaille au front), le chauffeur (chemise bleu clair), les élèves. Après l'accident : visages et uniformes salis (a.sale(0/1)).
+import * as THREE from 'three';
+import { RealHuman, V, fbm, changer, garder, parPartie, grossir, lum, mix, ss, Acteur, planter, brinDroit, poil } from './moody_acteurs.js';
+import { troupe as troupeV8 } from './arrestation_acteurs.js';
+import { troupe as troupeS } from './serrurier_acteurs.js';
+import { lisser, peau } from './peau.js';
+import { dents } from './spray_acteurs.js';
+import { suivre, cilsVrais } from './vie.js';
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const corps = a => a.c || a.h, tete = a => a.t || a.h;
+// deux jeux de textures : avant (0) et après (1) ; on garde les deux et on échange
+function variante(a, H, part, S, pixel, dessus) { const L = []; parPartie(H, part, m => { if (m.map) L.push([m, m.map]); }); changer(H, part, S, pixel, dessus); const Q = L.map(([m, t]) => [m, t, m.map]); Q.forEach(([m, t]) => m.map = t); (a.vars = a.vars || []).push(Q); a.sale = k => { for (const q of a.vars) for (const [m, x, y] of q) { const n = k ? y : x; if (m.map !== n) m.map = n; } }; a.sale(0); }
+const suieT = (f, gr = 0) => (r, g, b, u, v) => { if (u < 0.36 && v < 0.2 || v < 0.24 || dents(r, g, b, u, v)) return; const n = ss(0.50, 0.74, fbm(u * 9 + gr, v * 9 + 4 + gr)) * (0.45 + 0.8 * fbm(u * 70, v * 34)) * f; return mix([r, g, b], [48, 40, 35], cl(n * 0.62)); };
+const saleC = (gr = 0) => (r, g, b, u, v) => { const n = ss(0.50, 0.72, fbm(u * 8 + gr, v * 8 + 2)) * (0.5 + 0.7 * fbm(u * 60, v * 60)); return n > 0.02 ? mix([r, g, b], lum(r, g, b) > 120 ? [122, 108, 88] : [66, 56, 46], cl(n * 0.55)) : undefined; };
+// entaille au front et filet de sang (repère de la texture du visage : u = 0.5 au milieu, v vers le haut)
+const entaille = (u0, v0, k = 1) => (r, g, b, u, v) => { let p = null; const ce = Math.hypot((u - u0 - 0.10 * (v - v0)) / 0.030, (v - v0 - 0.18 * (u - u0)) / 0.0042); if (ce < 1) p = mix([r, g, b], [70, 6, 8], 0.94 * k); else if (ce < 3.2) p = mix([r, g, b], [128, 22, 22], (1 - ss(1, 3.2, ce)) * 0.75 * k); for (const [du, l, w] of [[-0.012, 0.150, 0.0052], [0.010, 0.085, 0.0042], [0.019, 0.045, 0.0032]]) { const y = (v0 - v) / l; if (y < 0 || y > 1) continue; const x = u0 + du + 0.006 * Math.sin(y * 7 + du * 300) + (du < 0 ? -0.020 * y * y : 0.004 * y), ww = w * (1 - 0.35 * y) * (0.8 + 0.4 * fbm(u * 90, v * 60)), d = Math.abs(u - x) / ww; if (d < 1.25 || y > 0.94 && Math.hypot((u - x) / (w * 1.3), (y - 0.95) * 9) < 1) p = mix(p || [r, g, b], [112, 10, 12], (1 - ss(0.75, 1.25, d)) * 0.92 * k); } return p || undefined; };
+async function chauffeur() {
+  const c = await RealHuman.create('./jeu2/models/dad.glb', { heightM: 1.77, seed: 9 }), BL = [150, 180, 214];
+  changer(c, 'body', 2048, (r, g, b, u, v) => { const l = lum(r, g, b), jean = v > 0.575 && (u < 0.32 || u > 0.68), a = Math.abs(u - 0.5), print = a < 0.085 && v > 0.25 && v < 0.47, n = 0.9 + 0.2 * fbm(u * 60, v * 60); if (jean) { const q = (0.5 + l / 210) * n; return [34 * q, 38 * q, 48 * q]; }
+    if ((b > r * 1.12 && v > 0.12) || print) { const q = (print ? 0.98 : 0.62 + l / 190) * n; if (v < 0.5 && a < 0.002 && v > 0.36) return [96 * q, 118 * q, 150 * q]; return [134 * q, 164 * q, 200 * q]; } });
+  const gris = (u, v) => { const a = Math.abs(u - 0.5), cr = Math.max(ss(0.66, 0.74, v) * ss(0.90, 1.0, Math.hypot((u - 0.5) / 0.225, (v - 0.58) / 0.250)), ss(0.20, 0.235, a) * ss(0.6, 0.64, v), ss(0.31, 0.34, a) * ss(0.44, 0.52, v)), or = Math.hypot((a - 0.255) / 0.045, (v - 0.625) / 0.075); return cr * ss(0.9, 1.15, or); };
+  changer(c, 'head', 1536, (r, g, b, u, v) => { if (v < 0.24 || u < 0.36 && v < 0.2) return; const a = Math.abs(u - 0.5), l = lum(r, g, b), k = v > 0.42 ? gris(u, v) : 0; let p = [r, g * 0.95, b * 0.92]; const fr = v > 0.755 && v < 0.825 && a < 0.12 ? Math.pow(Math.abs(Math.sin((v + 0.004 * Math.sin(u * 50)) * 180)), 11) * 0.35 : 0; p = mix(p, [120, 74, 58], fr); p = mix(p, [126, 82, 76], cl(1 - Math.hypot((a - 0.074) / 0.044, (v - 0.686) / 0.018)) * 0.45); const sil = Math.pow(cl(1 - Math.abs(a - 0.056 - (0.64 - v) * 0.5) / 0.007), 2) * (v > 0.545 && v < 0.64 ? 0.4 : 0); p = mix(p, [120, 74, 60], sil); const ba = ss(0.40, 0.46, v) * (1 - ss(0.56, 0.61, v)) * (1 - ss(0.13, 0.19, a)); p = mix(p, [128, 118, 112], ba * 0.42); if (k > 0) { const q = 0.30 + l / 300, m = 0.85 + 0.3 * fbm(u * 260, v * 200); p = mix(p, [150 * q * m, 146 * q * m, 142 * q * m], k); } return p; });
+  parPartie(c, 'body', m => { m.metalness = 0; m.roughness = 0.92; m.envMapIntensity = 0.5; }); c.root.updateMatrixWorld(true); grossir(c, 1.6, 0.6, 2.4); lisser(c, 'head', 2); const a = new Acteur(c); planter(c, 30000, brinDroit(1.2, 3, 4), poil(0.6), (u, v) => v > 0.42 && gris(u, v) > 0.55 ? 1 : 0, (p, N, r) => { const d = V((r() - 0.5) * 0.5, -0.55, -0.45); d.addScaledVector(N, -d.dot(N) + 0.42); return { dir: d, len: 0.010 + 0.007 * r(), ep: 0.00032, sort: 0.0003 }; }, ['#5f5c59', '#c9c5be']); cilsVrais(c, { len: 0.0046, n: 55, coul: '#3b2c22' }); a.peau = peau(c, { iris: [0.10, 0.08, 0.05], iris2: [0.13, 0.10, 0.06] }); return a;
+}
+export async function troupe(scene, places) {
+  const [R, S, ch] = await Promise.all([troupeV8(scene, ['heros', 'flic', 'brute'], places), troupeS(scene, ['pere']), chauffeur()]);
+  const su = suivre(ch.h), po = ch.poser.bind(ch); ch.poser = (...x) => { po(...x); su(); }; ch.root.traverse(o => { if (o.isInstancedMesh) o.receiveShadow = true; }); scene.add(ch.root); ch.visible = false; R.chauffeur = ch;
+  const m = R.monsieur = S.pere; grossir(corps(m), 3.2, 1.5, 3.6); m.root.scale.setScalar(1.085);
+  // propre() : ces têtes servent à un seul acteur, on peut les peindre ; élèves : matières partagées entre mêmes types, donc un seul jeu par type
+  variante(R.heros, tete(R.heros), 'head', 2048, suieT(1.0, 3)); variante(R.heros, corps(R.heros), 'body', 2048, saleC(5)); variante(R.brute, tete(R.brute), 'head', 2048, suieT(0.9, 11)); variante(R.brute, corps(R.brute), 'body', 1024, saleC(15));
+  variante(m, tete(m), 'head', 2048, (r, g, b, u, v) => { const s = suieT(0.95, 21)(r, g, b, u, v) || [r, g, b]; return entaille(0.455, 0.835)(...s, u, v) || s; }); variante(m, corps(m), 'body', 2048, saleC(25)); variante(ch, ch.h, 'head', 1536, suieT(0.8, 31));
+  const vu = {}; for (const a of R.classe) { if (vu[a.type]) { a.vars = vu[a.type].vars; a.sale = vu[a.type].sale; continue; } variante(a, tete(a), 'head', 1024, suieT(0.9, a.type.charCodeAt(0) % 9)); if (a.c || a.h) variante(a, corps(a), 'body', 1024, saleC(a.type.charCodeAt(0) % 7)); vu[a.type] = a; } return R;
+}

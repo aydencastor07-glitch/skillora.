@@ -99,6 +99,8 @@
 
 - **NOUVEAU (1er janv. 2027) : le compte Histozy (+ 40 000 abonnés, > 100 000 vues depuis la relance) est de nouveau ACCEPTÉ dans le programme de rémunération TikTok. → Toutes les prochaines vidéos Histozy durent PLUS D'UNE MINUTE (viser 1:04 à 1:08, jamais moins de 1:02), cela remplace la règle des 40 s.** Même style école (dernière vidéo : plus de 24 000 vues et ça continue). Histoires toujours originales. Prévoir 2 retournements pour tenir la minute.
 
+- Retour du 1er janv. (v9 « Le bus ») : quand un personnage tient, tire ou porte quelqu'un, ses mains doivent VRAIMENT toucher le corps (« sa main ne touche pratiquement pas… tout détail compte »). → Calculer la prise sur la vraie surface du vêtement (`surface()` et `traine()` dans `truecrime/moteur/bus.html`), vérifier en gros plan chaque contact (mains, objets, sol) avant le rendu final.
+
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.
 

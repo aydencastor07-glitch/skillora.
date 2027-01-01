@@ -140,7 +140,7 @@ export class Acteur {
     for (let it = 0; it < 5; it++) {                       // l'os de repos n'est pas parfaitement droit : on corrige la cible jusqu'à ce que la paume tombe juste
     [up, fo, ha].forEach((b, i) => b.quaternion.copy(q0[i])); up.updateWorldMatrix(false, true);
     let d = W.clone().add(cor).sub(S), dist = d.length(); const dm = Lh + Lb - 0.004;
-    const manque = Math.max(0, dist - dm); dist = clamp(dist, Math.abs(Lh - Lb) + 0.02, dm); d.normalize(); this.manque = manque;
+    const manque = Math.max(0, dist - dm); dist = clamp(dist, Math.abs(Lh - Lb) + 0.02, dm); d.normalize(); this.manque = manque; (this.mq = this.mq || {})[s] = manque;
     const pole = (o.coude ? o.coude.clone() : V(side * 0.35, -1, -0.4).applyQuaternion(this.root.quaternion)); pole.addScaledVector(d, -pole.dot(d)).normalize();
     const ca = clamp((Lh * Lh + dist * dist - Lb * Lb) / (2 * Lh * dist), -1, 1), sa = Math.sqrt(1 - ca * ca);
     const E = S.clone().addScaledVector(d, Lh * ca).addScaledVector(pole, Lh * sa), Wr = S.clone().addScaledVector(d, dist);

@@ -94,11 +94,11 @@ async function modele(k) { // premier exemplaire peint
   return { T, c, t };
 }
 export async function eleve(k, taille, seed) {
-  MOD[k] = MOD[k] || modele(k); const m = await MOD[k], T = m.T; const c = copier(m.c, await RealHuman.create(M(T.fille ? 'g_Female_Adult_05' : 'lawyer'), { heightM: T.fille ? 1.66 : T.ht, seed })); if (T.fille) cravate3D(c); let a;
+  MOD[k] = MOD[k] || modele(k); const m = await MOD[k], T = m.T; const c = copier(m.c, await RealHuman.create(M(T.fille ? 'g_Female_Adult_05' : 'lawyer'), { heightM: T.fille ? 1.66 : T.ht, seed })); const crav = T.fille ? cravate3D(c) : null; let a;
   if (m.t) { const t = copier(m.t, await RealHuman.create(M(T.tete), { heightM: T.fille ? 1.66 : 1.78, seed })); t.root.scale.setScalar(T.ts); a = new Compose(c, t); } else a = new Acteur(c);
   if (k === 'F') { const t = a.t; for (const q of t.meshes) if (/opacity/.test(q.material.name)) q.visible = false; t.root.scale.setScalar(1); t.root.updateMatrixWorld(true); const e = t.headWorld(V(0, 0, 0)); planter(t, 2600, boucle(1.7, 0.42, 0.06, 9), poil(0.6), (u, v, p) => { const f = Math.hypot((u - 0.5) / 0.215, (v - 0.58) / 0.27); if (v < 0.52 || f < 1 || p.y < e.y - 0.03) return 0; if (p.z > e.z - 0.03 && p.y < e.y + 0.05) return 0; return 1; }, (p, N, r) => ({ dir: N.clone().multiplyScalar(0.9).add(V(r() - 0.5, r() - 0.3, r() - 0.5).multiplyScalar(0.9)), len: 0.026 + 0.014 * r(), ep: 0.013, sort: -0.002 }), ['#0d0a09', '#2a211d']); t.root.scale.setScalar(T.ts); }
   if (k === 'C') { const t = a.t; t.root.scale.setScalar(1); t.root.updateMatrixWorld(true); planter(t, 3000, boucle(1.2, 0.5, 0.09, 6), poil(0.7), (u, v) => { const f = Math.hypot((u - 0.5) / 0.215, (v - 0.60) / 0.245), a = Math.abs(u - 0.5); if (v < 0.55 || f < 1 || Math.hypot((a - 0.255) / 0.055, (v - 0.635) / 0.085) < 1) return 0; return 1; }, (p, N, r) => ({ dir: N.clone().add(V(r() - 0.5, r() - 0.5, r() - 0.5)), len: 0.007 + 0.003 * r(), ep: 0.006, sort: -0.001 }), ['#0a0807', '#1d1714']); t.root.scale.setScalar(T.ts); }
-  a.type = k; a.taille = taille; a.root.scale.setScalar(taille / (T.fille ? 1.66 : T.ht)); return a;
+  a.type = k; a.taille = taille; a.cravate = crav; a.root.scale.setScalar(taille / (T.fille ? 1.66 : T.ht)); return a;
 }
 export async function troupe(scene, places) {
   await RealHuman.loadClips(['idle', 'walk2', 'slowwalk', 'run2', 'run'], './jeu2/mocap/');

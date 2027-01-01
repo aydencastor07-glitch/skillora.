@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from 'three';
+import { V, PI, scene, camera, image, renderer, so, he, sp, pt, grade, J, pFin } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js'; import * as B from './bus_decor.js';
+await document.fonts.load('900 40px Titre'); textures(); await photos(renderer); await B.images();
+const F = B.foret(scene), BU = B.car(), [A1, A2] = B.auto(), PO = B.police(), ES = B.essence(scene), CK = B.cockpit(), CL = B.cles(); scene.add(BU, A1, A2, PO, CK, CL); const u = BU.userData; u.etat(0);
+scene.background = PH.fond; scene.environment = PH.env; scene.environmentIntensity = 0.8; scene.fog = new THREE.Fog('#a3adb0', 40, 330); camera.far = 700;
+const P = [ // [cam, cible, fov, roulis, état, voiture]
+ [V(14, 1.5, 1.6), V(0, 1.7, -1.2), 50, 0, 0], [V(-16, 1.4, 1.2), V(0, 1.7, -1), 50, 0, 0], [V(-4.9, 2.1, 0), V(5, 1.6, 0), 62, 0, 0], [V(5, 1.9, 8), V(-1, 1, -3), 60, PI / 2, 2],
+ [V(-13, 1.5, -2.5), V(0, 1.2, -3.8), 50, PI / 2, 2], [V(-6.9, 1.4, -4.9), V(3, 1.1, -4.7), 60, PI / 2, 2], [V(12, 2.3, 0), V(40, -3, 0), 60, PI / 2, 2], [V(22.5, 4.2, -7.5), V(29, -5, 3), 66, PI / 2, 2], [V(1.6, 1.4, -2.0), V(-1.3, 0.5, 0.5), 60, PI / 2, 2], [V(1.5, 1.7, 0.38), V(-0.4, 1.1, 0.38), 50, 0, 0], [V(4.0, 3, 9.5), V(-6, 3, -1), 60, 0, 0], [V(0.3, 0, 0.3), V(0, -0.05, 0), 30, 0, 0]];
+window.frame = t => { const [c, d, fov, r, e] = P[t | 0]; u.pose(0, r ? -2.6 + 1.25 - 0 : -1.65, r); u.etat(e); A1.visible = t < 3 || t === 10; A2.visible = !!e; A1.position.set(-1, 0, 12); A1.rotation.y = PI / 2; A2.position.set(-1.2, 0, 1.2); A2.rotation.y = PI / 2; PO.position.set(-13, 0, 1.6); PO.visible = t === 1 || t === 4; CK.visible = t === 9; CL.visible = t === 11; if (t === 11) CL.scale.setScalar(1); F.G.visible = t !== 11; BU.visible = t !== 11 && t !== 9; ES.G.visible = !!e; if (e) ES.maj(1.2, 1, u.w(1.25, 0.30, 1.05));
+  if (t === 2 || t === 5) { pt(0, '#fff2dd', 5, 0, t === 2 ? 2.5 : 1.6, t === 2 ? -1.6 : -4.6, 8); pt(1, '#fff2dd', 5, -3, t === 2 ? 2.5 : 1.6, t === 2 ? -1.6 : -4.6, 8); } else { pt(0, '#fff', 0, 0, 0, 0); pt(1, '#fff', 0, 0, 0, 0); } if (t === 11) { c.set(0, -0.04, 0.35); d.set(0, -0.05, 0); }
+  camera.position.copy(c); camera.up.set(0, 1, 0); camera.lookAt(d); camera.fov = fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); so('#fff3df', 2.6, V(-0.5, 0.9, 0.45), V(c.x * 0.5 + d.x * 0.5, 0, 0), 14); he('#cfdae2', '#4a4a3c', 0.6); grade({ e: 1, s: 0.98, v: 0.4, h: 0.25, g: 0.03, n: 0.4 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; };
+window.pret = true;
+</script></body></html>

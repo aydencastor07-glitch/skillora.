@@ -1,0 +1,87 @@
+// True crime v14 (Enrique Ayala) : distribution. Lui (18 ans, cheveux noirs épais en bataille avec frange, grain de beauté sur la joue, fine moustache et petit bouc, polo noir, comme sur la vraie vidéo ; tenue orange en cellule), sa mère, trois policiers texans (chemise bleu nuit, gilet noir POLICE, insigne doré), le conducteur, l'enfant.
+import * as THREE from 'three';
+import { RealHuman, Acteur, V, fbm, planter, brinDroit, poil, changer, garder, parPartie, grossir, lum, mix, ss, estPeau, accrocher } from './moody_acteurs.js';
+import { garderPos, remodeler, centre } from './boone_acteurs.js';
+import { mat, maille, rb, cyl, toile } from './moody_decor.js';
+import { lisser, peau } from './peau.js';
+import { cilsVrais, suivre } from './vie.js';
+import { meches } from './akhtar_acteurs.js';
+import { gilet, teteTiree, visageJeune, attaches, cilsSourcils, lireTex, Perso, dents } from './spray_acteurs.js';
+const M = n => './jeu2/models/' + n + '.glb', PI = Math.PI, cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const haut = (r, g, b, u, v) => (b > r * 1.12 && v > 0.12 && !(v > 0.575 && (u < 0.32 || u > 0.68))) || (Math.abs(u - 0.5) < 0.085 && v > 0.25 && v < 0.47);
+
+// ---------- col de polo : pied de col et deux pointes, patte de boutonnage ----------
+function colPolo(c, coul, boutons = 2) {
+  const nk = c.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)), P = [], I = [], S = 96, R = 8, o = 0.16, m = new THREE.MeshStandardMaterial({ color: coul, roughness: 0.96, side: THREE.DoubleSide, envMapIntensity: 0.4 }), G = new THREE.Group();
+  for (let i = 0; i <= S; i++) { const t = o + (2 * PI - 2 * o) * i / S, av = Math.cos(t), pt = Math.pow(Math.max(0, av), 3); for (let j = 0; j <= R; j++) { const w = j / R, mo = w < 0.3, q = mo ? w / 0.3 : (w - 0.3) / 0.7, r0 = 0.0645, r = mo ? r0 - 0.003 * q : r0 - 0.003 + (0.030 + 0.016 * pt) * q + 0.004 * Math.sin(q * PI), y = mo ? -0.012 + 0.030 * q : 0.018 + 0.006 * Math.sin(q * PI) - (0.030 + 0.030 * pt) * q; P.push(nk.x + Math.sin(t) * r * 1.08, nk.y + y - 0.040 * Math.max(0, av) ** 1.5 + 0.006 * Math.max(0, -av), nk.z + 0.010 + Math.cos(t) * r * 1.06); if (i < S && j < R) { const z = i * (R + 1) + j; I.push(z, z + 1, z + R + 1, z + 1, z + R + 2, z + R + 1); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const k = new THREE.Mesh(g, m); k.castShadow = k.receiveShadow = true; G.add(k); accrocher(c, G, 'Bip01_Spine2');
+}
+// ---------- la tête d'Enrique ----------
+async function tete(seed = 3) {
+  const t = await RealHuman.create(M('dad'), { heightM: 1.76, seed }); garder(t, 'body', () => false); const e = t.headWorld(V(0, 0, 0)), oe = centre(t);
+  // visage jeune : joues pleines, nez plus large, menton rond, lèvres épaisses
+  remodeler(t, 'head', q => { const y = q.y - oe.y, x = q.x - oe.x, ax = Math.abs(x); if (y > 0.05 || y < -0.15 || q.z < oe.z - 0.13) return false; const jo = Math.exp(-(((ax - 0.046) / 0.022) ** 2)) * Math.exp(-(((y + 0.052) / 0.030) ** 2)); q.x += Math.sign(x) * 0.0042 * jo; q.z += 0.0030 * jo; const na = Math.exp(-(((ax - 0.013) / 0.008) ** 2)) * Math.exp(-(((y + 0.036) / 0.010) ** 2)); q.x += Math.sign(x) * 0.0030 * na; const nez = Math.exp(-((x / 0.014) ** 2)) * ss(0.012, -0.012, y) * (1 - ss(-0.036, -0.050, y)); q.z -= 0.0022 * nez; const lv = Math.exp(-((x / 0.026) ** 2)) * Math.exp(-(((y + 0.069) / 0.009) ** 2)); q.z += 0.0022 * lv; const me = ss(-0.085, -0.115, y); q.x -= x * 0.055 * me; q.y += 0.0035 * me; return true; });
+  const PTS = [[0.52, 0.262], [0.645, 0.262], [0.668, 0.205], [0.70, 0.185], [0.75, 0.160], [0.785, 0.140], [0.803, 0.115], [0.812, 0.085], [0.816, 0.05], [0.818, 0]], bord = v => { if (v >= 0.818) return -1; for (let i = 0; i + 1 < PTS.length; i++) if (v < PTS[i + 1][0]) { const [a, x] = PTS[i], [b, y] = PTS[i + 1]; return x + (y - x) * Math.max(0, (v - a) / (b - a)); } return -1; };
+  const chev = (u, v) => { const a = Math.abs(u - 0.5); if (v < 0.49) return 0; let k = ss(-0.006, 0.010, a - bord(v) + 0.012 * (fbm(u * 90, v * 90) - 0.5) * 2) * ss(0.52, 0.55, v); if (Math.hypot((a - 0.25) / 0.045, (v - 0.632) / 0.075) < 1) k = 0; return k; };
+  const barbe = (u, v) => { const a = Math.abs(u - 0.5); if (a < 0.052 && Math.abs(v - 0.593) < 0.0135) return 0; const bouc = 0.62 * ss(0.485, 0.510, v) * (1 - ss(0.528, 0.548, v)) * (1 - ss(0.018, 0.040, a)), mous = 0.42 * Math.exp(-(((v - 0.6180 + 0.05 * a) / 0.0055) ** 2)) * (1 - ss(0.045, 0.064, a)) * ss(0.006, 0.018, a); return Math.min(1, Math.max(bouc, mous)); };
+  changer(t, 'head', 2048, (r, g, b, u, v) => { const de = dents(r, g, b, u, v); if (de) return de; if (u < 0.36 && v < 0.2) { if (u > 0.2) { const l = lum(r, g, b), d = Math.hypot(u - 0.2625, v - 0.0675); if (d < 0.0205 && l > 40 && l < 190) return [l * 0.40, l * 0.23, l * 0.13]; } return; } if (v < 0.24) return; const a = Math.abs(u - 0.5), n = fbm(u * 420, v * 420), k = fbm(u * 26, v * 26), f = fbm(u * 760, v * 760); let p = [r * 0.955, g * 0.865, b * 0.775]; p = mix(p, [196, 124, 92], 0.14 * k); p = mix(p, [204, 112, 88], cl(1 - Math.hypot((a - 0.100) / 0.055, (v - 0.645) / 0.045)) * 0.22); p = mix(p, [120, 76, 60], cl(1 - Math.hypot((a - 0.074) / 0.042, (v - 0.688) / 0.016)) * 0.32); if (a < 0.05 && Math.abs(v - 0.593) < 0.0125) p = mix(p, [182, 96, 92], 0.38); if (n > 0.66 && v < 0.66) p = mix(p, [168, 92, 74], 0.18);
+    p = mix(p, [50, 38, 33], barbe(u, v) * (0.50 + 0.5 * (n - 0.4))); const gb = Math.hypot((u - 0.606) / 0.0066, (v - 0.640) / 0.0056); p = mix(p, [52, 30, 26], 1 - ss(0.75, 1.15, gb)); const ch = chev(u, v); return ch > 0 ? mix(p, mix([54, 40, 34], [14, 11, 10], 0.6 + 1.1 * (f - 0.4)), ch * 0.96) : p; });
+  lisser(t, 'head', 2); cilsVrais(t, { len: 0.0066, n: 88, coul: '#0c0808' });
+  const g3 = brinDroit(0.9, 3, 5), cen = V(oe.x + 0.004, e.y + 0.105, e.z - 0.100);
+  // sous-couche dense + vraies mèches : sommet ébouriffé, frange jusqu'aux sourcils, nuque et pattes longues
+  const meche = (p, N, r) => { const hh = ss(e.y + 0.0, e.y + 0.08, p.y), av = ss(e.z - 0.07, e.z - 0.01, p.z) * hh, n1 = fbm(p.x * 44 + 9, p.z * 44 + p.y * 28), n2 = fbm(p.z * 50 + 40, p.y * 46 + p.x * 20), d = p.clone().sub(cen); d.y = Math.min(d.y, 0) - 0.03; d.normalize(); d.x += (n1 - 0.5) * 2.0; d.z += (n2 - 0.5) * 1.6 + 0.3 * av; d.addScaledVector(N, -d.dot(N)).normalize(); d.y -= 0.35 * (1 - hh); d.addScaledVector(N, 0.18 + 0.35 * Math.max(0, n1 * 2 - 0.7) * hh); d.add(V(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.16)); return { dir: d, len: 0.036 * (0.8 + 0.3 * hh) * (0.7 + 0.45 * r()), ep: 0.00042 + 0.00014 * r(), sort: 0.0004 }; };
+  planter(t, 13000, g3, poil(0.42), chev, meche, ['#090706', '#1b1412']);
+  meches(t, chev, V(oe.x, e.y + 0.012, e.z - 0.092), V(0.080, 0.100, 0.102), { n: 820, long: 0.078, k: 54, onde: 0.34, frange: 1, bas: 0.10 });
+  planter(t, 1500, brinDroit(0.4, 3, 3), poil(0.5), (u, v) => { const a = Math.abs(u - 0.5); if (a < 0.022 || a > 0.122) return 0; const x = (a - 0.022) / 0.100, m = 0.7480 + 0.014 * Math.sin(x * 2.3) - 0.008 * x; return Math.abs(v - m) < 0.0082 * (1 - 0.72 * x * x) ? 1 : 0; }, (p, N, r) => ({ dir: V(Math.sign(p.x - oe.x), 0.25 + (r() - 0.5) * 0.5, -0.1).addScaledVector(N, 0.25), len: 0.0062 + 0.003 * r(), ep: 0.00028 }), ['#0e0a08', '#261c18']);
+  planter(t, 2600, brinDroit(0.6, 3, 3), poil(0.55), barbe, (p, N, r) => { const b = ss(oe.y - 0.085, oe.y - 0.12, p.y); return { dir: V((r() - 0.5) * 0.7 + (p.x - oe.x) * 5, -1, 0.20).addScaledVector(N, 0.62), len: 0.0018 + 0.0020 * b + 0.0020 * r(), ep: 0.00021 }; }, ['#0c0908', '#2a1e19']);
+  return { t, e, oe, p: peau(t, { iris: [0.060, 0.034, 0.018], iris2: [0.090, 0.048, 0.020] }) };
+}
+async function enrique(prison) {
+  const [c, T] = await Promise.all([RealHuman.create(M('dad'), { heightM: 1.76, seed: 3 }), tete()]), t = T.t;
+  const H = prison ? [214, 84, 22] : [27, 27, 30], B = prison ? [206, 78, 20] : [44, 45, 50];
+  changer(c, 'body', 2048, (r, g, b, u, v) => { const l = lum(r, g, b), a = Math.abs(u - 0.5), jean = v > 0.575 && (u < 0.32 || u > 0.68), n = 0.92 + 0.16 * fbm(u * 60, v * 60), mail = 0.93 + 0.14 * fbm(u * 700, v * 500);
+    if (haut(r, g, b, u, v)) { const pr = a < 0.09 && v > 0.24 && v < 0.48, q = (pr ? 0.97 : 0.60 + l / 230) * n * mail; if (!prison && a < 0.016 && v > 0.405 && v < 0.52) { const bo = Math.hypot(a * 1.0, (v - 0.43)) < 0.0038 || Math.hypot(a, v - 0.465) < 0.0038; return bo ? [70, 70, 74] : H.map(x => x * q * (a > 0.0135 ? 0.45 : 1.18)); } return H.map(x => Math.min(255, x * q)); }
+    if (jean) { const q = (0.58 + l / 165) * n * (0.9 + 0.2 * fbm(u * 500, v * 500)); return B.map(x => x * q); }
+    if (estPeau(r, g, b) || r > b * 1.15) return [r * 0.955, g * 0.865, b * 0.775]; });
+  parPartie(c, 'body', m => { m.metalness = 0; m.roughness = 0.93; m.envMapIntensity = 0.6; }); c.root.updateMatrixWorld(true); garder(c, 'head', () => false); garder(c, 'opacity', () => false);
+  const nk = c.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)); garderPos(t, 'head', p => p.y > nk.y - 0.075); lisser(c, 'body', 1); if (!prison) colPolo(c, '#1b1b1e');
+  const p = T.p; peau(c); const a = new Perso(c, t); a.e0 = T.e; a.peau = p; return a;
+}
+// ---------- sa mère : 45 ans, cheveux bruns attachés, gilet bleu-gris, jean ----------
+async function maman() {
+  const [c, o] = await Promise.all([RealHuman.create(M('g_Female_Adult_02'), { heightM: 1.60, seed: 6 }), teteTiree('g_Female_Adult_05', 1.60, 6, 0.85)]), { t, e } = o; garder(c, 'opacity', () => false); garder(c, 'head', () => false);
+  changer(c, 'body', 2048, (r, g, b, u, v) => { const l = lum(r, g, b), a = Math.abs(u - 0.5), ep = 0.86 + 0.28 * fbm(u * 260, v * 260), n = 0.9 + 0.2 * fbm(u * 24, v * 24); if (estPeau(r, g, b) && l > 110) return [r * 0.93, g * 0.84, b * 0.76]; const k = (0.58 + l / 250) * n * ep; return v > 0.45 || a < 0.17 ? [112 * k, 126 * k, 148 * k] : [50 * k, 58 * k, 82 * k]; });
+  parPartie(c, 'body', m => { m.metalness = 0; m.roughness = 1; }); const lt = lireTex(t, 'head');
+  visageJeune(o, { cheveux: [48, 32, 24], fonce: 0.75, force: 0.85, collier: 1, iris: (r, g, b, d) => d < 0.0205 && lum(r, g, b) > 34 ? [r * 0.55, g * 0.55, b * 0.45] : undefined, peau: (p, u, v, a) => { const k = fbm(u * 30, v * 30); let q = [p[0] * 0.95, p[1] * 0.865, p[2] * 0.78]; const pl = Math.pow(cl(1 - Math.abs(a - 0.055 - (0.62 - v) * 0.42) / 0.007), 2) * (v > 0.52 && v < 0.635 ? 0.30 : 0); q = mix(q, [110, 66, 50], pl); const pa = Math.pow(cl(1 - Math.abs(a - 0.128 - 0.2 * (v - 0.70)) / 0.010), 2) * (v > 0.685 && v < 0.725 ? 0.3 : 0) * Math.abs(Math.sin(v * 700)); q = mix(q, [112, 68, 52], pa); q = mix(q, [112, 66, 60], cl(1 - Math.hypot((a - 0.074) / 0.044, (v - 0.688) / 0.017)) * 0.42); return mix(q, [190, 112, 90], 0.12 * k); } });
+  const nk = t.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0)); garderPos(t, 'head', p => p.y > nk.y - 0.055); lisser(t, 'head', 2); lisser(c, 'body', 1); cilsVrais(t, { len: 0.0066, n: 85 }); cilsSourcils(t, e, ['#1c120d', '#3a261b'], 0.9); attaches(t, e, [[30, 20, 15], [46, 31, 23], [64, 44, 33], [90, 78, 70]], { haut: 0.30, seed: 44, lt });
+  { const G = new THREE.Group(), o2 = maille(new THREE.SphereGeometry(1, 30, 20), mat('#8a5c43', 0.62), e.x, e.y - 0.232, e.z - 0.078, G); o2.scale.set(0.080, 0.095, 0.048); accrocher(c, G, 'Bip01_Spine2'); }
+  const p = peau(t, { iris: [0.055, 0.034, 0.018], iris2: [0.085, 0.045, 0.018] }); peau(c); const a = new Perso(c, t); a.e0 = e; a.peau = p; return a;
+}
+// ---------- policiers de San Juan : chemise bleu nuit, pantalon assorti, gilet noir, insigne doré, cheveux courts ----------
+const FL = [{ m: 'g_Male_Adult_09', ht: 1.80, s: 11, pe: [0.97, 0.90, 0.82], cv: ['#0e0b0a', '#241b17'], mous: 1 }, { m: 'dad', ht: 1.83, s: 12, pe: [0.95, 0.86, 0.77], cv: ['#15100d', '#35271f'], mous: 0 }, { m: 'plaintiff', ht: 1.77, s: 13, pe: [1, 0.97, 0.95], cv: ['#0a0807', '#1d1714'], mous: 1 }];
+async function flic(i) {
+  const o = FL[i], [c, t] = await Promise.all([RealHuman.create(M('dad'), { heightM: o.ht, seed: o.s }), RealHuman.create(M(o.m), { heightM: o.ht, seed: o.s })]), N = [25, 30, 46]; garder(t, 'body', () => false); garder(t, 'opacity', () => false); garder(c, 'head', () => false); garder(c, 'opacity', () => false); const e = t.headWorld(V(0, 0, 0)), oe = centre(t);
+  changer(c, 'body', 2048, (r, g, b, u, v) => { const l = lum(r, g, b), a = Math.abs(u - 0.5), jean = v > 0.575 && (u < 0.32 || u > 0.68), n = 0.92 + 0.16 * fbm(u * 60, v * 60), tr = 0.94 + 0.12 * fbm(u * 600, v * 600); if (haut(r, g, b, u, v)) { const pr = a < 0.09 && v > 0.24 && v < 0.48, q = (pr ? 0.97 : 0.62 + l / 240) * n * tr; return N.map(x => x * q); } if (jean) { const q = (0.60 + l / 175) * n * tr; return [24 * q, 28 * q, 42 * q]; } if (v < 0.137 && a < 0.19) { const q = 0.3 + l / 500; return [30 * q, 30 * q, 33 * q]; } if (estPeau(r, g, b) || r > b * 1.15) return i === 2 ? [r * 0.52, g * 0.42, b * 0.36] : [r * o.pe[0], g * o.pe[1], b * o.pe[2]]; });
+  parPartie(c, 'body', m => { m.metalness = 0; m.roughness = 0.9; }); grossir(c, 0.5, 0.5); c.root.updateMatrixWorld(true); const nk = c.bones.Bip01_Neck.getWorldPosition(V(0, 0, 0));
+  const ch = (u, v) => { const a = Math.abs(u - 0.5); if (v < 0.56 || Math.hypot((a - 0.255) / 0.050, (v - 0.632) / 0.074) < 1) return 0; return ss(1.0, 1.05, Math.hypot((u - 0.5) / 0.210, (v - 0.610) / 0.226)); };
+  changer(t, 'head', 2048, (r, g, b, u, v) => { const de = dents(r, g, b, u, v); if (de) return de; if (u < 0.36 && v < 0.2 || v < 0.24) return; const a = Math.abs(u - 0.5); let p = [Math.min(255, r * o.pe[0]), g * o.pe[1], b * o.pe[2]]; const ba = ss(0.49, 0.53, v) * (1 - ss(0.6, 0.655, v)) * (1 - ss(0.16, 0.22, a)) * ss(0.85, 1.35, Math.hypot(a / 0.062, (v - 0.592) / 0.024)); p = mix(p, [70, 54, 48], ba * 0.30 * (0.5 + fbm(u * 500, v * 500))); const k = ch(u, v); return k > 0 ? mix(p, [22, 17, 15], k * 0.92) : p; });
+  garderPos(t, 'head', p => p.y > nk.y - 0.07); lisser(t, 'head', 2); lisser(c, 'body', 1); cilsVrais(t, { len: 0.0050, n: 62 });
+  planter(t, 30000, brinDroit(0.6, 3, 3), poil(0.5), ch, (p, Nn, r) => { const h = ss(oe.y + 0.03, oe.y + 0.10, p.y), d = V((r() - 0.5) * 0.5 + 0.25 * h, -0.8 * (1 - h) + 0.1 * h, 0.55 * h - 0.3 * (1 - h)); d.addScaledVector(Nn, -d.dot(Nn)).normalize().addScaledVector(Nn, 0.35 + 0.30 * h); return { dir: d, len: 0.004 + 0.013 * h + 0.003 * r(), ep: 0.00042, sort: -0.0006 }; }, o.cv);
+  planter(t, 1300, brinDroit(0.4, 3, 3), poil(0.5), (u, v) => { const a = Math.abs(u - 0.5); if (a < 0.026 || a > 0.116) return 0; const x = (a - 0.026) / 0.09, m = 0.7480 + 0.011 * Math.sin(x * 2.3) - 0.006 * x; return Math.abs(v - m) < 0.0082 * (1 - 0.65 * x * x) ? 1 : 0; }, (p, Nn, r) => ({ dir: V(Math.sign(p.x - oe.x), 0.2 + (r() - 0.5) * 0.6, 0.1).addScaledVector(Nn, 0.3), len: 0.0056 + 0.003 * r(), ep: 0.0003 }), o.cv);
+  if (o.mous) planter(t, 1100, brinDroit(0.7, 3, 3), poil(0.55), (u, v) => { const a = Math.abs(u - 0.5); return Math.abs(v - 0.6205 + 0.10 * a) < 0.0062 && a < 0.052 && a > 0.002 ? 1 : 0; }, (p, Nn, r) => ({ dir: V((p.x - oe.x) * 9 + (r() - 0.5) * 0.6, -1, 0.3).addScaledVector(Nn, 0.5), len: 0.0036 + 0.002 * r(), ep: 0.00026 }), o.cv);
+  colPolo(c, '#161b2b'); gilet(c, e, { us: 1 });
+  // insigne doré en étoile dans un cercle, sur le gilet
+  { const p = c.bones.Bip01_Spine2.getWorldPosition(V(0, 0, 0)), G = new THREE.Group(), or = mat('#d9ab3a', 0.28, 0.95), s = new THREE.Shape(); for (let k = 0; k <= 10; k++) { const a = k / 10 * 2 * PI, q = k % 2 ? 0.0095 : 0.021; s[k ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); } maille(new THREE.ExtrudeGeometry(s, { depth: 0.002, bevelEnabled: true, bevelSize: 0.0012, bevelThickness: 0.0012, bevelSegments: 2 }), or, 0, 0, 0, G); maille(new THREE.TorusGeometry(0.0235, 0.0028, 10, 40), or, 0, 0, 0.001, G); G.position.set(e.x - 0.055, nk.y - 0.115, nk.z + 0.128); G.rotation.x = -0.28; accrocher(c, G, 'Bip01_Spine2'); }
+  const p = peau(t, { iris: [0.060, 0.038, 0.022], iris2: [0.085, 0.050, 0.02] }); peau(c); const a = new Perso(c, t); a.e0 = e; a.peau = p; return a;
+}
+// ---------- le conducteur et l'enfant ----------
+async function conducteur() {
+  const h = await RealHuman.create(M('g_Male_Adult_01'), { heightM: 1.76, seed: 9 }); lisser(h, 'head', 2); lisser(h, 'body', 1); cilsVrais(h, { len: 0.0050, n: 60 }); const p = peau(h, { iris: [0.07, 0.05, 0.03], iris2: [0.1, 0.06, 0.02] }), a = new Acteur(h); a.e0 = h.headWorld(V(0, 0, 0)); a.peau = p; return a;
+}
+async function enfant() {
+  const h = await RealHuman.create(M('kid'), { heightM: 1.22, seed: 8 }); lisser(h, 'head', 2); lisser(h, 'body', 1); const p = peau(h, {}), a = new Acteur(h); a.e0 = h.headWorld(V(0, 0, 0)); a.peau = p; return a;
+}
+export async function troupe(scene, qui) {
+  await document.fonts.load('900 60px Titre'); await RealHuman.loadClips(['idle', 'walk', 'walk2', 'slowwalk', 'run2', 'run', 'stumble', 'backaway'], './jeu2/mocap/'); const F = { enrique: () => enrique(0), prison: () => enrique(1), maman, f1: () => flic(0), f2: () => flic(1), f3: () => flic(2), conducteur, enfant }, R = {}; qui.forEach(n => R[n] = null);
+  await Promise.all(qui.map(async n => { const a = await F[n](), po0 = a.poser.bind(a), su = suivre(a.t || a.h); a.poser = (...x) => { po0(...x); su(); }; a.root.traverse(o => { if (o.isInstancedMesh) o.receiveShadow = true; }); scene.add(a.root); a.visible = false; R[n] = a; })); return R;
+}

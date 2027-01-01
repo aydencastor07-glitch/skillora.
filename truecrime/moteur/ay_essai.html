@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// essai des personnages : vignettes (partie entière = personnage, décimale = vue)
+import * as THREE from 'three';
+import { V, scene, camera, image, renderer, so, he, grade, J, pFin } from './noyau.js';
+import { textures } from './moody_decor.js'; import { photos, PH } from './hz_photo.js'; import { vie } from './vie.js'; import { troupe } from './ayala_acteurs.js';
+await document.fonts.load('900 60px Titre'); textures(); await photos(renderer); const Q = ['enrique', 'maman', 'f1', 'f2', 'f3', 'conducteur', 'enfant', 'prison'], T = await troupe(scene, Q);
+scene.background = new THREE.Color('#5b6670'); scene.environment = PH.env; scene.environmentIntensity = 0.7;
+window.frame = t => { const i = t | 0, v = Math.round((t % 1) * 10), a = T[Q[i]]; for (const q of Q) T[q].visible = false; a.visible = true; const [q, g] = vie(2.2, 3, {}, v === 3 ? { smile: 1, open: 0.25, squint: 0.2 } : {}); J(a, V(0, 0, 0), [0.35, -0.9, 0.2, 0.5, 2.6][v], 2, q, g, v > 1 ? null : null); const e = a.tete(), D = [0.62, 0.62, 3.6, 0.55, 1.6][v], y = v === 2 ? e.y * 0.53 : v === 4 ? e.y - 0.25 : e.y - 0.01;
+  camera.position.set(e.x, y + 0.02, e.z + D); camera.lookAt(e.x, y, e.z); camera.fov = 30; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); pFin.uniforms.ouv.value = 0; so('#fff0dc', 3.4, V(0.9, 0.7, 0.5), V(0, 1.2, 0), 1.6); he('#cfdcea', '#6b6258', 0.35); grade({ e: 1 }); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.92).split(',')[1]; };
+window.pret = true;
+</script></body></html>

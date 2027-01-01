@@ -11,8 +11,8 @@ F0 = round(PLANS[0][1] * 30); FS = round(D['sourire'] * 30) + round(dict((n, d) 
 JUGE = [(1.15, 18.42, 2.90), (51.40, 31.70, 1.72)]   # (place dans le montage, place dans la source, durée) : vrai son du tribunal
 MOTS_JUGE = [['First', 1.17, 1.45], ['degree', 1.45, 1.72], ['felony.', 1.72, 2.05], ['$1', 2.17, 2.50], ['million', 2.50, 2.82], ['cash', 2.82, 3.12], ['only', 3.12, 3.36], ['bond.', 3.36, 3.72], ['$1', 51.42, 51.64], ['million', 51.64, 51.90], ['cash', 51.90, 52.30], ['only', 52.30, 52.62], ['bond.', 52.62, 52.95]]
 def video():
-    L = [P('tmp', 'hook.mp4')] + [P('tmp', 'p', n + '.mp4') for n, a, d in PLANS if a < 50] + [P('tmp', 'reel2.mp4')] + [P('tmp', 'p', n + '.mp4') for n, a, d in PLANS if a > 50]; nb = [F0] + [round(d * 30) for n, a, d in PLANS if a < 50] + [FV - FS] + [round(d * 30) for n, a, d in PLANS if a > 50]; nb[-1] += N - sum(nb); print('images', sum(nb), N, 'dernier', nb[-1])
-    fc = ['[%d:v]fps=30,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=%d,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[v%d]' % (i, n, i) for i, n in enumerate(nb)] + [''.join('[v%d]' % i for i in range(len(nb))) + 'concat=n=%d:v=1[v]' % len(nb)]
+    L = [P('tmp', 'hook.mp4')] + [P('tmp', 'p', n + '.mp4') for n, a, d in PLANS if a < 50] + [P('tmp', 'reel2.mp4')] + [P('tmp', 'p', n + '.mp4') for n, a, d in PLANS if a > 50]; nb = [F0] + [round(d * 30) for n, a, d in PLANS if a < 50] + [FV - FS] + [round(d * 30) for n, a, d in PLANS if a > 50]; nb[-1] += N - sum(nb); noms = ['hook'] + [n for n, a, d in PLANS if a < 50] + ['reel2'] + [n for n, a, d in PLANS if a > 50]; EQ = {'survivent': ',eq=gamma=1.28:contrast=1.04', 'quart': ',eq=gamma=1.15', 'arrive': ',eq=gamma=1.12', 'voiture': ',eq=gamma=1.10'}; print('images', sum(nb), N, 'dernier', nb[-1])
+    fc = ['[%d:v]fps=30,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=%d,setpts=PTS-STARTPTS,format=yuv420p%s,setsar=1[v%d]' % (i, n, EQ.get(noms[i], ''), i) for i, n in enumerate(nb)] + [''.join('[v%d]' % i for i in range(len(nb))) + 'concat=n=%d:v=1[v]' % len(nb)]
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + sum([['-i', f] for f in L], []) + ['-filter_complex', ';'.join(fc), '-map', '[v]', '-an', '-c:v', 'libx264', '-crf', '15', '-preset', 'veryfast', P('tmp', 'video.mp4')], check=True)
 def voix():
     fc = []; 
@@ -36,7 +36,7 @@ def sfx():
         (S1, 'shutter', 48.50, .45, .4, 0), cp(48.64, .35, .45), i(49.04, .45), cp(49.63, .35, .35), i(49.98, .45), cp(50.46, .35, .45), i(50.86, .50), cp(53.16, .50, 1.5), b(54.66, .55, 1.4), i(54.68, .55), w(56.52, .40),
         (S1, 'cellule', d['perpete'] + .02, .75, 1.6, 0), (C2, 'coeur', d['mere'] + .1, .40, 1.6, 0), i(d['mere'] + .64, .30), i(d['pouce'] + .72, .35), (C2, 'coeur', d['pouce'], .45, 1.5, 0), b(d['fils'], .45, 1.1)]
 ATT = dict(portiere=.58, sol=1.43, police=1.0, bip=.53, telephone=.62, pneus=.75, bagarre=.80, course=1.15, lame=.28, tiroir=.25, bouteilles=.28, fenetre=.33, voiture_arret=.20, coups=.28, sirene=2.5, crash_mur=.22, cellule=.20, shutter=.12, coeur=.27, whoosh=.08, riser=.9)   # attaque réelle dans chaque fichier : le son tombe pile sur l'image
-DEC = '0'   # décalage des sous-titres (px)
+DEC = '45'   # décalage des sous-titres (px)
 ZONES = json.load(open(P('zones.json'))) if os.path.exists(P('zones.json')) else []
 for a, b_, y in ZONES: DEC = 'if(between(t\\,%.3f\\,%.3f)\\,%d\\,%s)' % (a, b_ - .01, y, DEC)
 def niveau(f, off, dm):   # niveau max (fenêtres de 0,1 s) de l'extrait, en dB

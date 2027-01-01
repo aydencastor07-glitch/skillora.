@@ -82,7 +82,7 @@ async function conducteur() {
   const h = await RealHuman.create(M('g_Male_Adult_01'), { heightM: 1.76, seed: 9 }); lisser(h, 'head', 2); lisser(h, 'body', 1); cilsVrais(h, { len: 0.0050, n: 60 }); const p = peau(h, { iris: [0.07, 0.05, 0.03], iris2: [0.1, 0.06, 0.02] }), a = new Acteur(h); a.e0 = h.headWorld(V(0, 0, 0)); a.peau = p; return a;
 }
 async function juge() {
-  const h = await RealHuman.create(M('judge'), { heightM: 1.72, seed: 21 }); lisser(h, 'head', 2); lisser(h, 'body', 1); cilsVrais(h, { len: 0.0050, n: 60 }); const p = peau(h, {}), a = new Acteur(h); a.e0 = h.headWorld(V(0, 0, 0)); a.peau = p; return a;
+  const h = await RealHuman.create(M('judge'), { heightM: 1.72, seed: 21 }); lisser(h, 'head', 2); lisser(h, 'body', 1); changer(h, 'body', 2048, (r, g, b) => { if (estPeau(r, g, b)) return [r, g, b]; const l = (r + g + b) / 3, k = 13 + l * 0.13; return [k, k, k * 1.06]; }); /* robe noire de juge */ cilsVrais(h, { len: 0.0050, n: 60 }); const p = peau(h, {}), a = new Acteur(h); a.e0 = h.headWorld(V(0, 0, 0)); a.peau = p; return a;
 }
 async function enfant() {
   const h = await RealHuman.create(M('kid'), { heightM: 1.22, seed: 8 }); lisser(h, 'head', 2); lisser(h, 'body', 1); const p = peau(h, {}), a = new Acteur(h); a.e0 = h.headWorld(V(0, 0, 0)); a.peau = p; return a;

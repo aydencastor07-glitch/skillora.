@@ -101,6 +101,14 @@
 
 - Retour du 1er janv. (v9 « Le bus ») : quand un personnage tient, tire ou porte quelqu'un, ses mains doivent VRAIMENT toucher le corps (« sa main ne touche pratiquement pas… tout détail compte »). → Calculer la prise sur la vraie surface du vêtement (`surface()` et `traine()` dans `truecrime/moteur/bus.html`), vérifier en gros plan chaque contact (mains, objets, sol) avant le rendu final.
 
+- **Retour du 1er janv. (soir) sur la v9 « Le bus » : « très mauvais »** — personnages robotiques et sans vie, marche « catastrophe », voitures pas assez réalistes, doigts qui traversent le téléphone, pas dynamique. À partir de la v10 :
+  - **Le moins de coupures possible** : la vidéo copiée (« human heart ») a ≈ 10 plans en 77 s, la v9 en avait ≈ 60 en 69 s. Viser 8 à 12 longs plans ; la caméra vole, tourne et s'approche du visage SANS couper (flou de mouvement pour passer d'un lieu à l'autre).
+  - Marche et gestes : vraie capture de mouvement (CMU) pour TOUT le corps, bras compris, avec départs, arrêts et demi-tours ; pieds qui ne glissent pas ; personne ne reste figé (regard, sourcils, respiration, poids du corps, mains).
+  - Objets tenus (téléphone, etc.) : vérifier en gros plan qu'aucun doigt ne traverse l'objet.
+  - Voitures : copier de vraies photos, comparer côte à côte avant les plans.
+  - Voix : le réglage `VOIX` déformait la voix (aigus trop forts, voix écrasée) → utiliser `VOIX_DOUCE` dans `histozy/voix_claire.py`. Voix de référence : plus grave (≈ 122-131 Hz), débit ≈ 240 mots/min, presque aucune pause.
+  - L'utilisateur envoie d'autres vidéos de référence : les analyser (plans, caméra, jeu, voix) avant de construire.
+
 ## Nouveau compte « corps humain / survie » (demande du 1er janv. 2027)
 - Fusion de deux vidéos données par l'utilisateur : rendu beau, lumineux et TRÈS dynamique de la vidéo 1 (« wooden leg » : un problème → une solution → un nouveau problème, tout se transforme à l'écran, le personnage ne s'arrête jamais, 9 coupes en 55 s, 185 mots/min) + sujets et effets de la vidéo 2 (« nosebleed » : « If you…, don't… », corps transparent, organes, étiquettes ✗ / ✓, étapes numérotées, chrono, 41 coupes en 73 s, 172 mots/min, phrase de fin qui retourne le début).
 - Langue : anglais UK (999, A&E). Durée : 40 s MAXIMUM tant que le compte est nouveau (demande du 1er janv.). Script en français d'abord, puis anglais après validation.

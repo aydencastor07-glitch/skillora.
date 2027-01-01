@@ -101,6 +101,11 @@
 
 - Retour du 1er janv. (v9 « Le bus ») : quand un personnage tient, tire ou porte quelqu'un, ses mains doivent VRAIMENT toucher le corps (« sa main ne touche pratiquement pas… tout détail compte »). → Calculer la prise sur la vraie surface du vêtement (`surface()` et `traine()` dans `truecrime/moteur/bus.html`), vérifier en gros plan chaque contact (mains, objets, sol) avant le rendu final.
 
+## Nouveau compte « corps humain / survie » (demande du 1er janv. 2027)
+- Fusion de deux vidéos données par l'utilisateur : rendu beau, lumineux et TRÈS dynamique de la vidéo 1 (« wooden leg » : un problème → une solution → un nouveau problème, tout se transforme à l'écran, le personnage ne s'arrête jamais, 9 coupes en 55 s, 185 mots/min) + sujets et effets de la vidéo 2 (« nosebleed » : « If you…, don't… », corps transparent, organes, étiquettes ✗ / ✓, étapes numérotées, chrono, 41 coupes en 73 s, 172 mots/min, phrase de fin qui retourne le début).
+- La vidéo 2 n'est pas assez dynamique pour l'utilisateur → toujours pousser le mouvement.
+- Faits médicaux toujours vérifiés (sources sérieuses) avant le script ; pas de sang qui gicle ni de plaie ouverte (corps transparent à la place).
+
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.
 

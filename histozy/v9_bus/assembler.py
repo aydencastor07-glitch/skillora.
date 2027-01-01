@@ -3,7 +3,7 @@
 import subprocess, os, json
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 BASE = {'00': 0, '01': 162, '02': 351, '03': 590, '04': 786, '05': 1035, '06': 1282, '07': 1506, '08': 1725, '09': 1921}
-REPRIS = {'02b': 381, '03b': 706, '04b': 786, '05c': 1099, '05d': 1199, '05b': 1219, '06b': 1407}
+REPRIS = {'02b': 381, '03b': 706, '04b': 786, '05c': 1099, '05d': 1199, '05b': 1219, '06b': 1407, '09b': 1957}
 n = lambda a: int(json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v', '-show_entries', 'stream=nb_read_frames', '-of', 'json', f'tmp/m/a{a}.mp4']))['streams'][0]['nb_read_frames'])
 img = {}
 for D in (BASE, REPRIS):

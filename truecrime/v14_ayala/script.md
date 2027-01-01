@@ -31,3 +31,9 @@ His mother just wanted help. So, would you call the police on your own son?
 - Conducteur avec un enfant passager : il exige la voiture, tente de le poignarder (déclaration sous serment). Retrouvé à environ un quart de mile.
 - Arraignement le lendemain : il sourit, crie des insultes ; caution 3 255 000 $. Inculpé en février 2025. Toujours détenu fin 2025 ; aucun jugement trouvé → parler d'« accusé », pas de « coupable ».
 - ERREUR de l'original à ne pas reprendre : « cop killer » (les 3 policiers ont survécu).
+
+## Publication TikTok (compte criminals)
+Titre / texte sur la couverture : HE LAUGHED AT A $1,000,000 BOND
+Description : He laughed at the first million. And the second. Then the judge kept going… 😳 Would you call the police on your own son? 👇
+Hashtags : #truecrime #courtroom #truecrimetok #judge #texas
+Son : son original de la vidéo. Activer l'étiquette « Contenu généré par IA » (animations 3D et voix).

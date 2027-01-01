@@ -27,7 +27,7 @@ def sfx():
     return [(S7, 'feutre', .40, .45, .45, 0), (S7, 'rembobine', 4.02, .35, .45, 0), cp(4.10, .40, .80), i(4.86, .45), (S7, 'feutre', 5.80, .45, .45, 0), cp(6.66, .40, .55), i(7.20, .45), (S7, 'feutre', 8.00, .45, .45, 0), i(9.24, .50), (C2, 'riser', 9.95, .35, 1.6, 0),
         b(d['enrique'], .40, 1.4), i(d['enrique'] + .52, .45), i(d['dixhuit'] + .22, .40), (SB, 'tiroir', d['drogue'] + .02, .60, .9, 0), i(d['drogue'] + .46, .45), (S9, 'eau', d['detruit'] - .03, .60, 1.55, .2), i(d['detruit'] + .45, .35), i(d['pousse'] + .18, .60), (S2, 'bouteilles', d['pousse'] + .36, .25, .5, 0),
         (S7, 'bip', d['appel'] + .10, .45, .14, 0), (S7, 'bip', d['appel'] + .26, .45, .14, 0), (S7, 'bip', d['appel'] + .40, .45, .14, 0), (S8, 'telephone', d['appel'] + .84, .30, .7, 0), (S1, 'sirene', d['arrive'] - .05, .55, 1.3, .2), (S1, 'pneus', d['arrive'] + .45, .30, .6, 0),
-        (S9, 'bagarre', d['saisit'] - .02, .50, 2.3, .2), i(d['saisit'] + .10, .45), w(d['glisse'] + .42, .45), (H3, 'course', d['glisse'] + .55, .45, 1.0, .2), (S2, 'lame', d['couteau'] + .42, .70, .8, 0), i(d['couteau'] + .58, .45),
+        (S9, 'bagarre', d['saisit'] - .02, .50, 2.3, .2), i(d['saisit'] + .10, .45), w(d['glisse'] + .42, .45), (H3, 'course', d['glisse'] + .55, .45, 1.0, .2), (S2, 'lame', d['couteau'] + .48, .70, .8, 0), i(d['couteau'] + .58, .45),
         b(d['un'] + .60, .55, .9), i(d['un'] + .62, .55), b(d['deux'] + .02, .55, .8), i(d['deux'] + .04, .60), b(d['trois'] + .38, .55, .8), i(d['trois'] + .40, .60), (S1, 'crash_mur', d['trois'] + .72, .30, .45, 0),
         (S0, 'taser', d['taser'] + .30, .70, 1.25, .26), i(d['arrache'] + .46, .55), w(d['arrache'] + .44, .35), (H3, 'course', d['fenetre'] - .02, .45, .62, .2), (S2, 'fenetre', d['fenetre'] + .60, .45, .6, 0), (H2, 'sol', d['fenetre'] + 1.33, .50, .5, 0),
         (S8, 'voiture_arret', d['voiture'] + .02, .60, 1.1, 0), (H3, 'course', d['voiture'] + .05, .30, .9, .2), i(d['volant'] + .32, .35), i(d['enfant'] + .28, .35), (C2, 'coeur', d['enfant'] + .2, .40, 1.3, 0), (S1, 'portiere', d['poignee'] + .30, .50, .5, 0), (S2, 'coups', d['poignee'] + .70, .45, .7, 0),
@@ -35,7 +35,8 @@ def sfx():
         (C1, 'juste', d['survivent'] + .28, .30, .3, 0), (C1, 'juste', d['survivent'] + .50, .30, .3, 0), (C1, 'juste', d['survivent'] + .72, .35, .5, 0), b(d['juge'], .35), (S1, 'marteau', d['juge'] + 1.20, .65, .8, 0), (S1, 'menottes', d['menottes'] + .02, .65, 1.0, 0), i(d['sourire'] + .32, .40),
         (S1, 'shutter', 48.50, .45, .4, 0), cp(48.64, .35, .45), i(49.04, .45), cp(49.63, .35, .35), i(49.98, .45), cp(50.46, .35, .45), i(50.86, .50), cp(53.16, .50, 1.5), b(54.66, .55, 1.4), i(54.68, .55), w(56.52, .40),
         (S1, 'cellule', d['perpete'] + .02, .75, 1.6, 0), (C2, 'coeur', d['mere'] + .1, .40, 1.6, 0), i(d['mere'] + .64, .30), i(d['pouce'] + .72, .35), (C2, 'coeur', d['pouce'], .45, 1.5, 0), b(d['fils'], .45, 1.1)]
-Y = {'x': 0}; DEC = '0'   # décalage des sous-titres (px)
+ATT = dict(portiere=.58, sol=1.43, police=1.0, bip=.53, telephone=.62, pneus=.75, bagarre=.80, course=1.15, lame=.28, tiroir=.25, bouteilles=.28, fenetre=.33, voiture_arret=.20, coups=.28, sirene=2.5, crash_mur=.22, cellule=.20, shutter=.12, coeur=.27, whoosh=.08, riser=.9)   # attaque réelle dans chaque fichier : le son tombe pile sur l'image
+DEC = '0'   # décalage des sous-titres (px)
 ZONES = json.load(open(P('zones.json'))) if os.path.exists(P('zones.json')) else []
 for a, b_, y in ZONES: DEC = 'if(between(t\\,%.3f\\,%.3f)\\,%d\\,%s)' % (a, b_ - .01, y, DEC)
 def niveau(f, off, dm):   # niveau max (fenêtres de 0,1 s) de l'extrait, en dB
@@ -43,6 +44,7 @@ def niveau(f, off, dm):   # niveau max (fenêtres de 0,1 s) de l'extrait, en dB
 def mixage():
     ins = ['-i', P('tmp', 'video.mp4'), '-i', P('tmp', 'st.mov'), '-i', P('tmp', 'voix.wav')]; fc = ['[0:v][1:v]overlay=0:%s:format=auto,format=yuv420p[v]' % DEC, '[2:a]aresample=48000,aformat=channel_layouts=mono,volume=2dB,apad,atrim=0:%.3f,asplit[voix][cle]' % FIN]; sx = []
     for k, (dos, nom, t, vol, dm, off) in enumerate(sfx(), start=3):
+        off = ATT.get(nom, off)
         f = os.path.join(dos, nom + '.mp3'); assert os.path.exists(f), f; ins += ['-i', f]; t = max(0, t); dm = min(dm, FIN - t); nv = niveau(f, off, dm); (nv < -60 and print('SON VIDE', nom, t)); vol = min(60, vol / .4 * 10 ** ((-19 - nv) / 20))
         fc.append('[%d:a]aresample=48000,aformat=channel_layouts=mono,atrim=%.2f:%.2f,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=%.2f:d=%.2f,volume=%.3f,alimiter=limit=0.8:level=disabled,adelay=%d:all=1[s%d]' % (k, off, off + dm, max(0, dm - min(.2, dm / 2)), min(.2, dm / 2), vol, int(t * 1000), k)); sx.append('[s%d]' % k)
     fc += ['%samix=inputs=%d:normalize=0[fx]' % (''.join(sx), len(sx)), '[fx]' + VC.FX_AVANT + '[fxe];[fxe][cle]sidechaincompress=threshold=0.03:ratio=5:attack=6:release=230[fxd]', '[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.3f,afade=t=out:st=%.3f:d=0.04,loudnorm=I=-14:TP=-2:LRA=11,volume=%sdB,alimiter=limit=0.78:level=disabled[a]' % (FIN, FIN - 0.04, os.environ.get('GAIN', '2.8'))]

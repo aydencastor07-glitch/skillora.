@@ -97,6 +97,8 @@
 - Retour du 31 déc. sur les VOIX DES PERSONNAGES (policiers, directeur, hommes…) : jamais de voix bizarre (trop grave, déformée, robotique, caricaturale). Voix d'acteur naturelle, adaptée à l'âge et au métier, avec de vraies EXPRESSIONS (ferme, gêné, voix qui se brise…). Écouter / contrôler plusieurs prises avant de choisir.
 - Retour du 29 déc. sur le SON : la voix est bonne mais trop faible et pas claire. → Toujours utiliser le réglage `histozy/voix_claire.py` (moins de graves, plus de présence 1,5-5 kHz, voix plus forte, bruitages plus bas) et mesurer comme sur un téléphone (passe-haut 500 Hz : ≈ -15,5 LUFS, avant -18,4).
 
+- **NOUVEAU (1er janv. 2027) : le compte Histozy (+ 40 000 abonnés, > 100 000 vues depuis la relance) est de nouveau ACCEPTÉ dans le programme de rémunération TikTok. → Toutes les prochaines vidéos Histozy durent PLUS D'UNE MINUTE (viser 1:04 à 1:08, jamais moins de 1:02), cela remplace la règle des 40 s.** Même style école (dernière vidéo : plus de 24 000 vues et ça continue). Histoires toujours originales. Prévoir 2 retournements pour tenir la minute.
+
 ## Effets sonores (TOUTES les vidéos)
 - Toujours générer les bruitages avec ElevenLabs. Ne plus jamais utiliser de bruitages fabriqués maison.
 

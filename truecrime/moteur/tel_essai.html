@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}body{margin:0;background:#000}canvas{height:100vh}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// Essai v10 : un seul plan de course dans le couloir (vrais mouvements, caméra qui tourne sans couper)
+import * as THREE from 'three';
+import { V, PI, sin, cos, clamp, L, E, LV, renderer, scene, camera, image, pt, sp, so, he, grade, flou, pFin } from './noyau.js';
+import { textures } from './moody_decor.js';
+import { photos, PH } from './hz_photo.js';
+import { prises, jouer, trajet, duree, TOUT, PRISE_TEL, tenirTel } from './prises.js';
+import { couloir, telephone, TL, C } from './tel_decor.js';
+import { troupe as troupeS } from './hz3_acteurs.js';
+import { troupe as troupeC } from './cantine_acteurs.js';
+import { vie } from './vie.js';
+await document.fonts.load('900 40px Titre'); textures(); await photos(renderer); document.body.appendChild(renderer.domElement);
+const CO = couloir(scene); await prises('./tel_prises.json');
+const PL = ['A', 'G', 'C', 'F', 'I', 'D'].map((type, i) => ({ type, taille: ('GHIK'.includes(type) ? 1.62 : 1.70) + 0.03 * sin(i * 3) }));
+const S3 = await troupeS(scene, PL), heros = (await troupeC(scene, ['heros'])).heros, prof = S3.harris, EL = S3.classe; S3.heros.visible = S3.sup.visible = false;
+const ACT = [heros, prof, ...EL]; ACT.forEach((a, n) => { const po = a.poser.bind(a); a.poser = (p, f = {}, look, t) => { const [q, g] = vie(t, n * 3.7 + 1, p, f, 1); if (!a.h.face.length) { g.closed = g.raw.EyeBlinkLeft; g.squint = f.squint; } po(q, g, look, t); }; });
+const ECR = (() => { const c = document.createElement('canvas'); c.width = 540; c.height = 1120; const g = c.getContext('2d'), d = g.createLinearGradient(0, 0, 540, 1120); d.addColorStop(0, '#2b6fd6'); d.addColorStop(0.55, '#6a4bd0'); d.addColorStop(1, '#f08a5d'); g.fillStyle = d; g.fillRect(0, 0, 540, 1120); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '900 150px Titre'; g.fillText('11:42', 270, 300); g.font = '900 40px Titre'; g.fillText('Tuesday', 270, 150); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })(), TEL = telephone(ECR); scene.add(TEL); window.S = { scene, camera, heros, prof, EL, TEL, THREE, V, TL, duree };
+// téléphone dans la paume : largeur suivant les doigts, longueur suivant le pouce, écran vers l'extérieur de la paume
+let enMain = null;
+const UP = V(0, 1, 0); function vue(p, c, fov = 38, roul = 0, ouv = 0.012, foc = null) { camera.position.copy(p); camera.up.copy(UP); camera.lookAt(c); camera.rotateZ(roul); camera.fov = fov; camera.near = 0.05; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); pFin.uniforms.ouv.value = ouv; pFin.uniforms.foc.value = foc ?? p.distanceTo(c); }
+function lumiere(c) { scene.background = PH.fond; scene.backgroundIntensity = 1.15; scene.environment = PH.envInt; scene.environmentIntensity = 0.42; so('#fff1d8', 3.6, V(1, 0.72, -0.28), V(0, 0.8, c.z), 9); he('#e2edfa', '#8fa3b8', 0.55); [-3.4, 0, 3.4].forEach((d, i) => pt(i, '#eef5ff', 2.6, 0, 2.65, c.z + d, 9)); pt(3, '#fff6ee', 0.9, camera.position.x, camera.position.y + 0.25, camera.position.z, 4); CO.led.emissiveIntensity = 1.25; grade({ e: 0.98, s: 1.06, o: [0.95, 0.99, 1.06], l: [1.0, 1, 1.0], v: 0.26, h: 0.14, g: 0.02, n: 0.5 }); }
+const G0 = V(0, 0, 0), T0 = 0.15, PP = [[prof, 'poursuite', 0.35, -1.55, 0.42], [EL[0], 'poursuite2', 0.5, -2.5, 0.95], [EL[1], 'poursuite', 0.9, -2.75, 0.05], [EL[2], 'poursuite2', 0.1, -3.5, 0.6], [EL[3], 'poursuite', 0.2, -5.1, -0.85], [EL[4], 'poursuite2', 0.8, -5.9, 0.2], [EL[5], 'poursuite', 0.6, -6.6, -0.35]];
+function etape(t) {
+  const ph = jouer(heros, 'fuite', t + T0, G0, 0, { rMain: PRISE_TEL, lCurl: 0.5, spineY: 0.0, headX: -0.06, headY: 0.9 * E(t, 1.35, 1.75) * (1 - E(t, 2.3, 2.7)), lookW: 0 }, { open: 0.45 + 0.2 * sin(t * 13), browUp: 0.55, sad: 0.35, wide: 0.5, effort: 1 }, null, TOUT, t); heros.root.updateMatrixWorld(true); if (!enMain) enMain = tenirTel(heros, TEL, TL.w, TL.h); enMain();
+  for (const [a, nom, d, z, x] of PP) jouer(a, nom, t + d, V(x, 0, z - trajet(a, nom, d, G0, 0).z), 0, { lookW: 0.6, lCurl: 1.0, rCurl: a === prof ? 0.2 : 0.9 }, a === prof ? { angry: 0.9, open: 0.4 + 0.5 * Math.max(0, sin(t * 9)), effort: 1 } : { open: 0.5, angry: 0.35, browUp: 0.3, effort: 1 }, heros.tete(), TOUT, t);
+  const h = heros.tete(), u1 = E(t, 1.5, 2.5), u2 = E(t, 3.4, 4.5), b = 0.02 * sin(t * 10.5);
+  // 1) devant lui, à hauteur de poitrine ; 2) la caméra passe sur son côté et se retourne vers les poursuivants ; 3) elle repasse derrière lui, au-dessus de l'épaule
+  const u3 = E(t, 2.55, 3.35), an = L(0.16 + 0.10 * sin(t * 1.3), 0.36, u1) * (1 - u3) + u3 * (2.1 + 0.95 * E(t, 3.2, 4.3)), r = L(L(1.15, 1.30, u1), L(1.25, 2.1, E(t, 3.2, 4.3)), u3), y = L(L(-0.30, -0.06, u1), L(0.10, 0.40, E(t, 3.2, 4.3)), u3);
+  const c = h.clone().add(V(L(0, 0.19, u1) * (1 - u3), L(L(-0.14, -0.08, u1), L(-0.10, -0.15, u2), u3), 1.2 * E(t, 3.7, 4.6))), p = h.clone().add(V(sin(an) * r, y + b, cos(an) * r)); p.x = clamp(p.x, -1.22, 1.22);
+  vue(p, c, L(48, 52, u1), 0.03 * sin(t * 5.2), 0.0045, p.distanceTo(h)); lumiere(h);
+}
+window.etape = etape;
+const gros = (t, k) => { etape(t); const q = TEL.position, r = heros.repere('r'), d = [r.n, r.n.clone().negate(), r.f, r.th, r.f.clone().negate(), V(0, 0, 1)][k].clone().multiplyScalar(0.34).add(V(0, 0.05, 0)); vue(q.clone().add(d), q, 34, 0, 0); };
+window.frame = t => { if (t >= 100) { const k = Math.floor((t - 100) / 10); flou.on = false; gros(t - 100 - k * 10, k); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.95).split(',')[1]; } const h = 1 / 60; etape(Math.max(0, t - h)); flou.vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); const M = [heros, ...PP.map(x => x[0])], pr = M.map(a => a.root.matrixWorld.clone()); etape(t); flou.on = true; flou.force = 0.9; flou.objets = M.map((a, i) => ({ inv: a.root.matrixWorld.clone().invert(), prev: pr[i], min: V(-0.55, -0.02, -0.75).divideScalar(a.root.scale.x), max: V(0.55, 2.0, 0.75).divideScalar(a.root.scale.x) })); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.95).split(',')[1]; };
+window.pret = true;
+</script></body></html>

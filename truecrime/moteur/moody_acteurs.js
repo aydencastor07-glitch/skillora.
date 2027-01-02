@@ -7,6 +7,7 @@ import { RealHuman } from './jeu2/js/rig.js';
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const Q = () => new THREE.Quaternion();
+export const REGLAGE = { fondu: false }; // fondu : pour k < 1, c'est la cible de la main qui se déplace, pas chaque os séparément
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 let gr = 11; const rnd = () => { gr = (gr * 16807) % 2147483647; return gr / 2147483647; };
@@ -130,8 +131,14 @@ export class Acteur {
   }
   // main : o = { p: paume (monde), f: direction des doigts, n: direction de la paume, doigts: .., pouce: .., coude: direction du coude, k: poids }
   main(s, o) {
-    const h = this.h, B = h.B, side = s === 'l' ? 1 : -1, k = o.k ?? 1; if (k <= 0.001) { this.doigts(s, o); return; }
+    const h = this.h, B = h.B, side = s === 'l' ? 1 : -1; let k = o.k ?? 1; if (k <= 0.001) { this.doigts(s, o); return; }
     const up = h.bones[B[s + 'Up']], fo = h.bones[B[s + 'Fore']], ha = h.bones[B[s + 'Hand']];
+    if (REGLAGE.fondu && k < 1) { // repère actuel → repère visé
+      const r = this.repere(s), rep = (f, n) => { const F = f.clone().normalize(), N = n.clone().addScaledVector(F, -n.dot(F)).normalize(); return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F, N, F.clone().cross(N))); };
+      const q = rep(r.f, r.n).slerp(rep(o.f, o.n), k), S0 = up.getWorldPosition(V(0, 0, 0)), co = fo.getWorldPosition(V(0, 0, 0)).sub(S0), d = r.p.clone().sub(S0).normalize(); co.addScaledVector(d, -co.dot(d)); if (co.lengthSq() < 1e-6) co.copy(o.coude || V(0, -1, 0)); co.normalize();
+      const vise = (o.coude ? o.coude.clone() : V(side * 0.35, -1, -0.4).applyQuaternion(this.root.quaternion)).normalize();
+      o = { ...o, p: r.p.clone().lerp(o.p, k), f: V(1, 0, 0).applyQuaternion(q), n: V(0, 1, 0).applyQuaternion(q), coude: co.lerp(vise, k).addScaledVector(d, -0.001) }; k = Math.min(1, k / 0.25);
+    }
     const S = up.getWorldPosition(V(0, 0, 0)), W0 = ha.getWorldPosition(V(0, 0, 0)), E0 = fo.getWorldPosition(V(0, 0, 0));
     const f = o.f.clone().normalize(), n = o.n.clone().addScaledVector(f, -o.n.dot(f)).normalize();
     const W = o.p.clone().addScaledVector(f, -0.085 * h.k).addScaledVector(n, -0.02 * h.k);

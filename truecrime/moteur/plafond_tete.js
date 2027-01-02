@@ -1,4 +1,5 @@
 // Histozy v10 (Le plafond) : mise en place commune (décors, personnages, lumières, caméra, outils de jeu).
+import { REGLAGE } from './moody_acteurs.js';
 import * as THREE from 'three';
 import { V, PI, sin, cos, abs, clamp, L, E, LV, seg, renderer, scene, camera, image, pt, so, he, sp, grade, flou, pFin, local, dl, spot } from './noyau.js';
 import { textures, maille, mat, box } from './moody_decor.js';
@@ -46,7 +47,8 @@ export const main = (p, f, n, doigts = [0.2, 0.24, 0.3, 0.35], pouce = [0.3, 0.2
 export const POING = [[1.3, 1.5, 0.9], [1.35, 1.5, 0.9], [1.4, 1.5, 0.9], [1.4, 1.5, 0.9]], INDEX = [[-0.15, -0.75, -0.45], [1.2, 1.4, 0.8], [1.3, 1.4, 0.8], [1.3, 1.4, 0.8]];
 export const os = (a, n) => a.h.bones['Bip01_' + n].getWorldPosition(V(0, 0, 0));
 export const DIT = await (await fetch('plafond_levres.json?' + Math.random())).json(), dire = (q, t, f = {}, force = 1.2) => ({ ...f, raw: levres(DIT[q], t, { force }) }), parle = (q, t) => { const m = DIT[q].mots; return t > m[0][1] - 0.05 && t < m[m.length - 1][2] + 0.10; };
-export const jeu = (a, nom, t, P, ry, o, f, look, T, w) => jouer(a, nom, t, P, ry, { lookW: 0.6, ...o, mo: [...(o.de && o.de[2] > 0.002 ? [{ clip: o.de[0], mode: 'abs', t: o.de[1], k: Math.min(1, o.de[2]), w: w || TOUT }] : []), ...(o.mo || [])] }, f, look, w || TOUT, T); // o.de = [prise d'avant, son temps, poids] : fondu entre deux prises
+export const jeu = (a, nom, t, P, ry, o, f, look, T, w) => jouer(a, nom, t, P, ry, { lookW: 0.6, ...o, mo: [...(o.de && o.de[2] > 0.002 ? [{ clip: o.de[0], mode: 'abs', t: o.de[1], k: Math.min(1, o.de[2]), w: w || TOUT, hipMix: 1 }] : []), ...(o.mo || [])] }, f, look, w || TOUT, T); // o.de = [prise d'avant, son temps, poids] : fondu entre deux prises
+REGLAGE.fondu = true; // une main qui part ou arrive glisse en ligne continue (pas de saut)
 // distance entre p et le vêtement d'un acteur dans la direction d
 const RC = new THREE.Raycaster();
 export function surface(a, p, d, def = 0.3) { const L_ = []; a.root.updateMatrixWorld(true); a.root.traverse(o => { if (o.isSkinnedMesh && o.visible && /body/i.test((Array.isArray(o.material) ? o.material[0] : o.material).name || 'body')) { o.boundingSphere = null; o.boundingBox = null; o.computeBoundingSphere(); L_.push(o); } }); RC.set(p, d.clone().normalize()); RC.near = 0; RC.far = 0.9; const h = RC.intersectObjects(L_, false)[0]; return h ? h.distance : def; }

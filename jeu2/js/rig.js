@@ -451,7 +451,7 @@ export class RealHuman {
           out.abs[n] = out.abs[n] ? out.abs[n].slerp(fr.q[n], L.k) : fr.q[n];
         }
       }
-      if (L.mode !== 'add') out.hip = fr.p;
+      if (L.mode !== 'add') out.hip = out.hip && L.hipMix ? out.hip.clone().lerp(fr.p, L.k) : fr.p; // hipMix : fondu de la hauteur du bassin
     }
     return out;
   }

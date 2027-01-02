@@ -9,7 +9,7 @@ import soustitres_pro as ST, voix_claire as VC
 FPS = 30; REP = json.load(open(P('audio', 'reperes.json'))); NARR = json.load(open(P('audio', 'mots.json'))); N = round(REP['fin'] * FPS) + 1; FIN = N / FPS
 PL = {n: (a, d) for n, a, d, l in json.load(open(P('..', 'moteur', 'rolex_plans.json')))}
 ORDRE = [('r1', 0, 10.0333)] + [(n, *PL[n]) for n in ('vente', 'argent', 'plainte', 'rue', 'porte', 'tiroir')] + [('r2', 30.9667, 2.5333)] + [(n, *PL[n]) for n in ('excuse', 'appel', 'perdue', 'paye', 'retour')] + [('r3', 45.0667, 1.7)] + [(n, *PL[n]) for n in ('serie', 'vrai')] + [('r4', 54.4333, 2.3333)] + [('mere', *PL['mere']), ('fin', 62.0, FIN - 62.0)]
-VRAI = [(0, 0, .72), (.72, 1.28, 2.1133), (2.8333, 4.3866, 1.4333), (45.0667, 0, .70), (45.7667, 1.29, .92)]   # (place dans le montage, place dans la source, durée) : vraies voix (caméra de la police)
+VRAI = [(0, 0, .72, 1), (.72, 1.28, 1.02, 4.5), (1.74, 2.30, 1.0933, 0), (2.8333, 4.3866, 1.4333, 0), (45.0667, 0, .70, 1), (45.7667, 1.29, .92, 4.5)]   # (place dans le montage, place dans la source, durée, gain en plus) : vraies voix (caméra de la police)
 def fin():
     """écran partagé : elle en cellule (haut), sa mère chez elle (bas)"""
     import importlib.util; from PIL import Image
@@ -24,7 +24,7 @@ def video():
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + sum([['-i', f] for f in L], []) + ['-filter_complex', ';'.join(fc), '-map', '[v]', '-an', '-c:v', 'libx264', '-crf', '15', '-preset', 'veryfast', P('tmp', 'video.mp4')], check=True)
 def voix():
     fc = []
-    for i, (t, s, d) in enumerate(VRAI): fc.append('[0:a]atrim=%.3f:%.3f,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=mono,highpass=f=110,acompressor=threshold=-26dB:ratio=3:attack=6:release=140,equalizer=f=2600:t=o:w=1.4:g=3,volume=%sdB,alimiter=limit=0.7:level=disabled,afade=t=in:d=0.02,afade=t=out:st=%.3f:d=0.05,adelay=%d:all=1[j%d]' % (s, s + d, os.environ.get('VRAIES', '0'), d - .05, round(t * 1000), i))
+    for i, (t, s, d, g) in enumerate(VRAI): fc.append('[0:a]atrim=%.3f:%.3f,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=mono,highpass=f=110,acompressor=threshold=-26dB:ratio=3:attack=6:release=140,equalizer=f=2600:t=o:w=1.4:g=3,volume=%sdB,alimiter=limit=0.7:level=disabled,afade=t=in:d=0.02,afade=t=out:st=%.3f:d=0.05,adelay=%d:all=1[j%d]' % (s, s + d, float(os.environ.get('VRAIES', '20')) + g, d - .05, round(t * 1000), i))
     fc.append('[1:a]aresample=48000,aformat=channel_layouts=mono,' + VC.VOIX_DOUCE + '[n];' + ''.join('[j%d]' % i for i in range(len(VRAI))) + '[n]amix=inputs=%d:normalize=0:duration=longest[a]' % (len(VRAI) + 1)); subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', P('ref', 'source.mp4'), '-i', P('audio', 'voix.wav'), '-filter_complex', ';'.join(fc), '-map', '[a]', P('tmp', 'voix.wav')], check=True)
 CLES = {'FAKE', 'ROLEX', 'MEGAN', 'CHANEL', 'BURBERRY', 'VERSACE', 'FOUR', 'MILLION', 'BENEFITS', 'POLICE', 'BEDROOM', "BABY'S", 'CASH', 'SAVINGS', 'LOST', 'THOUSAND', 'WRIST', 'SERIAL', 'NUMBER', 'REAL', 'PRISON', 'MUM', 'ILLEGAL', 'FAIR', 'REMEMBER', 'EIGHT'}
 CLES |= {c + p for c in CLES for p in '.,?!'}

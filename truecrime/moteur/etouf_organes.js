@@ -40,7 +40,7 @@ export function gorge(scene, HE, O, X) {
   const mo = R.morceau = viande(0.0150, 2); mo.scale.set(1, 1, 1); scene.add(mo); mo.castShadow = false;
   const NA = 190, AI = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0024, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.35, 1.05, 2.1), transparent: true, opacity: 0.95 }), NA); AI.frustumCulled = false; AI.renderOrder = 8; scene.add(AI);
   const o = new THREE.Object3D(), mon = L => L.map(([p, q]) => p.localToWorld(q.clone())); let C = null, CB = [];
-  R.point = u => C.getPoint(cl(u)); R.tang = u => C.getTangent(cl(u));
+  R.point = u => { if (!tube.visible) { for (const g of R.G) g.updateWorldMatrix(true, false); C = new THREE.CatmullRomCurve3(mon(PTS), false, 'centripetal'); } return C.getPoint(cl(u)); }; R.tang = u => C.getTangent(cl(u));
   // e : { t, on, u (place du morceau, null = sorti), gene (rougeur), haut, bas, libre (0..1 : air qui arrive d'en haut / pousse d'en bas / circule), comp (0..1 poumons écrasés), gonf (0..1 gonflés), dia (0..1 diaphragme poussé) }
   R.maj = e => { const on = !!e.on; for (const g of R.G) g.visible = on; for (const q of [tube, ...brs, AN, AI, mo, VT]) q.visible = on; if (!on) return; for (const g of R.G) g.updateWorldMatrix(true, false);
     C = new THREE.CatmullRomCurve3(mon(PTS), false, 'centripetal'); CB = BR.map(b => new THREE.CatmullRomCurve3(mon(b), false, 'centripetal')); const u0 = e.u ?? -1;

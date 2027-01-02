@@ -38,7 +38,7 @@ def mixage():
     fc += ['%samix=inputs=%d:normalize=0,alimiter=limit=0.8:level=disabled,%s[fx]' % (''.join(sx), len(sx), FX_AVANT), '[fx][cle]%s[fxd]' % FX_CLE, '[voix][fxd]amix=inputs=2:normalize=0,atrim=0:%.2f,afade=t=out:st=%.2f:d=0.05,%s[a]' % (FIN, FIN - 0.05, MASTER)]
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y'] + ins + ['-filter_complex', ';'.join(fc), '-map', '[v]', '-map', '[a]', '-r', '30', '-c:v', 'libx264', '-crf', '19', '-maxrate', '11M', '-bufsize', '22M', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-t', '%.2f' % FIN, '-movflags', '+faststart', SORTIE], check=True)
 # décalage vertical des sous-titres (pixels) selon le plan : jamais sur un visage ni sur un geste important
-ZONES = [(12.0, 13.6, 90)]
+ZONES = [(12.0, 13.6, 90), (17.42, 18.62, 185)]
 DEC = '0'
 for a, b, y in ZONES[::-1]: DEC = 'if(between(t\\,%.2f\\,%.2f)\\,%d\\,%s)' % (a, b, y, DEC)
 if __name__ == '__main__':

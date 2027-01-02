@@ -43,12 +43,13 @@ def sfx():
         (S1, 'cellule', 54.42, .75, 1.6, 0), b(54.5, .50, 1.2), w(56.77, .30)] + [(S7, 'bip', t, .18, .10, 0) for t in (57.95, 58.25, 58.55, 58.85)] + [po(59.16, .60), b(59.9, .35, 1.0), i(60.97, .40), (S1, 'cellule', 61.95, .45, 1.0, 0), (C2, 'coeur', 62.2, .45, 1.15, 0)]
 ATT = dict(cash=.24, porte=.28, pas=.20, billets=.50, draps=.60, papier=.28, feutre=.08, portiere=.58, sol=1.43, police=1.0, bip=.53, telephone=.62, pneus=.75, bagarre=.80, course=1.15, lame=.28, tiroir=.25, bouteilles=.28, fenetre=.33, voiture_arret=.20, coups=.28, sirene=2.5, crash_mur=.22, cellule=.20, shutter=.12, coeur=.27, whoosh=.08, riser=.9)   # attaque réelle dans chaque fichier : le son tombe pile sur l'image
 DEC = '45'   # décalage des sous-titres (px)
+CACHE = 'not(between(t,30.98,33.48)+between(t,45.05,46.75))'   # le montant est déjà écrit en grand ; vraies voix
 ZONES = json.load(open(P('zones.json'))) if os.path.exists(P('zones.json')) else []
 for a, b_, y in ZONES: DEC = 'if(between(t\\,%.3f\\,%.3f)\\,%d\\,%s)' % (a, b_ - .01, y, DEC)
 def niveau(f, off, dm):   # niveau max (fenêtres de 0,1 s) de l'extrait, en dB
     x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(off), '-t', str(dm), '-i', f, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32); return max([20 * np.log10(np.sqrt(np.mean(x[i:i + 1600] ** 2)) + 1e-5) for i in range(0, max(1, len(x) - 1600), 800)])
 def mixage():
-    ins = ['-i', P('tmp', 'video.mp4'), '-i', P('tmp', 'st.mov'), '-i', P('tmp', 'voix.wav')]; fc = ['[0:v][1:v]overlay=0:%s:format=auto,format=yuv420p[v]' % DEC, '[2:a]aresample=48000,aformat=channel_layouts=mono,volume=2dB,apad,atrim=0:%.3f,asplit[voix][cle]' % FIN]; sx = []
+    ins = ['-i', P('tmp', 'video.mp4'), '-i', P('tmp', 'st.mov'), '-i', P('tmp', 'voix.wav')]; fc = ["[0:v][1:v]overlay=0:%s:format=auto:enable='%s',format=yuv420p[v]" % (DEC, CACHE), '[2:a]aresample=48000,aformat=channel_layouts=mono,volume=2dB,apad,atrim=0:%.3f,asplit[voix][cle]' % FIN]; sx = []
     for k, (dos, nom, t, vol, dm, off) in enumerate(sfx(), start=3):
         off = ATT.get(nom, off)
         f = os.path.join(dos, nom + '.mp3'); assert os.path.exists(f), f; ins += ['-i', f]; t = max(0, t); dm = min(dm, FIN - t); nv = niveau(f, off, dm); (nv < -60 and print('SON VIDE', nom, t)); vol = min(60, vol / .4 * 10 ** ((-19 - nv) / 20))

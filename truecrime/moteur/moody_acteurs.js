@@ -154,7 +154,7 @@ export class Acteur {
     const zMain = Zh.clone().addScaledVector(uW, -Zh.dot(uW)); if (zMain.lengthSq() < 0.01) zMain.copy(zAv); zMain.normalize();
     met(fo, base(uW, zMain.clone().multiplyScalar(0.8).add(zAv.clone().multiplyScalar(0.35))), k);
     met(ha, Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xh, Yh, Zh)), k);
-    if (k < 1) break; cor.add(W.clone().sub(ha.getWorldPosition(V(0, 0, 0)))); if (cor.length() > 0.2) cor.setLength(0.2); }
+    if (k < 1 || manque > 0.006) break; cor.add(W.clone().sub(ha.getWorldPosition(V(0, 0, 0)))); if (cor.length() > 0.2) cor.setLength(0.2); }
     this.doigts(s, o);
   }
   // doigts : [index, majeur, annulaire, auriculaire], chacun = pli (ou [pli1,pli2,pli3]) ; pouce = [écart, pli]

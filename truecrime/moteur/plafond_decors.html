@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}body{margin:0;background:#000}canvas{height:100vh}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+import { V, SET, D, C, lieu, cacher, lumC, lumB, vue, image, renderer, flou } from './plafond_tete.js';
+const J = { 1: () => { SET.fis.maj(99, -99, 0.5); SET.pou.maj(1, [{ x: 0.3, z: 8, dz: 6 }]); vue(V(0.1, 1.3, 2), V(0.25, 2.8, 7), 50, 0, 0); },
+ 2: () => { SET.fis.maj(99, -99, 1.6); SET.pou.maj(1, [{ x: 0.3, z: 20, dz: 10, n: 900 }]); vue(V(0.35, 2.45, 16), V(0.3, 2.85, 22), 60, 0, 0); },
+ 3: () => { SET.fis.maj(99, -99, 2); SET.eff.maj(1.7); SET.nu.maj(SET.eff.nuage(1.7)); vue(V(0.2, 1.5, 42), V(0, 1.5, 20), 50, 0, 0); },
+ 4: () => { SET.fis.maj(99, -99, 2); SET.eff.maj(2.6); SET.nu.maj(SET.eff.nuage(2.6)); vue(V(0.2, 1.5, 42), V(0, 1.5, 20), 50, 0, 0); },
+ 5: () => { vue(V(0.1, 1.6, -5.6), V(-1.7, 1.5, -6.7), 40, 0, 0); }, 6: () => { vue(V(0.2, 1.7, 37.3), V(-1.3, 2.2, 42), 42, 0, 0); SET.son.maj(0.1, 1); } ,
+ 7: () => { vue(V(D.BX + 0.2, 1.65, 2.0), V(D.BX - 0.1, 1.0, -1.2), 55, 0, 0); }, 8: () => { vue(V(D.BX + 0.05, 1.25, -0.25), V(D.BX + 0.0, 0.78, -0.62), 42, 0, 0); }, 9: () => { vue(V(D.BX - 1.2, 1.6, -0.2), V(D.BX + 2.2, 1.2, 1.1), 55, 0, 0); }, 10: () => { SET.cles.G.visible = true; SET.cles.G.position.set(0, 1.4, 8); SET.cles.bouge(0.3); vue(V(0.16, 1.43, 8.10), V(0, 1.38, 8.0), 34, 0, 0); } };
+window.frame = t => { lieu(t >= 7 && t < 10 ? 'bureau' : 'couloir'); cacher(); SET.fis.maj(-99, -99, 1); SET.eff.maj(-9); SET.hor.forEach(h => h.heure(10, 58, 12)); SET.photo.position.set(0.03, SET.bureau.H + 0.008, -0.60); SET.photo.rotation.y = 0.15; SET.rap.position.set(-0.10, SET.bureau.H + 0.006, -0.64); SET.rap.rotation.y = -0.1; J[t](); if (t >= 7 && t < 10) lumB(); else lumC({ z: [0, 7, 20, 30, 30, -5, 40, 0, 0, 0, 8][t] }); flou.on = false; image(t); return renderer.domElement.toDataURL('image/jpeg', 0.95).split(',')[1]; };
+window.pret = true;
+</script></body></html>

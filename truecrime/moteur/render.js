@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   const srv = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], { cwd: path.dirname(page), stdio: 'ignore' });
   await new Promise(r => setTimeout(r, 800));
   process.on('exit', () => srv.kill());
-  await p.goto(`http://127.0.0.1:${port}/` + path.basename(page)); await p.waitForFunction('window.pret === true', null, { timeout: 170000 });
+  await p.goto(`http://127.0.0.1:${port}/` + path.basename(page) + (process.env.QUERY ? '?' + process.env.QUERY : '')); await p.waitForFunction('window.pret === true', null, { timeout: 170000 });
   if (process.env.PREVIEW) {
     for (const ts of process.env.PREVIEW.split(',')) { const d = await p.evaluate(t => window.frame(t), +ts); fs.writeFileSync(out.replace(/\.mp4$/, `_${ts}.jpg`), Buffer.from(d, 'base64')); }
     await b.close(); srv.kill(); return;

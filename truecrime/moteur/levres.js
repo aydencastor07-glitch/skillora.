@@ -9,6 +9,7 @@ const DICO = { did: 'T IH T', read: 'L IY T', the: 'TH AH', menu: 'M IH L UH', y
   sorry: 'S AA L IY', boss: 'M AA S', your: 'IY OW', "money's": 'M AH T IY S', ours: 'AA W ER S', now: 'T AA W', let: 'L IH T', go: 'K OW W', of: 'AH F', me: 'M IY', is: 'IH S', it: 'IH T', done: 'T AH T', he: 'IY', dead: 'T AH IH T',
   what: 'W AA T', was: 'W AH S', that: 'TH AH T', noise: 'L OW IY S', my: 'M AA IY', knee: 'L IY', sir: 'S ER', police: 'M AH L IY S', get: 'K IH T', shhh: 'SH SH', sound: 'S AA T', "don't": 'L OW T', touch: 'T AH SH', her: 'ER', daddy: 'T AA T IY', away: 'AH W IH IY', from: 'F AA M', him: 'IH M', well: 'W IH L', lad: 'L AA T', "i'm": 'AA IY M', not: 'L AA T', gonna: 'K AH L AH', you: 'IY UH', to: 'T UH', jail: 'SH IH IY L',
   "baby's": 'M IH IY M IY S', upstairs: 'AH M S T IH IH S', help: 'IH IH L M', money: 'M AH L IY IY',
+  open: 'OW M AH T', door: 'T OW', back: 'M AA K', class: 'K L AA S', nothing: 'T AH TH IH K', right: 'W AA IY T', knew: 'T IY UH', talk: 'T OW K', mum: 'M AH M', loses: 'L UH S IH S', job: 'SH OW M', anyone: 'IH T IY W AH T', about: 'AH M AA W T',
   left: 'L IH F T', in: 'IH L', there: 'TH IH ER', hates: 'IH IY T S', leave: 'L IY F', die: 'T AA IY', driver: 'T W AA IY F ER', had: 'AH T', passed: 'M AA S T', only: 'OW L L IY', way: 'W IH IY', stop: 'S T AA M', why: 'W AA IY', do: 'T UH' };
 const VOY = new Set(['AA', 'AH', 'IY', 'IH', 'ER', 'OW', 'UH']);
 export function levres(D, t, o = {}) { // -> valeurs « raw » du visage ; vide si le personnage ne parle pas

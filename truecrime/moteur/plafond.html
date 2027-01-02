@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}body{margin:0;background:#000}canvas{height:100vh}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// Histozy v10 : « Le plafond ». ?p=a (couloir, 0-40,9 s) ou ?p=b (cour, bureau, presse, 40,9-65,7 s) ; ?s=... : décors à charger
+import { monter } from './plafond_tete.js';
+const p = new URLSearchParams(location.search).get('p') || 'a';
+if (p === 'a') { const { etapeA, COUPES_A } = await import('./plafond_a.js'); monter(etapeA, COUPES_A); } else { const { etapeB, COUPES_B } = await import('./plafond_b.js'); monter(etapeB, COUPES_B); }
+window.pret = true;
+</script></body></html>

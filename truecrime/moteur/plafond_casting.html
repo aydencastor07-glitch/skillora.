@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Titre;src:url(fonts/InterDisplay-Black.otf)}body{margin:0;background:#000}canvas{height:100vh}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><script type="module">
+// Essai v10 : un seul plan de course dans le couloir (vrais mouvements, caméra qui tourne sans couper)
+import * as THREE from 'three';
+import { V, PI, sin, cos, clamp, L, E, LV, renderer, scene, camera, image, pt, sp, so, he, grade, flou, pFin } from './noyau.js';
+import { textures } from './moody_decor.js';
+import { photos, PH } from './hz_photo.js';
+import { prises, jouer, trajet, duree, TOUT, PRISE_TEL, tenirTel } from './prises.js';
+import { couloir, C } from './tel_decor.js';
+import { troupe as troupeP } from './plafond_acteurs.js';
+import { troupe as troupeA } from './ayala_acteurs.js';
+import { troupe as troupeS } from './hz3_acteurs.js';
+import { troupe as troupeC } from './cantine_acteurs.js';
+import { vie } from './vie.js';
+await document.fonts.load('900 40px Titre'); textures(); await photos(renderer); document.body.appendChild(renderer.domElement);
+const CO = couloir(scene); await prises('./plafond_prises.json');
+const S3 = await troupeS(scene, []), C2 = await troupeC(scene, ['heros', 'directeur']), P2 = await troupeP(scene, ['mere', 'journaliste']), A2 = await troupeA(scene, ['conducteur']); S3.heros.visible = false;
+const ACT = [C2.heros, P2.mere, P2.journaliste, C2.directeur, S3.harris, S3.sup, A2.conducteur]; ACT.forEach((a, n) => { const po = a.poser.bind(a); a.poser = (p, f = {}, look, t) => { const [q, g] = vie(t, n * 3.7 + 1, p, f, 1); if (!a.h.face.length) { g.closed = g.raw.EyeBlinkLeft; g.squint = f.squint; } po(q, g, look, t); }; });
+const UP = V(0, 1, 0); function vue(p, c, fov = 38, roul = 0, ouv = 0.012, foc = null) { camera.position.copy(p); camera.up.copy(UP); camera.lookAt(c); camera.rotateZ(roul); camera.fov = fov; camera.near = 0.05; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); pFin.uniforms.ouv.value = ouv; pFin.uniforms.foc.value = foc ?? p.distanceTo(c); }
+function lumiere(c) { scene.background = PH.fond; scene.backgroundIntensity = 1.15; scene.environment = PH.envInt; scene.environmentIntensity = 0.42; so('#fff1d8', 3.6, V(1, 0.72, -0.28), V(0, 0.8, c.z), 9); he('#e2edfa', '#8fa3b8', 0.55); [-3.4, 0, 3.4].forEach((d, i) => pt(i, '#eef5ff', 2.6, 0, 2.65, c.z + d, 9)); pt(3, '#fff6ee', 0.9, camera.position.x, camera.position.y + 0.25, camera.position.z, 4); CO.led.emissiveIntensity = 1.25; grade({ e: 0.98, s: 1.06, o: [0.95, 0.99, 1.06], l: [1.0, 1, 1.0], v: 0.26, h: 0.14, g: 0.02, n: 0.5 }); }
+const N = ['debout2','triste','explique','dispute','tape','balai','regarde'];
+window.frame = t => { const i = Math.floor(t / 10), k = t - i * 10; if (i < 7) { ACT.forEach((a, n) => { a.visible = n === i; }); const a = ACT[i]; jouer(a, 'debout2', k, V(0, 0, 10), 0, {}, {}, null, TOUT, k); const h = a.tete(); vue(h.clone().add(V(0.25, 0.02, 0.85)), h.clone().add(V(0, -0.12, 0)), 42, 0, 0.004); } else if (i === 7) { ACT.forEach((a, n) => jouer(a, N[n], k, V((n % 2 - 0.5) * 1.1, 0, 10 - n * 0.9), 0, {}, {}, null, TOUT, k)); vue(V(0, 1.7, 13.2), V(0, 1.0, 8), 50, 0, 0); } lumiere(V(0, 1.6, 10)); image(t); return renderer.domElement.toDataURL('image/jpeg', 0.95).split(',')[1]; };
+window.pret = true;
+</script></body></html>

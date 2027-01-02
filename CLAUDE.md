@@ -107,7 +107,7 @@
   - Objets tenus (téléphone, etc.) : vérifier en gros plan qu'aucun doigt ne traverse l'objet.
   - Voitures : copier de vraies photos, comparer côte à côte avant les plans.
   - Voix : le réglage `VOIX` déformait la voix (aigus trop forts, voix écrasée) → utiliser `VOIX_DOUCE` dans `histozy/voix_claire.py`. Voix de référence : plus grave (≈ 122-131 Hz), débit ≈ 240 mots/min, presque aucune pause.
-  - L'utilisateur envoie d'autres vidéos de référence : les analyser (plans, caméra, jeu, voix) avant de construire.
+  - Références reçues le 2 janv. (file à la cantine 34 s / 0 coupure, remise des diplômes 34 s / 3 coupures, « papa loué » 112 s / 2 coupures) → à copier : caméra PRÈS des visages (buste, légèrement d'en bas), passage d'un lieu à l'autre par balayage rapide flou sans couper ; un geste clair par phrase (montrer du doigt, baisser la tête, se retourner) ; visages très expressifs (sourcils, bouche, regard), cheveux qui bougent ; image claire et colorée ; objets lisibles en gros plan (horloge, liste, écran) ; sous-titres blancs de 1 à 3 mots, sans fond.
 
 ## Nouveau compte « corps humain / survie » (demande du 1er janv. 2027)
 - Fusion de deux vidéos données par l'utilisateur : rendu beau, lumineux et TRÈS dynamique de la vidéo 1 (« wooden leg » : un problème → une solution → un nouveau problème, tout se transforme à l'écran, le personnage ne s'arrête jamais, 9 coupes en 55 s, 185 mots/min) + sujets et effets de la vidéo 2 (« nosebleed » : « If you…, don't… », corps transparent, organes, étiquettes ✗ / ✓, étapes numérotées, chrono, 41 coupes en 73 s, 172 mots/min, phrase de fin qui retourne le début).
